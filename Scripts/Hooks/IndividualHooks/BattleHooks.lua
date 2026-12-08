@@ -2,6 +2,8 @@
 ---@class BattleHooks
 local BattleHooks = {}
 
+BattleHooks.PARTY_WIPE_CAUSE = "can't parry even a single attack"
+
 ---Register all battle hooks
 ---@param hookManager HookManager
 function BattleHooks:Register(hookManager)
@@ -18,6 +20,13 @@ function BattleHooks:Register(hookManager)
         "/Game/jRPGTemplate/Blueprints/Components/AC_jRPG_BattleManager.AC_jRPG_BattleManager_C:OnAllHeroesKilled",
         self:OnPartyWipe(),
         "Battle - Death Link on Party Wipe"
+    )
+
+    -- Answer to the "send the reserve team?" prompt (death link when declined)
+    hookManager:Register(
+        "/Game/jRPGTemplate/Blueprints/Components/AC_jRPG_BattleManager.AC_jRPG_BattleManager_C:OnReserveTeamResponse",
+        self:OnReserveTeamResponse(),
+        "Battle - Death Link on Declined Reserve Team"
     )
 
     -- Remove battle rewards
@@ -125,9 +134,23 @@ function BattleHooks:OnPartyWipe()
 
         local battleManager = ctx:get() ---@type UAC_jRPG_BattleManager_C
 
-        -- Send death link if enabled and can't send reserve team
+        -- Send death link if enabled and can't send reserve team.
+        -- When the reserve team can be sent, the game asks first: OnReserveTeamResponse handles that answer.
         if Archipelago.death_link and not battleManager:CanSendReserveTeam() then
-            Archipelago:SendDeathLink("can't parry even a single attack")
+            Archipelago:SendDeathLink(BattleHooks.PARTY_WIPE_CAUSE)
+        end
+    end
+end
+
+
+---Declining the reserve team ends the battle in a game over (retry or reload), so it's a death.
+---If the reserve team is sent and also wiped, OnAllHeroesKilled sends the death link instead.
+function BattleHooks:OnReserveTeamResponse()
+    return function(_, shouldSendReserve)
+        if not Archipelago:IsInitialized() then return end
+
+        if Archipelago.death_link and not shouldSendReserve:get() then
+            Archipelago:SendDeathLink(BattleHooks.PARTY_WIPE_CAUSE)
         end
     end
 end
