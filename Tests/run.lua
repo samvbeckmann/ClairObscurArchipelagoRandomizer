@@ -10,5 +10,6 @@ require("test_shops")
 require("test_item_receiver")
 require("test_battle_deathlink")
 require("test_cosmetics")
+require("test_gear_levels")
 
 require("runner").report()

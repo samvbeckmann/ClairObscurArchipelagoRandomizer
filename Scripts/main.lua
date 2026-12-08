@@ -20,6 +20,7 @@ MerchantLocations = require "Archipelago.MerchantLocations"
 NewGameSetup = require "Game.NewGameSetup"
 Goals        = require "Game.Goals"
 Cosmetics    = require "Game.Cosmetics"
+GearLevels   = require "Game.GearLevels"
 
 UEHelpers    = require "UEHelpers"
 

@@ -12,6 +12,7 @@ ItemReceiver.HANDLERS_BY_TYPE = {
     ["Other"]                  = function(item) return ItemReceiver:HandleOtherItem(item) end,
     ["Exploration capacities"] = function(item) return CapacityHandler:Handle(item) end,
     ["Trap"]                   = function(item) return TrapHandler:Handle(item) end,
+    ["Gear upgrade"]           = function(item) return ItemReceiver:HandleGearUpgrade(item) end,
 }
 
 ItemReceiver.INVENTORY_TYPES = {
@@ -37,7 +38,7 @@ function ItemReceiver:ReceiveItem(item_data)
     end
 
     -- Anything else goes straight to the inventory
-    local level = self:GetLevelItem(local_item_data.type, item_data["id"])
+    local level = self:GetLevelItem(local_item_data.type)
     local quantity = self:GetQuantity(local_item_data)
     Logger:debug(("Item %q (type %s) sent to inventory as %s (x %s)")
         :format(local_item_data.name, local_item_data.type, local_item_data.internal_name, quantity))
@@ -120,47 +121,25 @@ function ItemReceiver:HandleCharacterItem(item_data)
     return true
 end
 
----Get the level of an item based on gear scaling options
----@param gear_type string Type of gear (Weapon, Picto)
----@param id integer Item ID
----@return integer level Item level
-function ItemReceiver:GetLevelItem(gear_type, id)
-    local function FindIDinTable(t)
-        for i, v in ipairs(t) do
-            if id == v then
-                return math.ceil(Archipelago.max_level_gear * i / #t)
-            end
-        end
-        return 15
-    end
+---Progressive Weapon/Pictos Upgrade: the count is already known (ItemsHandler observes every received item)
+---@param item_data ItemData
+---@return boolean success
+function ItemReceiver:HandleGearUpgrade(item_data)
+    Logger:info(("%s received: weapons level %s, pictos level %s"):format(item_data.name,
+        tostring(GearLevels:Level(GearLevels.WEAPON)), tostring(GearLevels:Level(GearLevels.PICTOS))))
+    GearLevels.dirty = true
+    return true
+end
 
-    local level = 15
-    local gear_option = Options.values.gear_scaling
-    if  gear_option == Options.GEAR_SCALING.SPHERE_PLACEMENT or
-        gear_option == Options.GEAR_SCALING.BALANCED_RANDOM then
-        if gear_type == "Picto" then
-            level = FindIDinTable(Archipelago.pictos_data)
-        elseif gear_type == "Weapon" then
-            level = FindIDinTable(Archipelago.weapons_data)
-        end
-    elseif gear_option == Options.GEAR_SCALING.ORDER_RECEIVED then
-        local total_gear = (Data.count_by_type["Picto"] or 0) + (Data.count_by_type["Weapon"] or 0)
-        if gear_type == "Picto" then
-            Storage:Increment("pictosIndex")
-        elseif gear_type == "Weapon" then
-            Storage:Increment("weaponsIndex")
-        end
-
-        local percent = (Storage:Get("pictosIndex") + Storage:Get("weaponsIndex")) / total_gear
-        level = math.ceil(Archipelago.max_level_gear * percent)
-    elseif gear_option == Options.GEAR_SCALING.FULL_RANDOM then
-        level = math.random(1, Archipelago.max_level_gear)
-    end
-
-    Logger:debug(("Gear %s id=%s -> level %d (scaling %d, pictos=%d weapons=%d)")
-        :format(gear_type, tostring(id), level, Options.values.gear_scaling,
-            Storage:Get("pictosIndex"), Storage:Get("weaponsIndex")))
-    return level
+---Level a received weapon or picto is created at
+---@param gear_type string items.json type
+---@return integer level
+function ItemReceiver:GetLevelItem(gear_type)
+    local kind = GearLevels:KindOfType(gear_type)
+    if kind == nil then return Archipelago.max_level_gear end
+    -- Snapped again by GearLevels once it is in the inventory: the loot level is only approximate
+    GearLevels.dirty = true
+    return GearLevels:Level(kind) or Archipelago.max_level_gear
 end
 
 return ItemReceiver

@@ -21,8 +21,6 @@ Archipelago.exclusion_level = 33
 
 -- Slot data
 Archipelago.totals = {}
-Archipelago.weapons_data = {}
-Archipelago.pictos_data = {}
 Archipelago.shop_data = {}
 Archipelago.shuffled_cosmetics = {}
 Archipelago.max_level_gear = 33

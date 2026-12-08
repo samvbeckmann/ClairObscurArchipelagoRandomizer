@@ -40,24 +40,6 @@ StorageSchema.fields = {
         end
     },
 
-    pictosIndex = {
-        type = "number",
-        default = 0,
-        jsonKey = "pictos_index",
-        validator = function(value)
-            return value >= 0
-        end
-    },
-
-    weaponsIndex = {
-        type = "number",
-        default = 0,
-        jsonKey = "weapons_index",
-        validator = function(value)
-            return value >= 0
-        end
-    },
-
     -- Game progress counters
     gestral_found = {
         type = "number",
