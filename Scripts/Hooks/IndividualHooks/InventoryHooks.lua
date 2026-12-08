@@ -13,7 +13,7 @@ function InventoryHooks:Register(hookManager)
 
     hookManager:Register(
         "/Game/jRPGTemplate/Blueprints/Components/AC_jRPG_InventoryManager.AC_jRPG_InventoryManager_C:AddItemToInventory",
-        function(context, ItemHardcodedName, _, _, _)
+        function(context, ItemHardcodedName, Amount, _, _)
             if not Archipelago:IsInitialized() then return end
 
             local itemName = ItemHardcodedName:get():ToString()
@@ -22,6 +22,14 @@ function InventoryHooks:Register(hookManager)
             local is_shop_item = Options:IsEnabled("shopsanity") and Utils.StringHelper.StartsWith(itemName, "Merchant (")
             local is_game_using_this_function = not RuntimeState:IsModCall("AddItemToInventory")
             local is_shuffled_cosmetic = Cosmetics:IsShuffled(itemName)
+
+            -- Gear levels follow the progressive upgrades only
+            GearLevels.dirty = true
+            if GearLevels:IsEnabled() and GearLevels.CATALYSTS[itemName] then
+                Logger:info("Removing Chroma Catalyst: " .. itemName)
+                context:get():RemoveItemFromInventory(FName(itemName), Amount:get(), false)
+                return
+            end
 
             if not is_lost_gestral and not LAST_STAND_ITEMS[itemName] and not is_shop_item and not is_shuffled_cosmetic then
                 return

@@ -10,14 +10,6 @@ Options.EXCLUSION = {
     INCLUDED = 2,  -- locations can hold progression
 }
 
----How the level of a received weapon or picto is decided
-Options.GEAR_SCALING = {
-    SPHERE_PLACEMENT = 0,
-    ORDER_RECEIVED   = 1,
-    BALANCED_RANDOM  = 2,
-    FULL_RANDOM      = 3,
-}
-
 ---How several goals combine
 Options.GOAL_REQUIREMENT = {
     ALL = 0,
@@ -34,7 +26,6 @@ Options.GOAL_REQUIREMENT = {
 Options.SPEC = {
     goal                      = { default = { "curator" }, list = true },
     goal_requirement          = { default = 0, values = Options.GOAL_REQUIREMENT },
-    gear_scaling              = { default = 0, values = Options.GEAR_SCALING },
     starting_char             = { default = 0 },
     chroma_pack_type          = { default = 0 },
     min_chroma_pack           = { default = 0 },

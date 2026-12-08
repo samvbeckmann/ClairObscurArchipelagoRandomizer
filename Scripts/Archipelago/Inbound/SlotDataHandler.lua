@@ -53,14 +53,13 @@ function SlotDataHandler:ProcessSlotData(slotData)
     -- Options and data
     Options:Load(slotData.options)
     Archipelago.totals = slotData.totals or {}
-    Archipelago.pictos_data = slotData.pictos or {}
-    Archipelago.weapons_data = slotData.weapons or {}
     Archipelago.shop_data = slotData.shops or {}
     Archipelago.chroma = slotData.chroma or nil
     Archipelago.consumables = slotData.consumables or {}
     Archipelago.max_level_gear = slotData.max_gear_level or 33
     Archipelago.exclusion_level = slotData.exclusion_level or 33
     Archipelago.shuffled_cosmetics = slotData.shuffled_cosmetics or {}
+    GearLevels:Load(slotData.upgrade_levels)
 
     -- Log received data
     self:LogSessionHeader()
@@ -83,6 +82,7 @@ function SlotDataHandler:LogSessionHeader()
         Options.values.goal_requirement == Options.GOAL_REQUIREMENT.ANY and "any" or "all")
     )
     Logger:info(("Max gear lvl : %d"):format(Archipelago.max_level_gear))
+    Logger:info(("Upgrade curve: %s"):format(table.concat(GearLevels.levels, ",")))
     Logger:info(("Data loaded  : %d items, %d locations, %d shops")
         :format(#Data.items, #Data.locations, #Data.shops))
 

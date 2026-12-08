@@ -17,9 +17,9 @@ test("a missing option falls back to its default", function()
 end)
 
 test("an unknown option value falls back to the default", function()
-    Options:Load({ gear_scaling = 99 })
+    Options:Load({ goal_requirement = 99 })
 
-    equal(Options.values.gear_scaling, Options.SPEC.gear_scaling.default,
+    equal(Options.values.goal_requirement, Options.SPEC.goal_requirement.default,
         "an out of range value was kept")
 end)
 
@@ -50,7 +50,7 @@ end)
 test("every option the mod reads is declared", function()
     -- The list below mirrors the reads found in the code, keep it in sync when adding an option
     local read_by_the_mod = {
-        "goal", "gear_scaling", "char_shuffle", "shuffle_free_aim", "gestral_shuffle",
+        "goal", "goal_requirement", "char_shuffle", "shuffle_free_aim", "gestral_shuffle",
         "shopsanity", "show_shop_items", "create_hint", "create_hint_extra",
         "location_per_shop", "extra_location_per_shop",
         "exclude_endgame_locations", "exclude_endless_tower",

@@ -15,6 +15,9 @@ local ITEMS_PER_TICK = 5
 ---Filters and processes each item, ensuring they haven't been received before
 ---@param items NetworkItem[] Array of items received from server
 function ItemsHandler:Handle(items)
+    -- Upgrade counts come from every received item, even ones the game save already holds
+    GearLevels:Observe(items, function(id) return ArchipelagoSystem:GetClient():GetItemName(id, self:GameName()) end)
+
     -- Don't process if player is in a state where they can't receive items
     if not Archipelago:CanReceiveItems() then
         Logger:info(("%d pending items (CanReceiveItems false)"):format(#items))
@@ -86,8 +89,7 @@ end
 ---@return ItemDataInternal|nil itemData Item data with name and ID, or nil if not found
 ---@private
 function ItemsHandler:GetItemData(itemId)
-    self.gameName = self.gameName or ArchipelagoSystem:GetClient():GetPlayerInfo().game
-    local itemName = ArchipelagoSystem:GetClient():GetItemName(itemId, self.gameName)
+    local itemName = ArchipelagoSystem:GetClient():GetItemName(itemId, self:GameName())
 
     if not itemName then
         return nil
@@ -97,6 +99,13 @@ function ItemsHandler:GetItemData(itemId)
         name = itemName,
         id = itemId
     }
+end
+
+---@return string
+---@private
+function ItemsHandler:GameName()
+    self.gameName = self.gameName or ArchipelagoSystem:GetClient():GetPlayerInfo().game
+    return self.gameName
 end
 
 return ItemsHandler
