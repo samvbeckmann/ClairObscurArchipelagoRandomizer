@@ -10,6 +10,7 @@ local UIHooks        = require "Hooks.IndividualHooks.UIHooks"
 local CapacityHook   = require "Hooks.IndividualHooks.CapacityHook"
 local OtherHooks     = require "Hooks.IndividualHooks.OtherHooks"
 local ShopHooks      = require "Hooks.IndividualHooks.ShopHooks"
+local CosmeticHooks  = require "Hooks.IndividualHooks.CosmeticHooks"
 
 
 local Hooks = {}
@@ -39,6 +40,8 @@ function Hooks:Register()
 
     if Options:IsEnabled("shopsanity") then
         ShopHooks:Register(hookManager)
+    elseif Options:IsEnabled("cosmetic_shuffle") then
+        CosmeticHooks:Register(hookManager)
     end
 
     Logger:info("Hooks registered successfully")

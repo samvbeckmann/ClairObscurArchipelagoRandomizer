@@ -19,6 +19,7 @@ Options      = require "Archipelago.Options"
 MerchantLocations = require "Archipelago.MerchantLocations"
 NewGameSetup = require "Game.NewGameSetup"
 Goals        = require "Game.Goals"
+Cosmetics    = require "Game.Cosmetics"
 
 UEHelpers    = require "UEHelpers"
 

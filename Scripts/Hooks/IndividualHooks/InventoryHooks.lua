@@ -21,15 +21,23 @@ function InventoryHooks:Register(hookManager)
             local is_lost_gestral = itemName == "LostGestral"
             local is_shop_item = Options:IsEnabled("shopsanity") and Utils.StringHelper.StartsWith(itemName, "Merchant (")
             local is_game_using_this_function = not RuntimeState:IsModCall("AddItemToInventory")
+            local is_shuffled_cosmetic = Cosmetics:IsShuffled(itemName)
 
-            if not is_lost_gestral and not LAST_STAND_ITEMS[itemName] and not is_shop_item then
+            if not is_lost_gestral and not LAST_STAND_ITEMS[itemName] and not is_shop_item and not is_shuffled_cosmetic then
                 return
             end
 
 
             local invManager = context:get() ---@cast invManager UAC_jRPG_InventoryManager_C
 
-            if is_lost_gestral then
+            if is_shuffled_cosmetic then
+                -- Shuffled outfits and hairstyles only come from Archipelago
+                if is_game_using_this_function then
+                    Logger:info("Blocking vanilla cosmetic: " .. itemName)
+                    invManager:RemoveItemFromInventory(FName(itemName), 1, false)
+                end
+
+            elseif is_lost_gestral then
                 if Options:IsEnabled("gestral_shuffle") then
                     -- Remove gestral if shuffled
                     if is_game_using_this_function then

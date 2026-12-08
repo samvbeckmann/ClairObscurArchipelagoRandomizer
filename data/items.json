@@ -3171,5 +3171,1223 @@
     "internal_name": "Merchant_VersosDraft",
     "quantity": 1,
     "progressive": 1
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Anniversary Hairstyle",
+    "internal_name": "FaceGustave_Anniversary",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Baguette Hairstyle",
+    "internal_name": "FaceGustave_Baguette",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Bald Hairstyle",
+    "internal_name": "FaceGustave_Bald",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Bun Braid Hairstyle",
+    "internal_name": "FaceGustave_BunBraid",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Bun Hairstyle",
+    "internal_name": "FaceGustave_Bun",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Charming Hairstyle",
+    "internal_name": "FaceGustave_Charming",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Chic Hairstyle",
+    "internal_name": "FaceGustave_Chic",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Curly Hairstyle",
+    "internal_name": "FaceGustave_Curly",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Esquie Hairstyle",
+    "internal_name": "FaceGustave_Esquie",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Gestral Hairstyle",
+    "internal_name": "FaceGustave_Gestral",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Osquio Hairstyle",
+    "internal_name": "FaceGustave_Osquio",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Renoir Hairstyle",
+    "internal_name": "FaceGustave_Renoir",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Short Hairstyle",
+    "internal_name": "FaceGustave_Noah",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Simon Hairstyle",
+    "internal_name": "FaceGustave_Simon",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Anniversary Hairstyle",
+    "internal_name": "FaceLune_Anniversary",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Artist Hairstyle",
+    "internal_name": "FaceLune_Artist_s_One",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Baguette Hairstyle",
+    "internal_name": "FaceLune_Baguette",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Bald Hairstyle",
+    "internal_name": "FaceLune_Bald",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Braid Hairstyle",
+    "internal_name": "FaceLune_Braid",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Clea Hairstyle",
+    "internal_name": "FaceLune_Clea",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Double Braid Hairstyle",
+    "internal_name": "FaceLune_DoubleBraid",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Double Bun Hairstyle",
+    "internal_name": "FaceLune_DoubleBun",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Esquie Hairstyle",
+    "internal_name": "FaceLune_Esquie",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - French Bob Hairstyle",
+    "internal_name": "FaceLune_Frenchbob",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Gestral Hairstyle",
+    "internal_name": "FaceLune_Gestral",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Half Ponytail Hairstyle",
+    "internal_name": "FaceLune_HalfPonytail",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Long Double Bun Hairstyle",
+    "internal_name": "FaceLune_DoubleBun_Long",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Messy Bun Hairstyle",
+    "internal_name": "FaceLune_MessyBun",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Osquio Hairstyle",
+    "internal_name": "FaceLune_Osquio",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Ponytail Hairstyle",
+    "internal_name": "FaceLune_Ponytail",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Short Hairstyle",
+    "internal_name": "FaceLune_Short",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Simon Hairstyle",
+    "internal_name": "FaceLune_Simon",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Sirene Hairstyle",
+    "internal_name": "FaceLune_Sirene",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Voluminous Hairstyle",
+    "internal_name": "FaceLune_Voluminous",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Wavy Hairstyle",
+    "internal_name": "FaceLune_Wavy",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Anniversary Hairstyle",
+    "internal_name": "FaceMaelle_Anniversary",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Artist Hairstyle",
+    "internal_name": "FaceMaelle_Artist_s_One",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Baguette Hairstyle",
+    "internal_name": "FaceMaelle_Baguette",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Bald Hairstyle",
+    "internal_name": "FaceMaelle_Bald",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Braid Hairstyle",
+    "internal_name": "FaceMaelle_Braid",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Chic Hairstyle",
+    "internal_name": "FaceMaelle_Chic",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Clea Hairstyle",
+    "internal_name": "FaceMaelle_Clea",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Double Braid Hairstyle",
+    "internal_name": "FaceMaelle_DoubleBraid",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Double Bun Hairstyle",
+    "internal_name": "FaceMaelle_DoubleBun",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Esquie Hairstyle",
+    "internal_name": "FaceMaelle_Esquie",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - French Bob Hairstyle",
+    "internal_name": "FaceMaelle_FrenchBob",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Gestral Hairstyle",
+    "internal_name": "FaceMaelle_Gestral",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Long Double Bun Hairstyle",
+    "internal_name": "FaceMaelle_DoubleBun_Long",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Messy Bun Hairstyle",
+    "internal_name": "FaceMaelle_MessyBun",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Osquio Hairstyle",
+    "internal_name": "FaceMaelle_Osquio",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Painted Me Hairstyle",
+    "internal_name": "FaceMaelle_Alicia",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Rebellious Hairstyle",
+    "internal_name": "FaceMaelle_Rebellious",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Short Hairstyle",
+    "internal_name": "FaceMaelle_Short",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Simon Hairstyle",
+    "internal_name": "FaceMaelle_Simon",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Vintage Hairstyle",
+    "internal_name": "FaceMaelle_Vintage",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Voluminous Hairstyle",
+    "internal_name": "FaceMaelle_Voluminous",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Monoco - Anniversary Hairstyle",
+    "internal_name": "FaceMonoco_Anniversary",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Monoco - Baguette Hairstyle",
+    "internal_name": "FaceMonoco_Baguette",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Monoco - Bald Hairstyle",
+    "internal_name": "FaceMonoco_Bald",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Monoco - Chic Hairstyle",
+    "internal_name": "FaceMonoco_Chic",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Monoco - Double Bun Hairstyle",
+    "internal_name": "FaceMonoco_DoubleBun",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Monoco - Esquie Hairstyle",
+    "internal_name": "FaceMonoco_Esquie",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Monoco - French Bob Hairstyle",
+    "internal_name": "FaceMonoco_FrenchBob",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Monoco - Osquio Hairstyle",
+    "internal_name": "FaceMonoco_Osquio",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Monoco - Pure Hairstyle",
+    "internal_name": "FaceMonoco_Pure",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Monoco - Simon Hairstyle",
+    "internal_name": "FaceMonoco_Simon",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Monoco - Viking Hairstyle",
+    "internal_name": "FaceMonoco_Viking",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Anniversary Hairstyle",
+    "internal_name": "FaceSciel_Anniversary",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Artist Hairstyle",
+    "internal_name": "FaceSciel_Artist_s_One",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Baguette Hairstyle",
+    "internal_name": "FaceSciel_Baguette",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Bald Hairstyle",
+    "internal_name": "FaceSciel_Bald",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Braid Hairstyle",
+    "internal_name": "FaceSciel_Braid",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Clea Hairstyle",
+    "internal_name": "FaceSciel_Clea",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Double Braid Hairstyle",
+    "internal_name": "FaceSciel_DoubleBraid",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Double Bun Hairstyle",
+    "internal_name": "FaceSciel_DoubleBun",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Esquie Hairstyle",
+    "internal_name": "FaceSciel_Esquie",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - French Bob Hairstyle",
+    "internal_name": "FaceSciel_FrenchBob",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Gestral Hairstyle",
+    "internal_name": "FaceSciel_Gestral",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Long Double Bun Hairstyle",
+    "internal_name": "FaceSciel_DoubleBun_Long",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Osquio Hairstyle",
+    "internal_name": "FaceSciel_Osquio",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Plunging Bob Hairstyle",
+    "internal_name": "FaceSciel_OldConcept",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Ponytail Hairstyle",
+    "internal_name": "FaceSciel_Ponytail",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Rebellious Hairstyle",
+    "internal_name": "FaceSciel_Rebellious",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Short Curly Hairstyle",
+    "internal_name": "FaceSciel_CurlyShort",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Short Hairstyle",
+    "internal_name": "FaceSciel_Short",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Simon Hairstyle",
+    "internal_name": "FaceSciel_Simon",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Vintage Hairstyle",
+    "internal_name": "FaceSciel_Vintage",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Voluminous Hairstyle",
+    "internal_name": "FaceSciel_Voluminous",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Anniversary Hairstyle",
+    "internal_name": "FaceVerso_Anniversary",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Baguette Hairstyle",
+    "internal_name": "FaceVerso_Baguette",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Bald Hairstyle",
+    "internal_name": "FaceVerso_Bald",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Bun Braid Hairstyle",
+    "internal_name": "FaceVerso_BunBraid",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Bun Hairstyle",
+    "internal_name": "FaceVerso_bun",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Chic Hairstyle",
+    "internal_name": "FaceVerso_Chic",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Curly Hairstyle",
+    "internal_name": "FaceVerso_Curly",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Esquie Hairstyle",
+    "internal_name": "FaceVerso_Esquie",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Gestral Hairstyle",
+    "internal_name": "FaceVerso_Gestral",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Gustave's Haircut Hairstyle",
+    "internal_name": "FaceVerso_Handsome",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Osquio Hairstyle",
+    "internal_name": "FaceVerso_Osquio",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Renoir Hairstyle",
+    "internal_name": "FaceVerso_Renoir",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Samurai Hairstyle",
+    "internal_name": "FaceVerso_Samourai",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Simon Hairstyle",
+    "internal_name": "FaceVerso_Simon",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Baguette Outfit",
+    "internal_name": "SkinGustave_Baguette",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Chic Outfit",
+    "internal_name": "SkinGustave_Chic",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Civilian Outfit",
+    "internal_name": "SkinGustave_Civil",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Esquie Outfit",
+    "internal_name": "SkinGustave_Esquie",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Lumiere Suit Outfit",
+    "internal_name": "SkinGustave_LumiereSuit",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Osquio Outfit",
+    "internal_name": "SkinGustave_Osquio",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Pure Outfit",
+    "internal_name": "SkinGustave_Pure",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Renoir Outfit",
+    "internal_name": "SkinGustave_RealRenoir",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Renoir's Suit Outfit",
+    "internal_name": "SkinGustave_MirrorRenoir",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Sakapatate Outfit",
+    "internal_name": "SkinGustave_Potatoe_Bag",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Swimsuit Outfit",
+    "internal_name": "SkinGustave_Bikini",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Visages Outfit",
+    "internal_name": "SkinGustave_Visage",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Baguette Outfit",
+    "internal_name": "SkinLune_Baguette",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Chic Outfit",
+    "internal_name": "SkinLune_Chic",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Civilian Outfit",
+    "internal_name": "SkinLune_Civil",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Clea Outfit",
+    "internal_name": "SkinLune_Clea",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Danseuse Outfit",
+    "internal_name": "SkinLune_Danseuse",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Esquie Outfit",
+    "internal_name": "SkinLune_Esquie",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Osquio Outfit",
+    "internal_name": "SkinLune_Osquio",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Pure Outfit",
+    "internal_name": "SkinLune_Pure",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Sakapatate Outfit",
+    "internal_name": "SkinLune_Potatoe_Bag",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Sirene Outfit",
+    "internal_name": "SkinLune_Sirene",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Skirt Outfit",
+    "internal_name": "SkinLune_CivilianSkirt",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Swimsuit I Outfit",
+    "internal_name": "SkinLune_BikiniA",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Swimsuit II Outfit",
+    "internal_name": "SkinLune_BikiniB",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Baguette Outfit",
+    "internal_name": "SkinMaelle_Baguette",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Chic Outfit",
+    "internal_name": "SkinMaelle_Chic",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Civilian Outfit",
+    "internal_name": "SkinMaelle_CivilianLumiere",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Clea Outfit",
+    "internal_name": "SkinMaelle_Clea",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Esquie Outfit",
+    "internal_name": "SkinMaelle_Esquie",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Lumiere Outfit",
+    "internal_name": "SkinMaelle_Lumiere",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Osquio Outfit",
+    "internal_name": "SkinMaelle_Osquio",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Painted Me Outfit",
+    "internal_name": "SkinMaelle_Alicia",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Pure Outfit",
+    "internal_name": "SkinMaelle_Pure",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Sakapatate Outfit",
+    "internal_name": "SkinMaelle_Potatoe_Bag",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Skirt Outfit",
+    "internal_name": "SkinMaelle_CivilianSkirt",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Swimsuit Outfit",
+    "internal_name": "SkinMaelle_Bikini",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Monoco - Baguette Outfit",
+    "internal_name": "SkinMonoco_Baguette",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Monoco - Chic Outfit",
+    "internal_name": "SkinMonoco_Chic",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Monoco - Civilian Outfit",
+    "internal_name": "SkinMonoco_Civilian",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Monoco - Esquie Outfit",
+    "internal_name": "SkinMonoco_Esquie",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Monoco - Lumiere Outfit",
+    "internal_name": "SkinMonoco_Lumiere",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Monoco - Osquio Outfit",
+    "internal_name": "SkinMonoco_Osquio",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Monoco - Pure Outfit",
+    "internal_name": "SkinMonoco_Pure",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Monoco - Swimsuit Outfit",
+    "internal_name": "SkinMonoco_Bikini",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Baguette Outfit",
+    "internal_name": "SkinSciel_Baguette",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Chic Outfit",
+    "internal_name": "SkinSciel_Chic",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Civilian Outfit",
+    "internal_name": "SkinSciel_Civil",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Clea Outfit",
+    "internal_name": "SkinSciel_Clea",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Danseuse Outfit",
+    "internal_name": "SkinSciel_Danseuse",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Esquie Outfit",
+    "internal_name": "SkinSciel_Esquie",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Osquio Outfit",
+    "internal_name": "SkinSciel_Osquio",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Pure Outfit",
+    "internal_name": "SkinSciel_Pure",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Sakapatate Outfit",
+    "internal_name": "SkinSciel_Potatoe_Bag",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Sirene Outfit",
+    "internal_name": "SkinSciel_Sirene",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Skirt Outfit",
+    "internal_name": "SkinSciel_CivilianSkirt",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Swimsuit I Outfit",
+    "internal_name": "SkinSciel_BikiniA",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Swimsuit II Outfit",
+    "internal_name": "SkinSciel_BikiniB",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Baguette Outfit",
+    "internal_name": "SkinVerso_Baguette",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Chic Outfit",
+    "internal_name": "SkinVerso_Chic",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Civilian Outfit",
+    "internal_name": "SkinVerso_Civil",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Esquie Outfit",
+    "internal_name": "SkinVerso_Esquie",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Osquio Outfit",
+    "internal_name": "SkinVerso_Osquio",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Pure Outfit",
+    "internal_name": "SkinVerso_Pure",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Pelerin Outfit",
+    "internal_name": "SkinVerso_Pelerin",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Renoir Outfit",
+    "internal_name": "SkinVerso_RealRenoir",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Renoir's Suit Outfit",
+    "internal_name": "SkinVerso_Mirror",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Sakapatate Outfit",
+    "internal_name": "SkinVerso_Potatoe_Bag",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Simple Outfit",
+    "internal_name": "SkinVerso_Simple",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Swimsuit I Outfit",
+    "internal_name": "SkinVerso_BikiniA",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Swimsuit II Outfit",
+    "internal_name": "SkinVerso_BikiniB",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Visages Outfit",
+    "internal_name": "SkinVerso_Visage",
+    "quantity": 1,
+    "progressive": 0
   }
 ]

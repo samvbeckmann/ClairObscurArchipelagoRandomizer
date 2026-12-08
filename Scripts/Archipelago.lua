@@ -24,6 +24,7 @@ Archipelago.totals = {}
 Archipelago.weapons_data = {}
 Archipelago.pictos_data = {}
 Archipelago.shop_data = {}
+Archipelago.shuffled_cosmetics = {}
 Archipelago.max_level_gear = 33
 Archipelago.chroma = 0
 Archipelago.want_to_scout_shop = false

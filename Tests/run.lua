@@ -9,5 +9,6 @@ require("test_merchants_locations")
 require("test_shops")
 require("test_item_receiver")
 require("test_battle_deathlink")
+require("test_cosmetics")
 
 require("runner").report()

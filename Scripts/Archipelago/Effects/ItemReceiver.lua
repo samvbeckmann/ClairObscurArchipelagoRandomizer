@@ -17,6 +17,7 @@ ItemReceiver.HANDLERS_BY_TYPE = {
 ItemReceiver.INVENTORY_TYPES = {
     ["Picto"] = true, ["Weapon"] = true, ["Journal"] = true,
     ["Merchant Unlock"] = true, ["Quest item"] = true, ["Upgrade material"] = true,
+    ["Outfit"] = true, ["Hairstyle"] = true,
 }
 
 ---Receive and process an item from Archipelago
