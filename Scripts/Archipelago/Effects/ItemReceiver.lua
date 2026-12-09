@@ -21,6 +21,8 @@ ItemReceiver.INVENTORY_TYPES = {
     ["Outfit"] = true, ["Hairstyle"] = true,
 }
 
+ItemReceiver.LUMINA_ITEM = "Consumable_LuminaPoint"
+
 ---Receive and process an item from Archipelago
 ---@param item_data table Item data from AP
 ---@return boolean success True if item was processed successfully
@@ -30,6 +32,10 @@ function ItemReceiver:ReceiveItem(item_data)
     if local_item_data == nil then
         Logger:error("Item data nil when receiving item: " .. Dump(item_data))
         return false
+    end
+
+    if local_item_data.internal_name == self.LUMINA_ITEM and Options.values.shared_lumina then
+        return self:ShareLumina(local_item_data)
     end
 
     local handler_fn = self.HANDLERS_BY_TYPE[local_item_data.type]
@@ -78,6 +84,24 @@ function ItemReceiver:GetQuantity(local_item_data)
     end
 
     return math.random(range[1], range[2])
+end
+
+---Shared Colours of Lumina: every character gets the points, nothing goes to the inventory
+---@param local_item_data ItemData
+---@return boolean success
+function ItemReceiver:ShareLumina(local_item_data)
+    local amount = self:GetQuantity(local_item_data)
+    local raised = Characters:AddLuminaPoints(amount)
+
+    if #raised == 0 then
+        -- No character data to raise: keep the item rather than lose it
+        Logger:warn(("Shared lumina: no character found, %d %s sent to the inventory instead")
+            :format(amount, local_item_data.name))
+        return Inventory:AddItem(local_item_data.internal_name, amount, self:GetLevelItem(local_item_data.type))
+    end
+
+    Logger:info(("Shared lumina: +%d Lumina points for %s"):format(amount, table.concat(raised, ", ")))
+    return true
 end
 
 function ItemReceiver:HandleOtherItem(item_data)
