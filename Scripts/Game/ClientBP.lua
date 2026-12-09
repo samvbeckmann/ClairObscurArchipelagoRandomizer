@@ -57,13 +57,28 @@ function ClientBP:CallHelper(method, ...)
     return false
 end
 
----@param classification integer
+---The IconAP key for an item's AP flags. IconAP only has 0 (filler), 1 (progression), 2 (useful) and 4 (trap),
+---but the flags combine (3 is progression + useful), and finding a key the map doesn't have crashes the game.
+---Progression wins over useful, useful over trap, like the AP clients colour items.
+---@param flags integer|nil
+---@return 0|1|2|4
+function ClientBP.IconKey(flags)
+    if type(flags) ~= "number" then return 0 end
+    flags = math.floor(flags)
+    if flags % 2 == 1 then return 1 end
+    if math.floor(flags / 2) % 2 == 1 then return 2 end
+    if math.floor(flags / 4) % 2 == 1 then return 4 end
+    return 0
+end
+
+---@param classification integer AP item flags, combined or not
 ---@return any|nil icon nil when the helper actor is gone
 function ClientBP:GetAPIcon(classification)
     local helper = self:GetHelper() ---@cast helper ABP_ArchipelagoHelper_C
     if helper == nil then return nil end
 
-    local ok, icon = pcall(function() return helper.IconAP:Find(classification):get() end)
+    local key = self.IconKey(classification)
+    local ok, icon = pcall(function() return helper.IconAP:Find(key):get() end)
     if not ok then
         cachedHelper = nil
         return nil
