@@ -51,14 +51,69 @@ function DeathLinkHandler:HandleDeathLink(data)
         data.cause = data.source
     end
 
-    -- Process death link
-    if Battle and Battle:InBattle() then
-        Logger:info("DeathLink during battle: " .. data.cause)
+    -- wasDeathLinked stays set until it's applied, so a second death link can't stack on a waiting one
+    Archipelago.lastDeathLink = currentDeathLink
+    self:Apply(data.cause, { waited = 0, readyPolls = 0 })
+end
+
+DeathLinkHandler.POLL_MS = 500
+DeathLinkHandler.MAX_WAIT_MS = 60000
+---Polls in a row the battle must be "ready" before it's abandoned, so the intro has settled
+DeathLinkHandler.READY_POLLS = 2
+
+---What to do with a death link, given the battle phase and how long it has waited.
+---Abandoning a battle that is still loading (or already ending) softlocks the game,
+---so those wait. Once there's no battle, or after waiting too long, it applies the exploration penalty.
+---@param phase "none"|"loading"|"ready"|"ending"
+---@param wait { waited: integer, readyPolls: integer }
+---@return "kill"|"explore"|"wait"
+function DeathLinkHandler.Action(phase, wait)
+    if phase == "none" then return "explore" end
+    if wait.waited >= DeathLinkHandler.MAX_WAIT_MS then return "explore" end
+    if phase == "ready" and wait.readyPolls + 1 >= DeathLinkHandler.READY_POLLS then return "kill" end
+    return "wait"
+end
+
+---Apply the death link now or wait for the battle to be in a state that can take it
+---@param cause string
+---@param wait { waited: integer, readyPolls: integer }
+function DeathLinkHandler:Apply(cause, wait)
+    local phase = Battle and Battle:Phase() or "none"
+    local action = DeathLinkHandler.Action(phase, wait)
+    if phase ~= "none" and (wait.waited == 0 or action ~= "wait") and Battle and Battle.lastState then
+        Logger:debug("DeathLink battle state (" .. phase .. " -> " .. action .. "): " .. Dump(Battle.lastState))
+    end
+
+    if action == "wait" then
+        if wait.waited == 0 then
+            Logger:info("DeathLink waiting for the battle (" .. phase .. "): " .. cause)
+        end
+        local nextWait = {
+            waited = wait.waited + self.POLL_MS,
+            readyPolls = phase == "ready" and wait.readyPolls + 1 or 0,
+        }
+        ExecuteWithDelay(self.POLL_MS, function()
+            ExecuteInGameThread(function()
+                local ok, err = pcall(self.Apply, self, cause, nextWait)
+                if not ok then
+                    Logger:error("DeathLink failed: " .. tostring(err))
+                    Archipelago.wasDeathLinked = false
+                end
+            end)
+        end)
+        return
+    end
+
+    if action == "kill" then
+        Logger:info("DeathLink during battle: " .. cause)
         if Characters then
             Characters:KillAll()
         end
     else
-        Logger:info("DeathLink outside battle: " .. data.cause)
+        if phase ~= "none" then
+            Logger:warn("DeathLink gave up waiting for the battle (" .. phase .. ")")
+        end
+        Logger:info("DeathLink outside battle: " .. cause)
         if Inventory then
             Inventory:RemoveConsumable()
         end
@@ -67,7 +122,6 @@ function DeathLinkHandler:HandleDeathLink(data)
         end
     end
 
-    Archipelago.lastDeathLink = currentDeathLink
     Archipelago.wasDeathLinked = false
 end
 

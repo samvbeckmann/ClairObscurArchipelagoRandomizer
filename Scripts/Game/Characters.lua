@@ -200,6 +200,7 @@ end
 function Characters:KillAll()
     Logger:info("Killing all characters...")
     local bm = Battle:GetManager() --- @cast bm UAC_jRPG_BattleManager_C
+    if bm == nil then return end
     bm:TriggerAbandonBattle()
 end
 
