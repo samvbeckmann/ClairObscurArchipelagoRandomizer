@@ -4403,5 +4403,341 @@
     "internal_name": "AP_ProgressivePictosUpgrade",
     "quantity": 1,
     "progressive": 1
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Default Hairstyle",
+    "internal_name": "FaceGustave_Default",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Expedition White Hairstyle",
+    "internal_name": "FaceGustave_Default_WhiteVersion",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Default Hairstyle",
+    "internal_name": "FaceLune_Default",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Rebellious White Hairstyle",
+    "internal_name": "FaceLune_Default_WhiteVer",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Default Hairstyle",
+    "internal_name": "FaceMaelle_Default",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Real Maelle Hairstyle",
+    "internal_name": "FaceMaelle_ActeIII",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Ponytail White Hairstyle",
+    "internal_name": "FaceMaelle_Default_WhiteVersion",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Double Braid White Hairstyle",
+    "internal_name": "FaceMaelle_DoubleBraid_WhiteVersion",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Gestral White Hairstyle",
+    "internal_name": "FaceMaelle_Gestral_WhiteVersion",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Short White Hairstyle",
+    "internal_name": "FaceMaelle_Short_WhiteVersion",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Monoco - Default Hairstyle",
+    "internal_name": "FaceMonoco_Default",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Default Hairstyle",
+    "internal_name": "FaceSciel_Default",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Messy Bun White Hairstyle",
+    "internal_name": "FaceSciel_Default_WhiteVersion",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Default Hairstyle",
+    "internal_name": "FaceVerso_Default",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Expedition White Hairstyle",
+    "internal_name": "FaceVerso_Default_WhiteVersion",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Expedition Outfit",
+    "internal_name": "SkinGustave_Default",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Crimson Uniform Outfit",
+    "internal_name": "SkinGustave_Default_Red",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Expedition Outfit",
+    "internal_name": "SkinLune_Default",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Expedition Outfit",
+    "internal_name": "SkinMaelle_Default",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Real Maelle Outfit",
+    "internal_name": "SkinMaelle_ActeIII",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Monoco - Expedition Outfit",
+    "internal_name": "SkinMonoco_Default",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Expedition Outfit",
+    "internal_name": "SkinSciel_Default",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Expedition Outfit",
+    "internal_name": "SkinVerso_Default",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - No Armband Outfit",
+    "internal_name": "SkinVerso_NoArmBand",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Gustave - Flowers Hairstyle",
+    "internal_name": "FaceGustave_Flowers",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Flower Suit Outfit",
+    "internal_name": "SkinGustave_FlowerSuit",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Gommage Outfit",
+    "internal_name": "SkinGustave_Gommage",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Lune - Flowers Hairstyle",
+    "internal_name": "FaceLune_Flowers",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Flower Suit Outfit",
+    "internal_name": "SkinLune_FlowerSuit",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Lune - Gommage Outfit",
+    "internal_name": "SkinLune_Gommage",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Maelle - Flowers Hairstyle",
+    "internal_name": "FaceMaelle_Flowers",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Flower Suit Outfit",
+    "internal_name": "SkinMaelle_FlowerSuit",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Gommage Outfit",
+    "internal_name": "SkinMaelle_Gommage",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Monoco - Flowers Hairstyle",
+    "internal_name": "FaceMonoco_Flowers",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Monoco - Flower Suit Outfit",
+    "internal_name": "SkinMonoco_FlowerSuit",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Monoco - Gommage Outfit",
+    "internal_name": "SkinMonoco_Gommage",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Sciel - Flowers Hairstyle",
+    "internal_name": "FaceSciel_Flowers",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Flower Suit Outfit",
+    "internal_name": "SkinSciel_FlowerSuit",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Sciel - Gommage Outfit",
+    "internal_name": "SkinSciel_Gommage",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Hairstyle",
+    "name": "Verso - Flowers Hairstyle",
+    "internal_name": "FaceVerso_Flowers",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Flower Suit Outfit",
+    "internal_name": "SkinVerso_FlowerSuit",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Gommage Outfit",
+    "internal_name": "SkinVerso_Gommage",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Clair Outfit",
+    "internal_name": "SkinGustave_Clair",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Gustave - Obscur Outfit",
+    "internal_name": "SkinGustave_Obscur",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Clair Outfit",
+    "internal_name": "SkinMaelle_Clair",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Maelle - Obscur Outfit",
+    "internal_name": "SkinMaelle_Obscur",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Clair Outfit",
+    "internal_name": "SkinVerso_Clair",
+    "quantity": 1,
+    "progressive": 0
+  },
+  {
+    "type": "Outfit",
+    "name": "Verso - Obscur Outfit",
+    "internal_name": "SkinVerso_Obscur",
+    "quantity": 1,
+    "progressive": 0
   }
 ]

@@ -31,6 +31,7 @@ function SlotDataHandler:Handle(slotData)
     Data.Load()
     Cosmetics:Load(Archipelago.shuffled_cosmetics, Data.items_by_AP_name)
     Logger:info(("Cosmetics shuffled: %d"):format(Cosmetics:Count()))
+    Cosmetics:LoadStartingLooks(Archipelago.starting_looks, Data.items_by_AP_name, CONSTANTS.CHARACTERS.ALL)
 
     Archipelago.want_to_scout_shop = false
 end
@@ -59,6 +60,7 @@ function SlotDataHandler:ProcessSlotData(slotData)
     Archipelago.max_level_gear = slotData.max_gear_level or 33
     Archipelago.exclusion_level = slotData.exclusion_level or 33
     Archipelago.shuffled_cosmetics = slotData.shuffled_cosmetics or {}
+    Archipelago.starting_looks = slotData.starting_looks or {}
     GearLevels:Load(slotData.upgrade_levels)
 
     -- Log received data

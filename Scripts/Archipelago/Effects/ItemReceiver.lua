@@ -37,6 +37,15 @@ function ItemReceiver:ReceiveItem(item_data)
         return handler_fn(local_item_data)
     end
 
+    if Cosmetics.TYPES[local_item_data.type] then
+        -- Deluxe Edition cosmetics need the Deluxe Edition: without it they are worth a Chroma Pack
+        if Cosmetics:IsDeluxe(local_item_data.internal_name) and not Cosmetics:HasDeluxeEdition() then
+            Logger:info(("No Deluxe Edition: %s received as a Chroma Pack"):format(local_item_data.name))
+            return self:HandleOtherItem({ name = "Chroma Pack" })
+        end
+        Cosmetics:MarkReceived(local_item_data.internal_name)
+    end
+
     -- Anything else goes straight to the inventory
     local level = self:GetLevelItem(local_item_data.type)
     local quantity = self:GetQuantity(local_item_data)

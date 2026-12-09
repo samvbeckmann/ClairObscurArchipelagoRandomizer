@@ -2,11 +2,75 @@
 ---Only the cosmetics listed in the slot data are shuffled: the game must not give those on its own
 ---@class Cosmetics
 ---@field shuffled table<string, boolean> Internal names (SkinX_Y / FaceX_Y) shuffled in this seed
+---@field received table<string, integer> Shuffled cosmetics received from Archipelago this session
+---@field starting_looks table<string, {outfit: string, hairstyle: string}> Internal names, by game character id
 local Cosmetics = {
     shuffled = {},
+    received = {},
+    starting_looks = {},
 }
 
 Cosmetics.TYPES = { ["Outfit"] = true, ["Hairstyle"] = true }
+
+---Entitlement the game applies for the Deluxe Edition (EntitlementManager.AddedEntitlements in the save)
+Cosmetics.DELUXE_ENTITLEMENT = "DeluxeEdition"
+---Suffixes of the Deluxe Edition cosmetics (SkinX_Gommage, FaceX_Flowers...)
+Cosmetics.DELUXE_SUFFIXES = { "_Flowers", "_FlowerSuit", "_Gommage", "_Clair", "_Obscur" }
+
+---@type boolean|nil Cached once the Deluxe Edition is found (never cached as missing: it may not be loaded yet)
+Cosmetics.has_deluxe = nil
+
+---True for the paid Deluxe Edition cosmetics
+---@param internal_name string
+---@return boolean
+function Cosmetics:IsDeluxe(internal_name)
+    if not internal_name:match("^Skin") and not internal_name:match("^Face") then return false end
+    for _, suffix in ipairs(self.DELUXE_SUFFIXES) do
+        if internal_name:sub(-#suffix) == suffix then return true end
+    end
+    return false
+end
+
+---True if one of these entitlement names is the Deluxe Edition
+---@param names string[]
+---@return boolean
+function Cosmetics:IsDeluxeEntitlementIn(names)
+    for _, name in ipairs(names) do
+        if name == self.DELUXE_ENTITLEMENT then return true end
+    end
+    return false
+end
+
+---Does the game have the Deluxe Edition? Asks the game's entitlement manager, then the entitlements it applied
+---@return boolean
+function Cosmetics:HasDeluxeEdition()
+    if self.has_deluxe then return true end
+
+    local GI = ClientBP:GetGameInstance()
+    local manager = GI and GI.EntitlementManager
+    if manager == nil or not manager:IsValid() then
+        Logger:warn("Deluxe Edition check: no entitlement manager")
+        return false
+    end
+
+    local ok, asked = pcall(function()
+        return manager:HasAnyEntitlement({ FName(self.DELUXE_ENTITLEMENT) })
+    end)
+
+    local added = {}
+    pcall(function()
+        manager.AddedEntitlements:ForEach(function(_, element)
+            table.insert(added, element:get():ToString())
+        end)
+    end)
+
+    local found = (ok and asked == true) or self:IsDeluxeEntitlementIn(added)
+    Logger:info(("Deluxe Edition check: HasAnyEntitlement=%s, applied=[%s] -> %s")
+        :format(ok and tostring(asked) or ("error: " .. tostring(asked)), table.concat(added, ", "), tostring(found)))
+
+    if found then self.has_deluxe = true end
+    return found
+end
 
 ---Build the set of shuffled cosmetics from the AP item names sent in the slot data
 ---@param ap_names string[]|nil `shuffled_cosmetics` from the slot data
@@ -42,6 +106,85 @@ function Cosmetics:MerchantRowsToRemove(rows)
         end
     end
     return to_remove
+end
+
+---Remember a cosmetic that came from Archipelago, so it is never taken back as a vanilla one
+---@param internal_name string
+function Cosmetics:MarkReceived(internal_name)
+    self.received[internal_name] = (self.received[internal_name] or 0) + 1
+end
+
+---Shuffled cosmetics the game gave on its own (a new save starts with every default look), minus what
+---Archipelago sent: how many of each to take back
+---@param amount_of fun(internal_name: string): integer Quantity in the inventory
+---@return table<string, integer> extras
+function Cosmetics:ExtrasToRemove(amount_of)
+    local extras = {}
+    for internal_name in pairs(self.shuffled) do
+        local extra = (amount_of(internal_name) or 0) - (self.received[internal_name] or 0)
+        if extra > 0 then
+            extras[internal_name] = extra
+        end
+    end
+    return extras
+end
+
+---Build the starting look of each party member from the slot data
+---@param looks table<string, {outfit: string, hairstyle: string}>|nil `starting_looks`, by AP character name and item name
+---@param items_by_AP_name table<string, ItemData> Data.items_by_AP_name
+---@param characters CharacterEntry[] CONSTANTS.CHARACTERS.ALL
+function Cosmetics:LoadStartingLooks(looks, items_by_AP_name, characters)
+    self.starting_looks = {}
+
+    for _, character in ipairs(characters) do
+        local look = (looks or {})[character.ap]
+        if look ~= nil then
+            local outfit = items_by_AP_name[look.outfit or ""]
+            local hairstyle = items_by_AP_name[look.hairstyle or ""]
+            if outfit ~= nil and hairstyle ~= nil and outfit.type == "Outfit" and hairstyle.type == "Hairstyle" then
+                self.starting_looks[character.id] = { outfit = outfit.internal_name, hairstyle = hairstyle.internal_name }
+            else
+                Logger:warn("Unknown starting look for " .. character.ap .. ": " .. Dump(look))
+            end
+        end
+    end
+end
+
+---New save: take back the shuffled cosmetics the game handed out, then dress the party in their starting looks
+function Cosmetics:SetUpNewGame()
+    local extras = self:ExtrasToRemove(function(internal_name)
+        return tonumber(Inventory:GetAmountOfItem(internal_name)) or 0
+    end)
+    for internal_name, amount in pairs(extras) do
+        Logger:info(("Taking back vanilla cosmetic: %s x%d"):format(internal_name, amount))
+        Inventory:RemoveItem(internal_name, amount)
+    end
+
+    if next(self.starting_looks) == nil then return end
+
+    local char_data = FindAllOf(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
+    for _, char in ipairs(char_data or {}) do
+        local id = char.HardcodedNameID:ToString()
+        local look = self.starting_looks[id]
+        if look ~= nil then
+            for _, internal_name in ipairs({ look.outfit, look.hairstyle }) do
+                -- Shuffled pieces are start inventory, sent by Archipelago: the others are given here
+                if not self:IsShuffled(internal_name) and not Inventory:HasItem(internal_name) then
+                    Inventory:AddItem(internal_name, 1, 1)
+                end
+                Logger:info(("Starting look of %s: %s"):format(id, internal_name))
+                Logger:callMethod(char, "ApplyCharacterCustomizationItem", FName(internal_name))
+            end
+        end
+    end
+
+    -- The character data changed, but the character on screen keeps its old look until refreshed
+    local world_character = FindFirstOf(CONSTANTS.BLUEPRINT.CHARACTER_WORLD) ---@cast world_character ABP_jRPG_Character_World_C
+    if world_character ~= nil and world_character:IsValid() then
+        Logger:callMethod(world_character, "ForceRefreshCharacterAndCompanions")
+    else
+        Logger:warn("Starting looks: no world character to refresh")
+    end
 end
 
 ---How many cosmetics are shuffled
