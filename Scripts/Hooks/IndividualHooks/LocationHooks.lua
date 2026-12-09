@@ -96,6 +96,7 @@ function LocationHooks:Register(hookManager)
             if class_name ~= "BP_jRPG_MapTeleportPoint_Interactible_C" then return end
 
             local scene = portal.LevelDestination.RowName:ToString()
+            EndlessTowerWarp:LearnPortal(scene, portal)
             local ticket_name = Regions.GetAreaTicketName(scene)
             local is_old_lumiere_end_path =
                 portal.DestinationSpawnPointTag.TagName:ToString() == "Level.SpawnPoint.OldLumiere.EndPath"

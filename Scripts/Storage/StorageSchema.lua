@@ -76,6 +76,17 @@ StorageSchema.fields = {
         default = "None",
     },
 
+    -- Endless Tower warp: the Expedition Flag to go back to (level asset and spawn point tag)
+    towerReturnLevel = {
+        type = "string",
+        default = "None",
+    },
+
+    towerReturnSpawn = {
+        type = "string",
+        default = "None",
+    },
+
     -- Complex data structures (tables)
     tickets = {
         type = "table",
