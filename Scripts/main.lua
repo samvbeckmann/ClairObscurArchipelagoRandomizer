@@ -21,6 +21,7 @@ NewGameSetup = require "Game.NewGameSetup"
 Goals        = require "Game.Goals"
 Cosmetics    = require "Game.Cosmetics"
 GearLevels   = require "Game.GearLevels"
+EndlessTowerWarp = require "Game.EndlessTowerWarp"
 
 UEHelpers    = require "UEHelpers"
 

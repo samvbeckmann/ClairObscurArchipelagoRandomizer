@@ -24,16 +24,27 @@ function UIHooks:Register(hookManager)
                         if overlay ~= nil and overlay:IsValid() then
                         local wrapping_text = overlay:GetChildAt(0) ---@cast wrapping_text UWBP_WrappingText_C
                             if wrapping_text ~= nil and wrapping_text:IsValid() then
-                                wrapping_text.ContentText = FText("I'M STUCK ! (stepbro)")
+                                wrapping_text.ContentText = FText("I'm Stuck!")
                                 wrapping_text:UpdateText()
                             end
                         end
                     end
+                    EndlessTowerWarp:OnPauseMenu(value)
                 end
             end
         end,
         "UI - Adding stuck button"
     )
+
+    -- Clicks of the Endless Tower warp button (a runtime widget, so no blueprint event is bound to it)
+    local ok, err = pcall(hookManager.Register, hookManager,
+        "/Script/CommonUI.CommonButtonBase:HandleButtonClicked",
+        function (button)
+            EndlessTowerWarp:OnButtonClicked(button:get())
+        end,
+        "UI - Endless Tower warp button"
+    )
+    if not ok then Logger:error("Endless Tower warp: click hook failed: " .. tostring(err)) end
 
     Logger:info("UI hooks registered")
 end

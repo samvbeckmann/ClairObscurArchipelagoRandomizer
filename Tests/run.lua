@@ -11,5 +11,6 @@ require("test_item_receiver")
 require("test_battle_deathlink")
 require("test_cosmetics")
 require("test_gear_levels")
+require("test_endless_tower_warp")
 
 require("runner").report()

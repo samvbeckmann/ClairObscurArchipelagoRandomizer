@@ -41,6 +41,7 @@ Options.SPEC = {
     shuffle_free_aim          = { default = 0, toggle = true },
     gestral_shuffle           = { default = 0, toggle = true },
     cosmetic_shuffle          = { default = 0, toggle = true },
+    endless_tower_warp        = { default = 0, toggle = true },
     shopsanity                = { default = 0, toggle = true },
     show_shop_items           = { default = 0, toggle = true },
     create_hint               = { default = 0, toggle = true },
