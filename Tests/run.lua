@@ -14,5 +14,6 @@ require("test_cosmetics")
 require("test_items_handler")
 require("test_gear_levels")
 require("test_endless_tower_warp")
+require("test_ap_client")
 
 require("runner").report()

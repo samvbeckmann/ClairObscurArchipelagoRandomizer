@@ -200,23 +200,48 @@ end
 ---@param msg string Error message
 function APClient:OnSocketError(msg)
     self.logger:bindSeed(self.config:Get("slot"), nil)
-    self.logger:error("Socket error: " .. tostring(msg))
-    ClientBP:UpdateConnectionUI("DISCONNECTED")
+
+    if self:IsSecureFallback(msg) then
+        self.logger:info("Secure connection (wss://) failed, trying ws:// instead")
+    else
+        self.logger:error("Socket error: " .. tostring(msg))
+    end
 
     if not self.isConnecting then
         self.wantToConnect = false
     end
+
+    ClientBP:UpdateConnectionUI(self:RetryStatus())
+end
+
+---With no scheme in the host, lua-apclientpp tries wss:// first and then ws:// on its own,
+---so a TLS failure there is a step of the connection, not the end of it
+---@private
+---@param msg string Socket error message
+---@return boolean
+function APClient:IsSecureFallback(msg)
+    local host = self.config:Get("host") or ""
+    return not host:find("://", 1, true) and tostring(msg):find("TLS", 1, true) ~= nil
+end
+
+---The status to show after a socket error or disconnect: the library keeps
+---retrying while we still want to connect, so the UI says so
+---@private
+---@return string status
+function APClient:RetryStatus()
+    return self.wantToConnect and "TRYING_TO_CONNECT" or "DISCONNECTED"
 end
 
 ---Socket disconnected callback
 ---@private
 function APClient:OnSocketDisconnected()
     self.logger:info("Socket disconnected")
-    ClientBP:UpdateConnectionUI("DISCONNECTED")
 
     if not self.isConnecting then
         self.wantToConnect = false
     end
+
+    ClientBP:UpdateConnectionUI(self:RetryStatus())
 end
 
 ---Room info received - send connect request to slot
