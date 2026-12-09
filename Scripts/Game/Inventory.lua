@@ -24,7 +24,9 @@ function Inventory:AddGold(amount)
     local playerInventory = self:GetInventoryManager()
     local reason = "Archipelago"
     
+    local t0 = os.clock()
     Logger:callMethod(playerInventory, "ReceiveGold", amount, reason)
+    Profiler.Report("UE ReceiveGold", t0)
 end
 
 --- TODO: Modify lootcontext
@@ -49,9 +51,11 @@ function Inventory:AddItem(itemName, amount, item_level)
     -- playerInventory:AddItemToInventory(name, amount, lootContext, returned)
     Logger:info("Adding item to inventory: " .. itemName .. " x" .. amount .. " with level " .. level .. "...")
 
+    local t0 = os.clock()
     RuntimeState:AsModCall("AddItemToInventory", function()
         Logger:callMethod(playerInventory, "AddItemToInventory", name, amount, lootContext, returned)
     end)
+    Profiler.Report("UE AddItemToInventory " .. itemName, t0)
 
 
     Logger:info("Item " .. itemName .. " added !")

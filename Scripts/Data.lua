@@ -38,6 +38,9 @@ Data.shops = {}
 Data.local_variable = {}
 
 Data.items_by_AP_name = {}
+---items.json type of each internal name; a gear type wins when names are shared
+---@type table<string, string>
+Data.type_by_internal_name = {}
 
 function Data.Load()
     if #Data.items > 0 then return end
@@ -59,6 +62,10 @@ function Data.Load()
         Data.count_by_type = {}
         for _, item in ipairs(Data.items) do
             Data.count_by_type[item.type] = (Data.count_by_type[item.type] or 0) + 1
+            local known = Data.type_by_internal_name[item.internal_name]
+            if known ~= "Weapon" and known ~= "Picto" then
+                Data.type_by_internal_name[item.internal_name] = item.type
+            end
             if Data.items_by_AP_name[item.name] == nil then
                 Data.items_by_AP_name[item.name] = item
                 unique_names = unique_names + 1

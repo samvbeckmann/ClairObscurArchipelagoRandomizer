@@ -1,4 +1,5 @@
 Logger       = require "Logger"
+Profiler     = require "Utils.Profiler"
 Hooks        = require "Hooks.index"
 Data         = require "Data"
 Debug        = require "Archipelago.Debug"

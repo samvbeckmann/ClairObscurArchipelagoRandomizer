@@ -16,7 +16,8 @@ local ITEMS_PER_TICK = 5
 ---@param items NetworkItem[] Array of items received from server
 function ItemsHandler:Handle(items)
     -- Upgrade counts come from every received item, even ones the game save already holds
-    GearLevels:Observe(items, function(id) return ArchipelagoSystem:GetClient():GetItemName(id, self:GameName()) end)
+    Profiler.Measure(("GearLevels:Observe (%d items)"):format(#items), GearLevels.Observe, GearLevels, items,
+        function(id) return ArchipelagoSystem:GetClient():GetItemName(id, self:GameName()) end)
 
     -- Don't process if player is in a state where they can't receive items
     if not Archipelago:CanReceiveItems() then
@@ -35,22 +36,22 @@ function ItemsHandler:Drain()
     end
 
     local t0 = os.clock()
+    local io0, writes0 = Logger.io_ms, Logger.io_writes
     local names = {}
 
-    local dirty = false
     for _ = 1, math.min(ITEMS_PER_TICK, #self.queue) do
         local item = table.remove(self.queue, 1)
         names[#names + 1] = tostring(item.item)
-        if self:ProcessItem(item) then dirty = true end
+        self:ProcessItem(item)
     end
 
-    if dirty then
-        Storage:Update("ItemsHandler:Drain")
-    end
+    -- No storage write here: the save hook writes it with lastSavedItemIndex, so the file stays
+    -- in step with the game save (and a ~5-10 ms JSON write is skipped after every item)
 
-    local dt = os.clock() - t0
-    if dt > 0.008 then   -- ~une demi-frame à 60 fps
-        Logger:warn(("Small drain: %.1f ms, items %s"):format(dt * 1000, table.concat(names, ",")))
+    local ms = (os.clock() - t0) * 1000
+    if ms >= Profiler.THRESHOLD_MS then
+        Logger:warn(("[PERF] Drain: %.1f ms (log io %.1f ms in %d writes), items %s")
+            :format(ms, Logger.io_ms - io0, Logger.io_writes - writes0, table.concat(names, ",")))
     end
 end
 
@@ -63,13 +64,13 @@ function ItemsHandler:ProcessItem(item)
         return false
     end
 
-    local itemData = self:GetItemData(item.item)
+    local itemData = Profiler.Measure("GetItemData", self.GetItemData, self, item.item)
     if not itemData then
         Logger:error("Item data is nil for item: " .. item.item)
         return false
     end
 
-    local received = Archipelago and Archipelago:ReceiveItem(itemData)
+    local received = Archipelago and Profiler.Measure("ReceiveItem " .. itemData.name, Archipelago.ReceiveItem, Archipelago, itemData)
     if received then
         Logger:info(string.format(
             "Received item: %s (%d) at index: %d for player: %d",

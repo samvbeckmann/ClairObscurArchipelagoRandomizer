@@ -317,7 +317,7 @@ function Storage:Flush()
         end
     end
 
-    JSON.write_file(Storage:GetFilePath(), values)
+    Profiler.Measure("Storage:Flush write (" .. tostring(values.from) .. ")", JSON.write_file, Storage:GetFilePath(), values)
     dirty = false
 
     Logger:debug("Storage written: " .. values.from)

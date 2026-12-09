@@ -103,7 +103,7 @@ function ClientBP:PushToLogger(message)
         table.remove(last_logs, 1)
     end
 
-    self:CallHelper("AddToLogger", message)
+    Profiler.Measure("ClientBP AddToLogger", self.CallHelper, self, "AddToLogger", message)
 end
 
 function ClientBP:FeetTrap()
