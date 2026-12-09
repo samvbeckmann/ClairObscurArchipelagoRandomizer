@@ -282,6 +282,10 @@ function Storage:Load()
         Logger:info("Number of gestral rescued: " .. self.data.gestral_found)
         Logger:info("Number of rocks: " .. self.data.progressive_rock)
     else
+        -- New seed: start from the defaults, not from whatever seed was loaded before
+        -- (connecting to another seed without restarting the game kept its item indexes)
+        self:Initialize()
+        Logger:info("New storage file: " .. Storage:GetFilePath())
         Storage:Update("Storage:Load - New file")
         Storage:Flush()
     end
