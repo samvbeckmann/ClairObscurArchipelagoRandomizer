@@ -89,6 +89,42 @@ function Battle:InBattle()
     return true
 end
 
+---Where a battle stands, from the battle manager's flags
+---"none": no battle. "loading": the encounter is set but the battle hasn't started
+---(map loading, spawning, transition). "ready": started and playable. "ending": the end flow runs.
+---@param state { encounter: string|nil, initialized: boolean, heroes: boolean, enemies: boolean, ending: boolean }
+---@return "none"|"loading"|"ready"|"ending"
+function Battle.PhaseOf(state)
+    if state.encounter == nil or state.encounter == "None" then return "none" end
+    if state.ending then return "ending" end
+    if state.initialized and state.heroes and state.enemies then return "ready" end
+    return "loading"
+end
+
+---The current battle's phase (see PhaseOf). Doesn't log, so it can be polled.
+---@return "none"|"loading"|"ready"|"ending"
+function Battle:Phase()
+    local bm = FindFirstOf(CONSTANTS.BLUEPRINT.BATTLE_MANAGER) ---@cast bm UAC_jRPG_BattleManager_C
+    if bm == nil or not bm:IsValid() then return "none" end
+
+    local ok, phase = pcall(function()
+        local encounter = bm.EncounterName
+        Battle.lastState = {
+            encounter = encounter and encounter:ToString() or nil,
+            initialized = bm.IsBattleInitialized,
+            heroes = bm.HasSpawnedHeroes,
+            enemies = bm.HasSpawnedEnemies,
+            ending = bm.HasBattleStartedEndFlow or bm.AbandonRequested or bm:IsBattleEnding(),
+        }
+        return Battle.PhaseOf(Battle.lastState)
+    end)
+    if not ok then
+        Logger:warn("Battle phase unreadable: " .. tostring(phase))
+        return "loading"
+    end
+    return phase
+end
+
 --- Check if the battle can unlock a character
 ---@param encounter_name string
 function Battle:IsBattleCanUnlockCharacter(encounter_name)
