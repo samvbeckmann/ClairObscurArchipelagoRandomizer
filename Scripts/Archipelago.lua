@@ -134,14 +134,14 @@ function Archipelago:ScoutMerchants()
         if self:isRegionExcluded(shop.region) then goto continue end
 
 
-        for i = 1, Options.values.location_per_shop, 1 do
+        for i = 1, self:GetShopSlotCount(shop.name, false), 1 do
             table.insert(location_names, MerchantLocations.Build(shop, MerchantLocations.ITEM, i))
         end
 
         if shop.has_fight then
             table.insert(location_names, MerchantLocations.Build(shop, MerchantLocations.FIGHT))
 
-            for i = 1, Options.values.extra_location_per_shop, 1 do
+            for i = 1, self:GetShopSlotCount(shop.name, true), 1 do
                 table.insert(location_names, MerchantLocations.Build(shop, MerchantLocations.EXTRA, i))
             end
         end
@@ -189,6 +189,30 @@ function Archipelago:LastDeathLinkInSeconds()
     local time = self:GetClient():GetServerTime()
 
     return time - self.lastDeathLink
+end
+
+---How many locations a merchant has: one per price in the slot data, the shop options as a fallback
+---@param shop_name string
+---@param extra boolean
+---@return integer
+function Archipelago:GetShopSlotCount(shop_name, extra)
+    return Archipelago.ShopSlotCount(self.shop_data, Options.values, shop_name, extra)
+end
+
+---Pure part of GetShopSlotCount
+---@param shop_data table|nil Slot data "shops"
+---@param options table Option values
+---@param shop_name string
+---@param extra boolean
+---@return integer
+function Archipelago.ShopSlotCount(shop_data, options, shop_name, extra)
+    local shop = shop_data and shop_data[shop_name]
+    local prices = shop and shop[extra and "extra_prices" or "prices"]
+    if type(prices) == "table" then
+        return #prices
+    end
+
+    return (extra and options.extra_location_per_shop or options.location_per_shop) or 0
 end
 
 ---Price of a merchant slot, nil when the slot data does not describe it
