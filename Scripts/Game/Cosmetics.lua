@@ -150,6 +150,71 @@ function Cosmetics:LoadStartingLooks(looks, items_by_AP_name, characters)
     end
 end
 
+---True if this cosmetic is part of a party member's starting look
+---@param internal_name string
+---@return boolean
+function Cosmetics:IsStartingPiece(internal_name)
+    for _, look in pairs(self.starting_looks) do
+        if look.outfit == internal_name or look.hairstyle == internal_name then return true end
+    end
+    return false
+end
+
+---Live HUD loot queues (the cards at the bottom of the screen for every item added)
+---@return UWBP_HUD_LootQueue_C[]
+local function LootQueues()
+    local queues = {}
+    for _, widget in ipairs(FindAllOf("WBP_HUD_LootQueue_C") or {}) do
+        if widget:IsValid() and not widget:GetFullName():find("Default__", 1, true) then
+            table.insert(queues, widget)
+        end
+    end
+    return queues
+end
+
+---Cards waiting in a loot queue, by full name
+---@param queue UWBP_HUD_LootQueue_C
+---@return table<string, UCommonActivatableWidget>
+local function QueuedCards(queue)
+    local cards = {}
+    queue.LootQueue.WidgetList:ForEach(function(_, element)
+        local card = element:get()
+        if card:IsValid() then cards[card:GetFullName()] = card end
+    end)
+    return cards
+end
+
+---Run fn without the loot cards of the items it adds: the cards queued meanwhile are removed
+---(the HUD queues a card as soon as an item is added, and cannot be told to skip one)
+---@generic T
+---@param fn fun(): T
+---@return T
+function Cosmetics:WithoutPopups(fn)
+    local before = {}
+    local queues = LootQueues()
+    for i, queue in ipairs(queues) do
+        local ok, cards = pcall(QueuedCards, queue)
+        before[i] = ok and cards or nil
+    end
+
+    local ok, result = pcall(fn)
+
+    for i, queue in ipairs(queues) do
+        if before[i] ~= nil then
+            local read, after = pcall(QueuedCards, queue)
+            for name, card in pairs(read and after or {}) do
+                if before[i][name] == nil then
+                    Logger:info("Hiding loot card: " .. name)
+                    Logger:callMethod(queue.LootQueue, "RemoveWidget", card)
+                end
+            end
+        end
+    end
+
+    if not ok then error(result) end
+    return result
+end
+
 ---New save: take back the shuffled cosmetics the game handed out, then dress the party in their starting looks
 function Cosmetics:SetUpNewGame()
     local extras = self:ExtrasToRemove(function(internal_name)
@@ -170,7 +235,7 @@ function Cosmetics:SetUpNewGame()
             for _, internal_name in ipairs({ look.outfit, look.hairstyle }) do
                 -- Shuffled pieces are start inventory, sent by Archipelago: the others are given here
                 if not self:IsShuffled(internal_name) and not Inventory:HasItem(internal_name) then
-                    Inventory:AddItem(internal_name, 1, 1)
+                    self:WithoutPopups(function() return Inventory:AddItem(internal_name, 1, 1) end)
                 end
                 Logger:info(("Starting look of %s: %s"):format(id, internal_name))
                 Logger:callMethod(char, "ApplyCharacterCustomizationItem", FName(internal_name))

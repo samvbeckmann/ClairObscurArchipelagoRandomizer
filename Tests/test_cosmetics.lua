@@ -139,3 +139,12 @@ test("the Deluxe Edition entitlement is found in the applied list", function()
     check(Cosmetics:IsDeluxeEntitlementIn({ "Something", "DeluxeEdition" }))
     check(not Cosmetics:IsDeluxeEntitlementIn({}))
 end)
+
+test("starting pieces are the outfits and hairstyles of the starting looks only", function()
+    Cosmetics:LoadStartingLooks({
+        Gustave = { outfit = "Gustave - Expedition Outfit", hairstyle = "Gustave - Default Hairstyle" },
+    }, ITEMS, CHARACTERS)
+    check(Cosmetics:IsStartingPiece("SkinGustave_Default"))
+    check(Cosmetics:IsStartingPiece("FaceGustave_Default"))
+    check(not Cosmetics:IsStartingPiece("SkinLune_Default"))
+end)

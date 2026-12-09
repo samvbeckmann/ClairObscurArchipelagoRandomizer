@@ -44,9 +44,22 @@ function ItemReceiver:ReceiveItem(item_data)
             return self:HandleOtherItem({ name = "Chroma Pack" })
         end
         Cosmetics:MarkReceived(local_item_data.internal_name)
+
+        -- The starting looks come at once when a save starts: no "new outfit" popup for each of them
+        if Cosmetics:IsStartingPiece(local_item_data.internal_name) then
+            return Cosmetics:WithoutPopups(function()
+                return self:AddToInventory(local_item_data)
+            end)
+        end
     end
 
     -- Anything else goes straight to the inventory
+    return self:AddToInventory(local_item_data)
+end
+
+---@param local_item_data ItemData
+---@return boolean success
+function ItemReceiver:AddToInventory(local_item_data)
     local level = self:GetLevelItem(local_item_data.type)
     local quantity = self:GetQuantity(local_item_data)
     Logger:debug(("Item %q (type %s) sent to inventory as %s (x %s)")
