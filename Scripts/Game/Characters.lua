@@ -45,6 +45,34 @@ function Characters:AddEveryone()
     end
 end
 
+--- Raise the Lumina points of every character, received or not
+---@param amount integer
+---@return string[] raised ids of the characters that got the points
+function Characters:AddLuminaPoints(amount)
+    local char_data = FindAllOf(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
+    return self.AddLuminaPointsTo(char_data or {}, amount, CONSTANTS.CHARACTERS.BY_ID)
+end
+
+--- Raise LuminaMaxPointsFromConsumables (what using a Colour of Lumina raises) on each known character
+---@param char_data UBP_CharacterData_C[]
+---@param amount integer
+---@param known table<string, any> character ids to raise
+---@return string[] raised distinct ids, in the order they were found
+function Characters.AddLuminaPointsTo(char_data, amount, known)
+    local raised, seen = {}, {}
+    for _, char in ipairs(char_data) do
+        local id = char:IsValid() and char.HardcodedNameID:ToString() or nil
+        if id ~= nil and known[id] then
+            char.LuminaMaxPointsFromConsumables = char.LuminaMaxPointsFromConsumables + amount
+            if not seen[id] then
+                seen[id] = true
+                raised[#raised + 1] = id
+            end
+        end
+    end
+    return raised
+end
+
 --- Enable a character when receiving it (remove the exclusion and set its level to maxlevel-5 or 1)
 ---@param name string
 function Characters:EnableCharacter(name)

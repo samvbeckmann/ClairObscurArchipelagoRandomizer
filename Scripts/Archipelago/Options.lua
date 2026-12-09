@@ -47,6 +47,7 @@ Options.SPEC = {
     show_shop_items           = { default = 0, toggle = true },
     create_hint               = { default = 0, toggle = true },
     create_hint_extra         = { default = 0, toggle = true },
+    shared_lumina             = { default = 0, toggle = true },
 }
 
 ---@type table<string, any>
