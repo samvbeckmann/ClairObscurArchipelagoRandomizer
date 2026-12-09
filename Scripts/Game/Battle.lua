@@ -125,6 +125,25 @@ function Battle:Phase()
     return phase
 end
 
+---Battle stats of every party member in the current battle, dead ones included
+---@return UAC_jRPG_CharacterBattleStats_C[]
+function Battle:PartyStats()
+    local stats = {}
+    local bm = FindFirstOf(CONSTANTS.BLUEPRINT.BATTLE_MANAGER) ---@cast bm UAC_jRPG_BattleManager_C
+    if bm == nil or not bm:IsValid() then return stats end
+
+    bm.PlayerCharacters:ForEach(function(_, element)
+        local character = element:get()
+        if character ~= nil and character:IsValid() then
+            local stat = character.AC_jRPG_CharacterStats
+            if stat ~= nil and stat:IsValid() then
+                table.insert(stats, stat)
+            end
+        end
+    end)
+    return stats
+end
+
 --- Check if the battle can unlock a character
 ---@param encounter_name string
 function Battle:IsBattleCanUnlockCharacter(encounter_name)

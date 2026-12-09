@@ -29,6 +29,25 @@ function Inventory:AddGold(amount)
     Profiler.Report("UE ReceiveGold", t0)
 end
 
+---Current Chroma
+---@return integer | nil
+function Inventory:GetGold()
+    local GI = FindFirstOf(CONSTANTS.BLUEPRINT.GI_CUSTOM) ---@cast GI UBP_jRPG_GI_Custom_C
+    if GI == nil or not GI:IsValid() then
+        Logger:error("Retrieving the game instance for gold fails")
+        return nil
+    end
+    return GI.Gold
+end
+
+---Take `amount` Chroma away (the game refuses if there isn't enough)
+---@param amount integer
+function Inventory:SpendGold(amount)
+    local playerInventory = self:GetInventoryManager()
+    if playerInventory == nil then return end
+    Logger:callMethod(playerInventory, "TrySpendGold", amount, "Archipelago", {})
+end
+
 --- TODO: Modify lootcontext
 function Inventory:AddItem(itemName, amount, item_level)
     --- @class UAC_jRPG_InventoryManager_C

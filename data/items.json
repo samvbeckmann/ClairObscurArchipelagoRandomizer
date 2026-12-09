@@ -4739,5 +4739,26 @@
     "internal_name": "SkinVerso_Obscur",
     "quantity": 1,
     "progressive": 0
+  },
+  {
+    "type": "Trap",
+    "name": "Gold Tax Trap",
+    "internal_name": "Gold Tax Trap",
+    "quantity": 1,
+    "progressive": 5
+  },
+  {
+    "type": "Trap",
+    "name": "Exhaustion Trap",
+    "internal_name": "Exhaustion Trap",
+    "quantity": 1,
+    "progressive": 5
+  },
+  {
+    "type": "Trap",
+    "name": "Ambush Trap",
+    "internal_name": "Ambush Trap",
+    "quantity": 1,
+    "progressive": 5
   }
 ]

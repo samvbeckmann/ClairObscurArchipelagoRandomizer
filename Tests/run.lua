@@ -17,5 +17,6 @@ require("test_endless_tower_warp")
 require("test_ap_client")
 require("test_connection_indicator")
 require("test_shared_lumina")
+require("test_traps")
 
 require("runner").report()
