@@ -23,6 +23,7 @@ Archipelago.exclusion_level = 33
 Archipelago.totals = {}
 Archipelago.shop_data = {}
 Archipelago.shuffled_cosmetics = {}
+Archipelago.starting_looks = {}
 Archipelago.max_level_gear = 33
 Archipelago.chroma = 0
 Archipelago.want_to_scout_shop = false

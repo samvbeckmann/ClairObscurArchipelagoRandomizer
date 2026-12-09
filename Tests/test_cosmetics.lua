@@ -35,7 +35,7 @@ test("only the cosmetics from the slot data are shuffled", function()
     check(Cosmetics:IsShuffled("SkinMaelle_Bikini"))
     check(Cosmetics:IsShuffled("FaceLune_Braid"))
     check(not Cosmetics:IsShuffled("SkinVerso_Simple"), "not in the slot data")
-    check(not Cosmetics:IsShuffled("SkinMaelle_Default"), "default looks are never shuffled")
+    check(not Cosmetics:IsShuffled("SkinMaelle_Default"), "not in the slot data either")
 end)
 
 test("unknown or non cosmetic names in the slot data are ignored", function()
@@ -58,4 +58,84 @@ test("merchants lose only the shuffled cosmetic rows", function()
     })
     equal(#to_remove, 1)
     equal(to_remove[1], "Row_1")
+end)
+
+
+local CHARACTERS = require("Constants.CharacterConstants").ALL
+
+test("default and story looks are cosmetic items too", function()
+    for _, name in ipairs({ "Gustave - Expedition Outfit", "Verso - No Armband Outfit",
+                            "Maelle - Real Maelle Hairstyle", "Lune - Default Hairstyle" }) do
+        check(ITEMS[name] ~= nil and Cosmetics.TYPES[ITEMS[name].type], name)
+    end
+end)
+
+test("vanilla copies of shuffled cosmetics are taken back, received ones are kept", function()
+    Cosmetics:Load({ "Gustave - Expedition Outfit", "Gustave - Default Hairstyle", "Lune - Braid Hairstyle" }, ITEMS)
+    Cosmetics.received = {}
+    Cosmetics:MarkReceived("FaceGustave_Default")
+
+    local inventory = { SkinGustave_Default = 1, FaceGustave_Default = 2, SkinVerso_Simple = 1 }
+    local extras = Cosmetics:ExtrasToRemove(function(name) return inventory[name] or 0 end)
+
+    equal(extras.SkinGustave_Default, 1)
+    equal(extras.FaceGustave_Default, 1, "one copy came from Archipelago")
+    equal(extras.FaceLune_Braid, nil, "not in the inventory")
+    equal(extras.SkinVerso_Simple, nil, "not shuffled")
+end)
+
+test("received cosmetics are never taken back", function()
+    Cosmetics:Load({ "Lune - Braid Hairstyle" }, ITEMS)
+    Cosmetics.received = {}
+    Cosmetics:MarkReceived("FaceLune_Braid")
+    local extras = Cosmetics:ExtrasToRemove(function() return 1 end)
+    equal(next(extras), nil)
+end)
+
+test("starting looks map AP names to game ids and internal names", function()
+    Cosmetics:LoadStartingLooks({
+        Gustave = { outfit = "Gustave - Expedition Outfit", hairstyle = "Gustave - Default Hairstyle" },
+        Lune = { outfit = "Lune - Expedition Outfit", hairstyle = "Lune - Braid Hairstyle" },
+    }, ITEMS, CHARACTERS)
+
+    equal(Cosmetics.starting_looks.Frey.outfit, "SkinGustave_Default")
+    equal(Cosmetics.starting_looks.Frey.hairstyle, "FaceGustave_Default")
+    equal(Cosmetics.starting_looks.Lune.hairstyle, "FaceLune_Braid")
+    equal(Cosmetics.starting_looks.Maelle, nil, "not in the slot data")
+end)
+
+test("a starting look with an unknown or swapped item is skipped", function()
+    Cosmetics:LoadStartingLooks({
+        Lune = { outfit = "Lune - Braid Hairstyle", hairstyle = "Lune - Braid Hairstyle" },
+        Sciel = { outfit = "Not an item", hairstyle = "Sciel - Default Hairstyle" },
+    }, ITEMS, CHARACTERS)
+    equal(next(Cosmetics.starting_looks), nil)
+end)
+
+test("no starting looks in the slot data", function()
+    Cosmetics:LoadStartingLooks(nil, ITEMS, CHARACTERS)
+    equal(next(Cosmetics.starting_looks), nil)
+end)
+
+test("Deluxe Edition cosmetics are recognised by their suffix", function()
+    for _, name in ipairs({ "SkinGustave_Gommage", "FaceMonoco_Flowers", "SkinLune_FlowerSuit",
+                            "SkinMaelle_Clair", "SkinVerso_Obscur" }) do
+        check(Cosmetics:IsDeluxe(name), name)
+    end
+    for _, name in ipairs({ "SkinGustave_Default", "FaceLune_Braid", "SkinMaelle_Bikini", "Consumable_Obscur" }) do
+        check(not Cosmetics:IsDeluxe(name), name)
+    end
+end)
+
+test("exactly the 24 Deluxe Edition cosmetics are items", function()
+    local count = 0
+    for _, item in pairs(ITEMS) do
+        if Cosmetics.TYPES[item.type] and Cosmetics:IsDeluxe(item.internal_name) then count = count + 1 end
+    end
+    equal(count, 24)
+end)
+
+test("the Deluxe Edition entitlement is found in the applied list", function()
+    check(Cosmetics:IsDeluxeEntitlementIn({ "Something", "DeluxeEdition" }))
+    check(not Cosmetics:IsDeluxeEntitlementIn({}))
 end)

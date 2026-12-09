@@ -35,6 +35,7 @@ function NewGameSetup:Run()
 
     Characters:AddEveryone()
     Characters:HealEveryone()
+    Cosmetics:SetUpNewGame()
 
     if not Options:IsEnabled("char_shuffle") then
         Storage:UnlockCharacter("Frey")
