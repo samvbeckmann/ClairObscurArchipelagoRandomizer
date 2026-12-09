@@ -26,12 +26,33 @@ function ItemsHandler:Handle(items)
         return
     end
 
-    for _, item in ipairs(items) do
-        self.queue[#self.queue+1] = item
+    self:Enqueue(items)
+end
+
+---Queue items, skipping any index already waiting: a resync resends every item, and an item queued
+---twice would be given twice (new-game setup syncs again while the first batch is still queued)
+---@param items NetworkItem[]
+---@return integer added
+function ItemsHandler:Enqueue(items)
+    local queued = {}
+    for _, item in ipairs(self.queue) do
+        if item.index ~= nil then queued[item.index] = true end
     end
+
+    local added = 0
+    for _, item in ipairs(items) do
+        if item.index == nil or not queued[item.index] then
+            self.queue[#self.queue+1] = item
+            added = added + 1
+            if item.index ~= nil then queued[item.index] = true end
+        end
+    end
+    return added
 end
 function ItemsHandler:Drain()
-    if #self.queue == 0 or not Archipelago:CanReceiveItems() then
+    -- A new save gets its setup first (it resets characters, takes back vanilla cosmetics...):
+    -- items wait for it, so it cannot undo them
+    if #self.queue == 0 or RuntimeState.needs_new_game_setup or not Archipelago:CanReceiveItems() then
         return  -- on garde la file, on réessaiera au tick suivant
     end
 
