@@ -56,7 +56,7 @@ function ArchipelagoSystem:Initialize()
 
     eventDispatcher:RegisterHandler("json", function (data)
         ExecuteInGameThread(function ()
-            Inbound.JSONHandler:Handle(data)
+            Profiler.Measure("JSONHandler:Handle", Inbound.JSONHandler.Handle, Inbound.JSONHandler, data)
         end)
     end)
 
@@ -92,8 +92,8 @@ function ArchipelagoSystem:SetupPollingLoop()
 
         if self.apClient.wantToConnect then
             if self.apClient.client then
-                self.apClient:Poll()
-                self.apClient:DrainPendingCalls()
+                Profiler.Measure("APClient:Poll", self.apClient.Poll, self.apClient)
+                Profiler.Measure("APClient:DrainPendingCalls", self.apClient.DrainPendingCalls, self.apClient)
                 if Archipelago and Archipelago.waitingForSync and Archipelago:CanReceiveItems() then
                     if self.apClient:Sync() then
                         Archipelago.waitingForSync = false

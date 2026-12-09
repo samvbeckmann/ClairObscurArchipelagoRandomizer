@@ -4,6 +4,7 @@ local function noop() end
 
 -- Deleting some functions
 Logger = { info = noop, warn = noop, error = noop, debug = noop }
+Profiler = require("Utils.Profiler")
 Debug = { print = noop }
 
 JSON = require("Utils.json")

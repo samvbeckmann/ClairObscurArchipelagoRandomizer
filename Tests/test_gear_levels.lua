@@ -74,3 +74,12 @@ test("the upgrade items in the data match the names GearLevels expects", functio
     end
     equal(found, 2, "expected both upgrade items in data/items.json")
 end)
+
+test("only gear, or items the data does not know, can change gear levels", function()
+    local types = { Lanceram = "Weapon", DoubleAP = "Picto", Consumable_LuminaPoint = "Upgrade material", LostGestral = "Other" }
+    check(GearLevels:AffectsLevels("Lanceram", types), "a weapon should re-level")
+    check(GearLevels:AffectsLevels("DoubleAP", types), "a picto should re-level")
+    check(not GearLevels:AffectsLevels("Consumable_LuminaPoint", types), "a consumable should not re-level")
+    check(not GearLevels:AffectsLevels("LostGestral", types), "a gestral should not re-level")
+    check(GearLevels:AffectsLevels("SomethingNew", types), "an unknown item should re-level to be safe")
+end)

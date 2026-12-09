@@ -48,24 +48,48 @@ local function rotateLogs(currentName)
     end
 end
 
+--- Time spent writing the log file, for the profiler
+Logger.io_ms = 0
+Logger.io_writes = 0
+
+-- Kept open: opening and closing the file for every line cost ~0.3 ms each, several per received item.
+-- Unbuffered (MSVC has no real line buffering), so every line still reaches the OS before a crash.
+local fileHandle = nil
+
+local function closeFile()
+    if fileHandle ~= nil then
+        fileHandle:close()
+        fileHandle = nil
+    end
+end
+
 local function flush()
     if logFile == nil or writing then return end
 
+    local t0 = os.clock()
     writing = true
-    while #queue > 0 do
+    if fileHandle == nil then
+        fileHandle = io_open(logFile, "a")
+        if fileHandle then
+            fileHandle:setvbuf("no")
+        else
+            Debug.print("LOGGER: impossible d'ouvrir " .. logFile)
+        end
+    end
+
+    while fileHandle ~= nil and #queue > 0 do
         local batch = queue
         queue = {}
-        local file = io_open(logFile, "a")
-        if not file then
+        local ok = fileHandle:write(table_concat(batch))
+        if not ok then
             for i = #batch, 1, -1 do table.insert(queue, 1, batch[i]) end
-            Debug.print("LOGGER: impossible d'ouvrir " .. logFile)
+            closeFile() -- reopened on the next line
             break
         end
-
-        file:write(table_concat(batch))
-        file:close()
+        Logger.io_writes = Logger.io_writes + 1
     end
     writing = false
+    Logger.io_ms = Logger.io_ms + (os.clock() - t0) * 1000
 end
 
 
@@ -107,6 +131,7 @@ function Logger:debug(msg)
 end
 
 function Logger:startSession()
+    closeFile()
     logFile = nil
     queue = { ("\n===== Session %s =====\n"):format(os_date("%Y-%m-%d %H:%M:%S")) }
 end

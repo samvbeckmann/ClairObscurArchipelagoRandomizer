@@ -88,6 +88,16 @@ function GearLevels:KindOfType(item_type)
     return nil
 end
 
+---Whether an item the game adds can change gear levels, so the inventory needs a pass of ApplyAll
+---@param internal_name string
+---@param type_by_internal_name table<string, string> items.json type of each internal name
+---@return boolean
+function GearLevels:AffectsLevels(internal_name, type_by_internal_name)
+    local item_type = type_by_internal_name[internal_name]
+    -- Unknown items might be gear: re-level to be safe
+    return item_type == nil or self:KindOfType(item_type) ~= nil
+end
+
 ---Set every owned weapon and picto to its level
 ---@return integer changed
 function GearLevels:ApplyAll()
@@ -129,7 +139,7 @@ function GearLevels:Tick()
 
     if self.dirty then
         self.dirty = false
-        self:ApplyAll()
+        Profiler.Measure("GearLevels:ApplyAll", self.ApplyAll, self)
     end
 end
 
