@@ -14,3 +14,23 @@ test("a price missing from the slot data is reported, not crashed on", function(
     equal(Archipelago:GetShopPrice("Klaudiso", false, 9), nil, "an out of range index returned something")
     equal(Archipelago:GetShopPrice("Inconnu", false, 1), nil, "an unknown shop returned something")
 end)
+test("each shop's size comes from its own price list", function()
+    local shops = {
+        ["Klaudiso"] = { prices = { 100, 200, 300 }, extra_prices = {} },
+        ["Blabary"] = { prices = { 100 }, extra_prices = { 500, 600 } },
+    }
+    local options = { location_per_shop = 4, extra_location_per_shop = 4 }
+
+    equal(Archipelago.ShopSlotCount(shops, options, "Klaudiso", false), 3, "wrong size for Klaudiso")
+    equal(Archipelago.ShopSlotCount(shops, options, "Klaudiso", true), 0, "an empty extra list is not 0")
+    equal(Archipelago.ShopSlotCount(shops, options, "Blabary", false), 1, "wrong size for Blabary")
+    equal(Archipelago.ShopSlotCount(shops, options, "Blabary", true), 2, "wrong extra size for Blabary")
+end)
+
+test("a shop missing from the slot data falls back to the options", function()
+    local options = { location_per_shop = 4, extra_location_per_shop = 2 }
+
+    equal(Archipelago.ShopSlotCount({}, options, "Inconnu", false), 4, "no fallback to location_per_shop")
+    equal(Archipelago.ShopSlotCount(nil, options, "Inconnu", true), 2, "no fallback to extra_location_per_shop")
+    equal(Archipelago.ShopSlotCount(nil, {}, "Inconnu", false), 0, "no options should mean no slot")
+end)

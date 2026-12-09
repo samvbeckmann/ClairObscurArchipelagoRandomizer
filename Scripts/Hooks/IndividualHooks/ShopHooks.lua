@@ -16,8 +16,7 @@ local function AddItemRowsInDataTable(datatable, shop_data, is_extra, state)
     } ---@type FS_MerchantItemData
 
     local kind = is_extra and MerchantLocations.EXTRA or MerchantLocations.ITEM
-    local number_to_add = is_extra and Options.values.extra_location_per_shop
-                                    or Options.values.location_per_shop
+    local number_to_add = Archipelago:GetShopSlotCount(shop_data.name, is_extra)
 
     for i = 1, number_to_add, 1 do
         local name = MerchantLocations.Build(shop_data, kind, i)
