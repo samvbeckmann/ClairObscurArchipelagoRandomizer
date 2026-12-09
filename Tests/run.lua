@@ -15,5 +15,6 @@ require("test_items_handler")
 require("test_gear_levels")
 require("test_endless_tower_warp")
 require("test_ap_client")
+require("test_connection_indicator")
 
 require("runner").report()
