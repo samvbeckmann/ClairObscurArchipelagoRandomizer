@@ -283,12 +283,10 @@ end
 function Characters:GetPosition()
     local manager = FindFirstOf(CONSTANTS.BLUEPRINT.CHARACTER_WORLD) ---@type ABP_jRPG_Character_World_C
     
-    if manager == nil then return nil end
+    if manager == nil or not manager:IsValid() then return nil end
 
-    return { X = manager:K2_GetActorLocation().X,
-             Y = manager:K2_GetActorLocation().Y,
-             Z = manager:K2_GetActorLocation().Z
-            }
+    local location = manager:K2_GetActorLocation()
+    return { X = location.X, Y = location.Y, Z = location.Z }
 end
 
 ---@class Position
