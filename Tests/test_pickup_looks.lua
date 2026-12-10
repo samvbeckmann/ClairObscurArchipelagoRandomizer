@@ -54,3 +54,9 @@ test("a pickup is found again by its path, not its class", function()
         "/Game/Levels/A.A:PersistentLevel.BP_Chest_Regular_C_1", "wrong path")
     equal(PickupLooks.ObjectPath(nil), nil, "no name, no path")
 end)
+
+test("every tier's look has a color to show", function()
+    for tier, row in pairs(PickupLooks.TIER_LOOKS) do
+        check(PickupLooks.ROW_COLORS[row] ~= nil, tier .. " uses " .. row .. ", which has no color")
+    end
+end)

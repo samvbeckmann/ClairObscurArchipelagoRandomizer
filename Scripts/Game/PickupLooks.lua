@@ -1,10 +1,12 @@
 ---Pickup looks
----Gives each item pickup (BP_Chest_Regular) one of the game's own looks (glow color, mesh color, sounds,
----rumble) based on the Archipelago tier of the item it holds, instead of one green for everything.
+---Gives each item pickup (BP_Chest_Regular) the glow color of one of the game's own looks, based on the
+---Archipelago tier of the item it holds, instead of one green for everything.
 ---
----The looks are the rows of the game's chest feedback DataTable (rows of S_ChestFeedbackParameters, one per
----item type). TIER_LOOKS names the row to use for each tier; a tier without a row keeps the old green.
----Ctrl+F3 cycles the nearest pickup through every row and Ctrl+F4 logs the table, to pick them in-game.
+---The looks are the rows of the game's chest feedback DataTable (DT_ChestFeedbackParameters, one per item
+---type). TIER_LOOKS names the row to use for each tier; a tier without a row keeps the old green.
+---Only the row's color is used, set with the same calls as the green marker. Handing the whole row to the game
+---(UpdateFeedbackParameters, which also carries its sounds and rumble) crashed UE4SS now and then.
+---Ctrl+F3 cycles the nearest pickup through every look and Ctrl+F4 logs the table.
 
 local LocationManager = require("Archipelago.Outbound.LocationManager")
 
@@ -25,6 +27,16 @@ PickupLooks.TIER_LOOKS = {
 }
 
 PickupLooks.GREEN = { R = 0.0, G = 1.0, B = 0.0, A = 1.0 }
+
+---Glow color of each row of DT_ChestFeedbackParameters, as logged by Ctrl+F4
+PickupLooks.ROW_COLORS = {
+    CharacterCustomization = { R = 1.00, G = 0.01, B = 0.01, A = 1.0 },
+    Inventory = { R = 1.00, G = 0.14, B = 0.90, A = 1.0 },
+    Key = { R = 1.00, G = 0.14, B = 0.90, A = 1.0 },
+    Pictos = { R = 0.00, G = 0.85, B = 1.00, A = 1.0 },
+    Shard = { R = 1.00, G = 0.14, B = 0.90, A = 1.0 },
+    weapon = { R = 1.00, G = 0.11, B = 0.00, A = 1.0 },
+}
 
 ---AP item flags by location id, for the pickups scouted this session
 PickupLooks.flags = {}
@@ -146,21 +158,31 @@ function PickupLooks:RowFor(chest)
     return tier and self.TIER_LOOKS[tier] or nil
 end
 
----Gives a pickup a row's look through the game's own UpdateFeedbackParameters
+---Gives a pickup a row's glow color
 ---@return boolean applied
 function PickupLooks:ApplyRow(chest, rowName)
-    local dt = self:FindTable()
-    local row = dt and dt:FindRow(rowName)
-    if row == nil then
-        Logger:warn("Pickup looks: no feedback row " .. tostring(rowName))
+    local color = self.ROW_COLORS[rowName]
+    if color == nil then
+        Logger:warn("Pickup looks: no color for row " .. tostring(rowName))
         return false
     end
-    local ok, err = pcall(function() chest:UpdateFeedbackParameters(row) end)
-    if not ok then
-        Logger:warn("Pickup looks: UpdateFeedbackParameters failed: " .. tostring(err))
-        return false
-    end
+    self:ApplyColor(chest, color)
     return true
+end
+
+---Sets a pickup's glow and its opening burst to a color
+---@param chest ABP_Chest_Regular_C
+---@param color FLinearColor
+function PickupLooks:ApplyColor(chest, color)
+    chest.ColorWhenOpening.R = color.R
+    chest.ColorWhenOpening.G = color.G
+    chest.ColorWhenOpening.B = color.B
+
+    local fx = chest.FX_Chest
+    if fx then
+        fx:SetColorParameter(FName("Color"), color)
+        chest:UpdateVisuals()
+    end
 end
 
 ---The old marker: green glow, blue burst
@@ -235,7 +257,9 @@ end
 
 ---Debug (Ctrl+F3): shows the next feedback row on the nearest pickup
 function PickupLooks:CycleNearest()
-    local names = self:RowNames()
+    local names = {}
+    for name in pairs(self.ROW_COLORS) do table.insert(names, name) end
+    table.sort(names)
     if #names == 0 then return say("Pickup looks: no feedback rows found") end
     local chest = self:Nearest()
     if chest == nil then return say("Pickup looks: no pickup nearby") end
