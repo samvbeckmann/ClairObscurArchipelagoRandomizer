@@ -437,7 +437,17 @@ function APClient:GetLocationId(locationName)
         return nil
     end
 
-    return self.client:get_location_id(locationName)
+    local id = self.client:get_location_id(locationName)
+    if id ~= nil and id >= 0 then
+        return id
+    end
+
+    -- A seed generated before the location got its own check only knows its old, shared name
+    local legacy = Data and Data.legacy_location_names and Data.legacy_location_names[locationName]
+    if legacy then
+        return self.client:get_location_id(legacy)
+    end
+    return id
 end
 
 ---Send a packet to scout locations

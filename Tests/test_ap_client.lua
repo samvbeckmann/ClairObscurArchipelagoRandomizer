@@ -82,3 +82,19 @@ test("a real socket error names the log without a seed", function()
     equal(logged.binds[1].seed, nil)
     equal(logged.binds[1].slot, "Slot")
 end)
+
+test("a split location falls back to its old shared name on an older seed", function()
+    local known = { ["Old shared name"] = 333306, ["New seed name"] = 333311 }
+    local client = setmetatable({
+        IsConnected = function() return true end,
+        client = { get_location_id = function(_, name) return known[name] end },
+    }, { __index = APClient })
+    local saved = Data
+    Data = { legacy_location_names = { ["Ancient Sanctuary: Entrance - Across bridge"] = "Old shared name" } }
+
+    equal(client:GetLocationId("Ancient Sanctuary: Entrance - Across bridge"), 333306, "the old name was not tried")
+    equal(client:GetLocationId("New seed name"), 333311, "a name the seed knows was not used")
+    equal(client:GetLocationId("Unknown"), nil, "an unknown name found an id")
+
+    Data = saved
+end)
