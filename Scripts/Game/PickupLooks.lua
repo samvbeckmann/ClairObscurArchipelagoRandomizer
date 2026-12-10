@@ -207,27 +207,6 @@ function PickupLooks:Apply(chest)
     end
 end
 
----The path StaticFindObject takes for an object: its full name without the class
----@param fullName string
----@return string|nil
-function PickupLooks.ObjectPath(fullName)
-    return type(fullName) == "string" and fullName:match("^%S+ (.+)$") or nil
-end
-
----Applies a pickup's look a moment later, once the game has set its own. The pickup is found again by path
----then, rather than kept: the world map can unload it in between, and a kept reference would point at freed memory.
----@param chest ABP_Chest_Regular_C
-function PickupLooks:ApplyLater(chest)
-    local ok, path = pcall(function() return self.ObjectPath(chest:GetFullName()) end)
-    if not ok or path == nil then return end
-    ExecuteWithDelay(50, function()
-        ExecuteInGameThread(function()
-            local found = StaticFindObject(path)
-            if found ~= nil and found:IsValid() then self:Apply(found) end
-        end)
-    end)
-end
-
 function PickupLooks:RefreshAll()
     if not Archipelago:IsConnected() then return end
     for _, chest in ipairs(FindAllOf(self.CHEST_CLASS) or {}) do

@@ -66,9 +66,8 @@ function ChestHooks:UpdateVisualFeedback()
 
         local chest = self:get() ---@type ABP_Chest_Regular_C
 
-        -- The green marker now, the tier's look once the game is done setting its own
-        PickupLooks:ApplyGreen(chest)
-        PickupLooks:ApplyLater(chest)
+        -- Set right here, like the old green marker: nothing touches the pickup later, while a level may be loading
+        PickupLooks:Apply(chest)
     end
 end
 
