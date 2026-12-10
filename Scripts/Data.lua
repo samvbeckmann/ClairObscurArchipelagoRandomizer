@@ -38,6 +38,10 @@ Data.shops = {}
 Data.local_variable = {}
 
 Data.items_by_AP_name = {}
+---Old AP name of a location that used to share its check with another chest: seeds generated
+---before the split only know the old name
+---@type table<string, string>
+Data.legacy_location_names = {}
 ---items.json type of each internal name; a gear type wins when names are shared
 ---@type table<string, string>
 Data.type_by_internal_name = {}
@@ -78,11 +82,24 @@ function Data.Load()
     Data.locations = content_locations
     if Data.locations == nil then
         Logger:error("Failed to load locations from " .. locations_path)
+    else
+        Data.IndexLegacyNames(Data.locations)
     end
 
     Data.shops = content_shops
     if Data.shops == nil then
         Logger:error("Failed to load shops from " .. shop_path)
+    end
+end
+
+---Remember the old AP name of each location that has one
+---@param locations LocationData[]
+function Data.IndexLegacyNames(locations)
+    Data.legacy_location_names = {}
+    for _, location in ipairs(locations) do
+        if location.legacy_name then
+            Data.legacy_location_names[location.name] = location.legacy_name
+        end
     end
 end
 
