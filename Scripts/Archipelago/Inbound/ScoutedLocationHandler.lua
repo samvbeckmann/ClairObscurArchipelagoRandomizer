@@ -1,3 +1,5 @@
+local PickupLooks = require("Game.PickupLooks")
+
 ---@class ScoutedLocationHandler
 local ScoutedLocationHandler = {}
 
@@ -13,6 +15,7 @@ function ScoutedLocationHandler:Handle(items)
     end
 
     Storage:Update("ScoutedLocationHandler - Handle")
+    PickupLooks:FinishScouts()
 end
 
 ---Process a single location from the server (currently does nothing but can be useful if we can remove loot on floor)
@@ -20,6 +23,8 @@ end
 ---@param item NetworkItem
 ---@private
 function ScoutedLocationHandler:ProcessItem(item)
+    if PickupLooks:TakeScout(item) then return end
+
     local client = Archipelago:GetClient()
     if client == nil then return end
 

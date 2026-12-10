@@ -1,4 +1,6 @@
 ---Chest-related hooks
+local PickupLooks = require("Game.PickupLooks")
+
 ---@class ChestHooks
 local ChestHooks = {}
 
@@ -64,23 +66,11 @@ function ChestHooks:UpdateVisualFeedback()
 
         local chest = self:get() ---@type ABP_Chest_Regular_C
 
-        -- Set dust color to blue/green
-        chest.ColorWhenOpening.R = 0
-        chest.ColorWhenOpening.G = 0
-        chest.ColorWhenOpening.B = 1
-
-        local fx = chest.FX_Chest
-        if fx then
-            local color = {
-                R = 0.0,
-                G = 1.0,
-                B = 0.0,
-                A = 1.0
-            } ---@type FLinearColor
-
-            fx:SetColorParameter(FName("Color"), color)
-            chest:UpdateVisuals()
-        end
+        -- The green marker now, the tier's look once the game is done setting its own
+        PickupLooks:ApplyGreen(chest)
+        ExecuteWithDelay(50, function()
+            ExecuteInGameThread(function() PickupLooks:Apply(chest) end)
+        end)
     end
 end
 

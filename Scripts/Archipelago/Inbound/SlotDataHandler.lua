@@ -1,3 +1,4 @@
+local PickupLooks = require("Game.PickupLooks")
 local TrapHandler = require("Archipelago.Effects.TrapHandler")
 
 ---@class SlotDataHandler
@@ -37,6 +38,9 @@ function SlotDataHandler:Handle(slotData)
     Cosmetics:LoadStartingLooks(Archipelago.starting_looks, Data.items_by_AP_name, CONSTANTS.CHARACTERS.ALL)
 
     Archipelago.want_to_scout_shop = false
+
+    -- What each pickup holds, for its look
+    PickupLooks:Scout()
 end
 
 ---Process the slot data

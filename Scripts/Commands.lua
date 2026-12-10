@@ -1,3 +1,5 @@
+local PickupLooks = require("Game.PickupLooks")
+
 ---@class DebugCommands
 local DebugCommands = {}
 
@@ -9,10 +11,14 @@ function DebugCommands:DebugFunction2()
     Archipelago:Sync()
 end
 
+---Ctrl+F3: show the next pickup look on the nearest pickup
 function DebugCommands:DebugFunction3()
+    PickupLooks:CycleNearest()
 end
 
+---Ctrl+F4: log every pickup look
 function DebugCommands:DebugFunction4()
+    PickupLooks:DumpTable()
 end
 
 function DebugCommands:ToggleConsole()
