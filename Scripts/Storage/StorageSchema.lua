@@ -114,6 +114,12 @@ StorageSchema.fields = {
     merchant_scouted = {
         type = "table",
         default = {}
+    },
+
+    -- Battle traps received and not applied yet: { name = ..., index = item index }
+    pending_battle_traps = {
+        type = "table",
+        default = {}
     }
 }
 

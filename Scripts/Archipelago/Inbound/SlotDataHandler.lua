@@ -1,3 +1,5 @@
+local TrapHandler = require("Archipelago.Effects.TrapHandler")
+
 ---@class SlotDataHandler
 local SlotDataHandler = {}
 
@@ -19,6 +21,7 @@ function SlotDataHandler:Handle(slotData)
 
     -- Load storage
     Storage:Load()
+    TrapHandler:Resume()
 
     Archipelago.pendingLocationsFlush = true
 
