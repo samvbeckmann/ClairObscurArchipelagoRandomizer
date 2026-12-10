@@ -68,9 +68,7 @@ function ChestHooks:UpdateVisualFeedback()
 
         -- The green marker now, the tier's look once the game is done setting its own
         PickupLooks:ApplyGreen(chest)
-        ExecuteWithDelay(50, function()
-            ExecuteInGameThread(function() PickupLooks:Apply(chest) end)
-        end)
+        PickupLooks:ApplyLater(chest)
     end
 end
 
