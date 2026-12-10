@@ -7479,5 +7479,86 @@
         "original_item": "Verso - Visages Outfit",
         "type": "Chest",
         "id": 805
+    },
+    {
+        "name": "Gestral Beach: Beach Volley - Beat Easy mode",
+        "internal_name": "GestralBeach_BeachVolley_Easy",
+        "location": "World Map",
+        "original_item": "",
+        "condition": {},
+        "type": "Gestral Beach",
+        "id": 806
+    },
+    {
+        "name": "Gestral Beach: Beach Volley - Beat Medium mode",
+        "internal_name": "GestralBeach_BeachVolley_Medium",
+        "location": "World Map",
+        "original_item": "",
+        "condition": {},
+        "type": "Gestral Beach",
+        "id": 807
+    },
+    {
+        "name": "Gestral Beach: Beach Volley - Beat Hard mode",
+        "internal_name": "GestralBeach_BeachVolley_Hard",
+        "location": "World Map",
+        "original_item": "",
+        "condition": {},
+        "type": "Gestral Beach",
+        "id": 808
+    },
+    {
+        "name": "Gestral Beach: Gestral Race - Bronze medal",
+        "internal_name": "GestralBeach_GestralRace_Bronze",
+        "location": "World Map",
+        "original_item": "",
+        "condition": {},
+        "type": "Gestral Beach",
+        "id": 809
+    },
+    {
+        "name": "Gestral Beach: Gestral Race - Silver medal",
+        "internal_name": "GestralBeach_GestralRace_Silver",
+        "location": "World Map",
+        "original_item": "",
+        "condition": {},
+        "type": "Gestral Beach",
+        "id": 810
+    },
+    {
+        "name": "Gestral Beach: Gestral Race - Gold medal",
+        "internal_name": "GestralBeach_GestralRace_Gold",
+        "location": "World Map",
+        "original_item": "",
+        "condition": {},
+        "type": "Gestral Beach",
+        "id": 811
+    },
+    {
+        "name": "Gestral Beach: Climb Wall - Reach the top",
+        "internal_name": "GestralBeach_ClimbWall",
+        "location": "World Map",
+        "original_item": "",
+        "condition": {},
+        "type": "Gestral Beach",
+        "id": 812
+    },
+    {
+        "name": "Gestral Beach: Only Up - Reach the top",
+        "internal_name": "GestralBeach_OnlyUp",
+        "location": "World Map",
+        "original_item": "",
+        "condition": {},
+        "type": "Gestral Beach",
+        "id": 813
+    },
+    {
+        "name": "Gestral Beach: Wipeout - Reach the final Gestral",
+        "internal_name": "GestralBeach_Wipeout",
+        "location": "World Map",
+        "original_item": "",
+        "condition": {},
+        "type": "Gestral Beach",
+        "id": 814
     }
 ]

@@ -1,3 +1,4 @@
+local GestralBeaches = require("Game.GestralBeaches")
 ---Quest-related hooks
 ---@class QuestHooks
 local QuestHooks = {}
@@ -64,6 +65,8 @@ function QuestHooks:Register(hookManager)
                                           CONSTANTS.QUEST.FORCED_CAMPS.POST_LUMIERE_ATTACK,
                                           QUEST_STATUS.COMPLETED)
             end
+
+            GestralBeaches:OnObjective(objectiveName, statusValue)
 
             -- Gestral rewards
             if string.find(objectiveName, "FindLostGestral") and

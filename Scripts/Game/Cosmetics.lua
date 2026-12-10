@@ -184,33 +184,47 @@ local function QueuedCards(queue)
     return cards
 end
 
----Run fn without the loot cards of the items it adds: the cards queued meanwhile are removed
+---The names of the loot cards queued now, in every queue, to hide the ones added after it with HideNewPopups
+---@return table<string, boolean>
+function Cosmetics:SnapshotPopups()
+    local snapshot = {}
+    for _, queue in ipairs(LootQueues()) do
+        local ok, cards = pcall(QueuedCards, queue)
+        for name in pairs(ok and cards or {}) do snapshot[name] = true end
+    end
+    return snapshot
+end
+
+---Removes the loot cards queued since the snapshot, in every queue (a queue may be created after it)
 ---(the HUD queues a card as soon as an item is added, and cannot be told to skip one)
+---@param snapshot table<string, boolean> from SnapshotPopups
+---@param limit integer|nil hide at most this many
+---@return integer hidden
+function Cosmetics:HideNewPopups(snapshot, limit)
+    local hidden = 0
+    for _, queue in ipairs(LootQueues()) do
+        local ok, cards = pcall(QueuedCards, queue)
+        for name, card in pairs(ok and cards or {}) do
+            if limit ~= nil and hidden >= limit then return hidden end
+            if not snapshot[name] then
+                Logger:info("Hiding loot card: " .. name)
+                Logger:callMethod(queue.LootQueue, "RemoveWidget", card)
+                snapshot[name] = true
+                hidden = hidden + 1
+            end
+        end
+    end
+    return hidden
+end
+
+---Run fn without the loot cards of the items it adds
 ---@generic T
 ---@param fn fun(): T
 ---@return T
 function Cosmetics:WithoutPopups(fn)
-    local before = {}
-    local queues = LootQueues()
-    for i, queue in ipairs(queues) do
-        local ok, cards = pcall(QueuedCards, queue)
-        before[i] = ok and cards or nil
-    end
-
+    local snapshot = self:SnapshotPopups()
     local ok, result = pcall(fn)
-
-    for i, queue in ipairs(queues) do
-        if before[i] ~= nil then
-            local read, after = pcall(QueuedCards, queue)
-            for name, card in pairs(read and after or {}) do
-                if before[i][name] == nil then
-                    Logger:info("Hiding loot card: " .. name)
-                    Logger:callMethod(queue.LootQueue, "RemoveWidget", card)
-                end
-            end
-        end
-    end
-
+    self:HideNewPopups(snapshot)
     if not ok then error(result) end
     return result
 end

@@ -1,3 +1,4 @@
+local GestralBeaches = require("Game.GestralBeaches")
 ---Inventory-related hooks
 ---@class InventoryHooks
 local InventoryHooks = {}
@@ -31,6 +32,12 @@ function InventoryHooks:Register(hookManager)
             if GearLevels:IsEnabled() and GearLevels.CATALYSTS[itemName] then
                 Logger:info("Removing Chroma Catalyst: " .. itemName)
                 context:get():RemoveItemFromInventory(FName(itemName), Amount:get(), false)
+                return
+            end
+
+            if is_game_using_this_function and
+               GestralBeaches.IsVanillaReward(ClientBP:GetLevelName(), Options.values.gestral_beach_rewards) then
+                GestralBeaches:TakeBack(itemName, Amount:get())
                 return
             end
 

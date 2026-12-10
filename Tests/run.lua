@@ -23,5 +23,6 @@ require("test_logger")
 require("test_flag_sync")
 require("test_position_sync")
 require("test_pickup_looks")
+require("test_gestral_beaches")
 
 require("runner").report()
