@@ -1,4 +1,6 @@
 ---Save-related hooks
+local FlagSync = require("Archipelago.Outbound.FlagSync")
+
 ---@class SaveHooks
 local SaveHooks = {}
 
@@ -24,6 +26,12 @@ function SaveHooks:Register(hookManager)
         "/Game/jRPGTemplate/Blueprints/Basics/BP_jRPG_GI_Custom.BP_jRPG_GI_Custom_C:GetAllNamedIDs",
         self:AddNamedID(),
         "Save - Get All Named ID"
+    )
+
+    hookManager:Register(
+        "/Game/jRPGTemplate/Blueprints/Basics/BP_jRPG_GI_Custom.BP_jRPG_GI_Custom_C:UnlockSpawnPointForCurrentLevel",
+        self:UnlockFlag(),
+        "Save - Unlock Flag"
     )
 
     hookManager:Register(
@@ -63,45 +71,8 @@ function SaveHooks:SaveGame(hookManager)
             self.AddingButtonHook = true
         end
 
-        -- Build flags for PopTracker (not stored in Storage)
-        local flags = data.UnlockedSpawnPoints ---@type TArray<FS_LevelSpawnPointsData>
-        local currentFlags = {}
-
-        flags:ForEach(function(_, element)
-            local value = element:get() ---@type FS_LevelSpawnPointsData
-            local levelName = value.LevelAssetName_7_D872F94549A7C2601ECF70AC3C4BAB27:ToString()
-
-            if currentFlags[levelName] == nil then
-                currentFlags[levelName] = {}
-            end
-
-            local points = value.SpawnPointTags_3_511D41A44873049B1F83559F7CCBA8D7 ---@type TArray<FGameplayTag>
-            points:ForEach(function(_, point)
-                local tag = point:get() ---@type FGameplayTag
-                local tagname = tag.TagName:ToString()
-                local last = tagname:match("([^%.]+)$")
-
-                if not Contains(currentFlags[levelName], last) then
-                    table.insert(currentFlags[levelName], last)
-                end
-            end)
-        end)
-
-        -- Send to AP server (only operation, no storage)
-        local operation = {
-            operation = "update",
-            value = currentFlags
-        }
-        
-        if Archipelago:IsConnected() then
-            local playerInfo = Archipelago:GetClient():GetPlayerInfo()
-            Archipelago:GetClient():SetDataStorage(
-                playerInfo.number .. "-coe33-flags",
-                currentFlags,
-                false,
-                {operation}
-            )
-        end
+        -- Send flags for PopTracker (not stored in Storage)
+        FlagSync:OnSave(data)
 
         -- Update party and characters
         -- Characters:EnableCharactersInCollectionOnlyUnlocked()
@@ -114,6 +85,14 @@ function SaveHooks:SaveGame(hookManager)
         Storage:Set("lastSavedItemIndex", lastReceived)
         Storage:Update("SaveHooks:SaveGameToFile")
         Storage:Flush()
+    end
+end
+
+function SaveHooks:UnlockFlag()
+    return function(_, SpawnPointTag)
+        if not Archipelago:IsInitialized() then return end
+        local tag = SpawnPointTag:get() ---@type FGameplayTag
+        FlagSync:OnUnlock(ClientBP:GetLevelName(), tag.TagName:ToString())
     end
 end
 

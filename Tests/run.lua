@@ -20,5 +20,6 @@ require("test_shared_lumina")
 require("test_traps")
 require("test_shop_icons")
 require("test_logger")
+require("test_flag_sync")
 
 require("runner").report()
