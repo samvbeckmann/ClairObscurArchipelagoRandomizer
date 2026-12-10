@@ -1,3 +1,4 @@
+local GestralBeaches = require("Game.GestralBeaches")
 local PickupLooks = require("Game.PickupLooks")
 local TrapHandler = require("Archipelago.Effects.TrapHandler")
 
@@ -41,6 +42,9 @@ function SlotDataHandler:Handle(slotData)
 
     -- What each pickup holds, for its look
     PickupLooks:Scout()
+
+    -- Beach rewards won while disconnected
+    ExecuteWithDelay(5000, function() ExecuteInGameThread(function() GestralBeaches:Sync() end) end)
 end
 
 ---Process the slot data

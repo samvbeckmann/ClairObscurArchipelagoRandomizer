@@ -36,6 +36,7 @@ Options.SPEC = {
 
     exclude_endgame_locations = { default = 0, values = Options.EXCLUSION },
     exclude_endless_tower     = { default = 0, values = Options.EXCLUSION },
+    gestral_beach_rewards     = { default = 0, values = Options.EXCLUSION },
 
     -- On/off
     char_shuffle              = { default = 0, toggle = true },
