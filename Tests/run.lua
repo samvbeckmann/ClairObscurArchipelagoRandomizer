@@ -21,5 +21,6 @@ require("test_traps")
 require("test_shop_icons")
 require("test_logger")
 require("test_flag_sync")
+require("test_position_sync")
 
 require("runner").report()

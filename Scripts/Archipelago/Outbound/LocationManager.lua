@@ -1,6 +1,8 @@
 ---Location Sender
 ---Handles sending location checks and managing location data
 
+local PositionSync = require("Archipelago.Outbound.PositionSync")
+
 ---@class LocationManager
 local LocationManager = {}
 
@@ -25,6 +27,8 @@ function LocationManager:SendLocationCheck(location_name, force)
     end
 
     Logger:info("Location: \"" .. location_name .. "\" checked, ID: " .. location_id .. " !")
+    local recorded, err = pcall(PositionSync.RecordCheck, PositionSync, location_id)
+    if not recorded then Logger:warn("Could not record check position: " .. tostring(err)) end
     Storage:AddInTable("locations_checked", location_id)
     Storage:Update("LocationSender:SendLocationCheck")
     ExecuteAsync(async)

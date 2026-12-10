@@ -2,6 +2,7 @@ local Config = require "Archipelago.Core.Config"
 local APClient = require "Archipelago.Core.APClient"
 local EventDispatcher = require "Archipelago.Core.EventDispatcher"
 local Inbound = require "Archipelago.Inbound.index"
+local PositionSync = require "Archipelago.Outbound.PositionSync"
 
 -- Connection states
 E_CLIENT_INFOS = {
@@ -129,6 +130,8 @@ function ArchipelagoSystem:SetupPollingLoop()
         Inbound.ItemsHandler:Drain()
         GearLevels:Tick()
     end)
+
+    PositionSync:Start()
 
     local saveLoopHandle
     saveLoopHandle = LoopInGameThreadWithDelay(1000 * 60 * 10, function()
