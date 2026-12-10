@@ -90,6 +90,7 @@ function ItemsHandler:ProcessItem(item)
         Logger:error("Item data is nil for item: " .. item.item)
         return false
     end
+    itemData.index = item.index
 
     local received = Archipelago and Profiler.Measure("ReceiveItem " .. itemData.name, Archipelago.ReceiveItem, Archipelago, itemData)
     if received then

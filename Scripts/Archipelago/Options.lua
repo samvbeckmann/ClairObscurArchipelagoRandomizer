@@ -32,6 +32,7 @@ Options.SPEC = {
     max_chroma_pack           = { default = 0 },
     location_per_shop         = { default = 0 },
     extra_location_per_shop   = { default = 0 },
+    gold_tax_percent          = { default = 20 },
 
     exclude_endgame_locations = { default = 0, values = Options.EXCLUSION },
     exclude_endless_tower     = { default = 0, values = Options.EXCLUSION },

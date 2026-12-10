@@ -11,7 +11,7 @@ ItemReceiver.HANDLERS_BY_TYPE = {
     ["Character"]              = function(item) return ItemReceiver:HandleCharacterItem(item) end,
     ["Other"]                  = function(item) return ItemReceiver:HandleOtherItem(item) end,
     ["Exploration capacities"] = function(item) return CapacityHandler:Handle(item) end,
-    ["Trap"]                   = function(item) return TrapHandler:Handle(item) end,
+    ["Trap"]                   = function(item, index) return TrapHandler:Handle(item, index) end,
     ["Gear upgrade"]           = function(item) return ItemReceiver:HandleGearUpgrade(item) end,
 }
 
@@ -40,7 +40,7 @@ function ItemReceiver:ReceiveItem(item_data)
 
     local handler_fn = self.HANDLERS_BY_TYPE[local_item_data.type]
     if handler_fn ~= nil then
-        return handler_fn(local_item_data)
+        return handler_fn(local_item_data, item_data.index)
     end
 
     if Cosmetics.TYPES[local_item_data.type] then
