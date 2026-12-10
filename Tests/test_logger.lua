@@ -34,3 +34,12 @@ test("the logger never shells out when it is loaded", function()
         end
     end
 end)
+
+test("the log is named once, but a no-seed log gets the seed's name when the seed comes", function()
+    equal(Logger.ShouldBind(false, false, nil), true)
+    equal(Logger.ShouldBind(false, false, "123"), true)
+    equal(Logger.ShouldBind(true, false, "123"), true)
+    equal(Logger.ShouldBind(true, false, nil), false)
+    equal(Logger.ShouldBind(true, true, "456"), false)
+    equal(Logger.ShouldBind(true, true, nil), false)
+end)
