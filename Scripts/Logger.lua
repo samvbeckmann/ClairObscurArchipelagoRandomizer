@@ -7,6 +7,7 @@ Logger.level = Logger.LEVELS.DEBUG -- Unstable so we debug everything
 local log_dir = "../../Content/Paks/LogicMods/ClairObscurRandomizer_data/Logs"
 local max_logs = 10
 local logFile = nil
+local boundWithSeed = false -- logFile was named after the seed, not "no-seed"
 local queue = {}
 local writing = false
 
@@ -190,11 +191,29 @@ end
 function Logger:startSession()
     closeFile()
     logFile = nil
+    boundWithSeed = false
     queue = { ("\n===== Session %s =====\n"):format(os_date("%Y-%m-%d %H:%M:%S")) }
 end
 
+---Whether to (re)name the log file: once, unless it was named before the seed was known
+---@param bound boolean a log file is already in use
+---@param boundWithSeed boolean that file was named after the seed
+---@param seed any the seed now known, or nil
+---@return boolean
+function Logger.ShouldBind(bound, boundWithSeed, seed)
+    if not bound then return true end
+    return not boundWithSeed and seed ~= nil
+end
+
 function Logger:bindSeed(slot, seed)
-    if logFile ~= nil then return end
+    if not Logger.ShouldBind(logFile ~= nil, boundWithSeed, seed) then return end
+    -- A "no-seed" log keeps what was written so far; the rest of the session goes to the seed's log
+    local renaming = logFile ~= nil
+    closeFile()
+    boundWithSeed = seed ~= nil
+    if renaming then
+        queue[#queue + 1] = ("\n===== Session %s (continued) =====\n"):format(os_date("%Y-%m-%d %H:%M:%S"))
+    end
 
     local name =  sanitize(seed, "no-seed") .. "_" .. sanitize(slot, "no-slot") .. ".txt"
     logFile = log_dir .. "/" .. name

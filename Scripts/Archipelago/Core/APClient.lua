@@ -199,11 +199,11 @@ end
 ---@private
 ---@param msg string Error message
 function APClient:OnSocketError(msg)
-    self.logger:bindSeed(self.config:Get("slot"), nil)
-
     if self:IsSecureFallback(msg) then
+        -- No log file yet: the ws:// attempt comes next and brings the seed, which names the log
         self.logger:info("Secure connection (wss://) failed, trying ws:// instead")
     else
+        self.logger:bindSeed(self.config:Get("slot"), nil)
         self.logger:error("Socket error: " .. tostring(msg))
     end
 

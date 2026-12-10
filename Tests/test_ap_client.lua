@@ -5,14 +5,17 @@ local test, check, equal = Runner.test, Runner.check, Runner.equal
 
 ---Builds a client without loading lua-apclientpp, recording the UI status and log lines
 local function newClient(host)
-    local logged = { info = {}, error = {} }
+    local logged = { info = {}, error = {}, binds = {} }
     local client = setmetatable({
         logger = {
-            bindSeed = function() end,
+            bindSeed = function(_, slot, seed) table.insert(logged.binds, { slot = slot, seed = seed }) end,
             info = function(_, msg) table.insert(logged.info, msg) end,
             error = function(_, msg) table.insert(logged.error, msg) end,
         },
-        config = { Get = function(_, key) if key == "host" then return host end end },
+        config = { Get = function(_, key)
+            if key == "host" then return host end
+            if key == "slot" then return "Slot" end
+        end },
         isConnecting = true,
         wantToConnect = true,
     }, { __index = APClient })
@@ -64,4 +67,18 @@ test("a dropped socket shows trying while the library reconnects", function()
     client:OnSocketDisconnected()
 
     equal(client.status, "TRYING_TO_CONNECT", "the UI gave up while the library retries")
+end)
+
+test("the ws:// fallback doesn't name the log before the seed is known", function()
+    local client, logged = newClient("localhost:38281")
+    client:OnSocketError("TLS handshake failed")
+    equal(#logged.binds, 0, "the log was named without a seed")
+end)
+
+test("a real socket error names the log without a seed", function()
+    local client, logged = newClient("localhost:38281")
+    client:OnSocketError("No connection could be made because the target machine actively refused it.")
+    equal(#logged.binds, 1)
+    equal(logged.binds[1].seed, nil)
+    equal(logged.binds[1].slot, "Slot")
 end)
