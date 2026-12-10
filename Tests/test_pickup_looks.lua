@@ -48,3 +48,9 @@ test("a pickup's look follows its tier, and a tier without a look keeps the gree
 
     PickupLooks.TIER_LOOKS, PickupLooks.LocationId, PickupLooks.flags = originalLooks, originalId, {}
 end)
+
+test("a pickup is found again by its path, not its class", function()
+    equal(PickupLooks.ObjectPath("BP_Chest_Regular_C /Game/Levels/A.A:PersistentLevel.BP_Chest_Regular_C_1"),
+        "/Game/Levels/A.A:PersistentLevel.BP_Chest_Regular_C_1", "wrong path")
+    equal(PickupLooks.ObjectPath(nil), nil, "no name, no path")
+end)
