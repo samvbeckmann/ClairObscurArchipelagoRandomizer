@@ -15,18 +15,31 @@ local depth = 0
 
 
 local os_date, io_open, table_concat = os.date, io.open, table.concat
-os.execute("mkdir \"" .. log_dir .. "\"") -- Create the log directory if it doesn't exist
+-- Log files, most recent first. Kept by the mod itself: listing the folder (dir) or creating it (mkdir)
+-- goes through cmd.exe, which flashes a console window on every connect.
+local index_file = log_dir .. "/logs.index"
 
 local function sanitize(value, fallback)
     if value == nil or value == "" then return fallback end
     return (tostring(value):gsub("[^%w%-]", "_"))
 end
 
---- List log files
----@return table
-local function listLogs()
+---Create the log folder, only when the current log can't be opened in it (first launch): mkdir needs cmd.exe
+---@param currentName string
+local function ensureLogDir(currentName)
+    local f = io_open(log_dir .. "/" .. currentName, "a")
+    if f then
+        f:close()
+        return
+    end
+    os.execute('mkdir "' .. log_dir .. '"')
+end
+
+---Log files in the folder, newest first, asking Windows. Only used once, to build the index.
+---@return string[]
+local function listLogsFromFolder()
     local files = {}
-    local p = io.popen('dir "' .. log_dir .. '" /b /o-d') -- Windows command to list files in reverse order
+    local p = io.popen('dir "' .. log_dir .. '" /b /o-d')
     if p then
         for file in p:lines() do
             if file:match("%.txt$") then
@@ -38,14 +51,58 @@ local function listLogs()
     return files
 end
 
---- Rotate logs by keeping only the last 10 files
-local function rotateLogs(currentName)
-    local files = listLogs()
-    for i = max_logs + 1, #files do
-        if files[i] ~= currentName then
-            os.remove(log_dir .. "/" .. files[i])
+---Log files from the index, newest first; nil when there is no index yet
+---@return string[]|nil
+local function readIndex()
+    local f = io_open(index_file, "r")
+    if f == nil then return nil end
+    local files = {}
+    for line in f:lines() do
+        if line:match("%.txt$") then table.insert(files, line) end
+    end
+    f:close()
+    return files
+end
+
+---@param files string[]
+local function writeIndex(files)
+    local f = io_open(index_file, "w")
+    if f == nil then return end
+    f:write(table_concat(files, "\n"), "\n")
+    f:close()
+end
+
+---Put `current` first and split the logs into the ones to keep and the ones to delete
+---@param files string[] log files, newest first
+---@param current string the log being written now
+---@param max integer how many logs to keep
+---@return string[] keep
+---@return string[] remove
+function Logger.RotateList(files, current, max)
+    local keep, remove, seen = { current }, {}, { [current] = true }
+    for _, file in ipairs(files) do
+        if not seen[file] then
+            seen[file] = true
+            if #keep < max then
+                table.insert(keep, file)
+            else
+                table.insert(remove, file)
+            end
         end
     end
+    return keep, remove
+end
+
+--- Rotate logs by keeping only the last `max_logs` files
+local function rotateLogs(currentName)
+    ensureLogDir(currentName)
+    -- The folder is listed once, to build the index, then the index is used
+    local files = readIndex() or listLogsFromFolder()
+    local keep, remove = Logger.RotateList(files, currentName, max_logs)
+    for _, file in ipairs(remove) do
+        os.remove(log_dir .. "/" .. file)
+    end
+    writeIndex(keep)
 end
 
 --- Time spent writing the log file, for the profiler

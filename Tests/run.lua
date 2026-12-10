@@ -19,5 +19,6 @@ require("test_connection_indicator")
 require("test_shared_lumina")
 require("test_traps")
 require("test_shop_icons")
+require("test_logger")
 
 require("runner").report()
