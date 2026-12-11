@@ -3037,7 +3037,6 @@
     "quantity": 1,
     "progressive": 1
   },
-
   {
     "type": "Merchant Unlock",
     "name": "Merchant (Flying Waters): Noco - Extra shop unlock",
@@ -3150,7 +3149,6 @@
     "quantity": 1,
     "progressive": 1
   },
-  
   {
     "type": "Merchant Unlock",
     "name": "Merchant (Renoir's Drafts): Grour - Extra shop unlock",
@@ -4760,5 +4758,313 @@
     "internal_name": "Ambush Trap",
     "quantity": 1,
     "progressive": 5
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Abbest Foot",
+    "internal_name": "AbbestFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Aberration Foot",
+    "internal_name": "AberrationFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Ballet Foot",
+    "internal_name": "BalletFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Benisseur Foot",
+    "internal_name": "BenisseurFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Boss Sakapatate Foot",
+    "internal_name": "BossSakapatateFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Boucheclier Foot",
+    "internal_name": "BoucheclierFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Braseleur Foot",
+    "internal_name": "BraseleurFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Bruler Foot",
+    "internal_name": "BrulerFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Catapult Sakapatate Foot",
+    "internal_name": "CatapultSakapatateFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Ceramic Chevaliere Foot",
+    "internal_name": "CeramicChevaliereFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Chapelier Foot",
+    "internal_name": "ChapelierFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Clair Foot",
+    "internal_name": "ClairFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Contorsionniste Foot",
+    "internal_name": "ContorsionnisteFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Creation Foot",
+    "internal_name": "CreationFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Cruler Foot",
+    "internal_name": "CrulerFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Danseuse Foot",
+    "internal_name": "DanseuseFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Demineur Foot",
+    "internal_name": "DemineurFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Duallist Foot",
+    "internal_name": "DuallistFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Echassier Foot",
+    "internal_name": "EchassierFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Eveque Foot",
+    "internal_name": "EvequeFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Flying Cultist Foot",
+    "internal_name": "FlyingCultistFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Gault Foot",
+    "internal_name": "GaultFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Glaise Foot",
+    "internal_name": "GlaiseFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Gold Chevaliere Foot",
+    "internal_name": "GoldChevaliereFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Grosse Tete Foot",
+    "internal_name": "GrosseTeteFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Heavy Cultist Foot",
+    "internal_name": "HeavyCultistFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Hexga Foot",
+    "internal_name": "HexgaFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Jar Foot",
+    "internal_name": "JarFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Lampmaster Foot",
+    "internal_name": "LampmasterFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Lancelier Foot",
+    "internal_name": "LancelierFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Luster Foot",
+    "internal_name": "LusterFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Moissonneuse Foot",
+    "internal_name": "MoissonneuseFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Obscur Foot",
+    "internal_name": "ObscurFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Orphelin Foot",
+    "internal_name": "OrphelinFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Pelerin Foot",
+    "internal_name": "PelerinFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Portier Foot",
+    "internal_name": "PortierFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Potier Foot",
+    "internal_name": "PotierFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Ramasseur Foot",
+    "internal_name": "RamasseurFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Ranger Sakapatate Foot",
+    "internal_name": "RangerSakapatateFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Robust Sakapatate Foot",
+    "internal_name": "RobustSakapatateFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Rocher Foot",
+    "internal_name": "RocherFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Sapling Foot",
+    "internal_name": "SaplingFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Steel Chevaliere Foot",
+    "internal_name": "SteelChevaliereFoot",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Monoco Foot",
+    "name": "Troubadour Foot",
+    "internal_name": "TroubadourFoot",
+    "quantity": 1,
+    "progressive": 2
   }
 ]

@@ -3,6 +3,8 @@ local GestralBeaches = require("Game.GestralBeaches")
 ---@class InventoryHooks
 local InventoryHooks = {}
 
+local MONOCO_FOOT_TYPE = "Monoco Foot"
+
 local LAST_STAND_ITEMS = {
     LastStandCritical = true, LastStandSpeed = true, LastStandPowerful = true,
     LastStandShell = true, SoloFighter = true,
@@ -33,6 +35,19 @@ function InventoryHooks:Register(hookManager)
                 Logger:info("Removing Chroma Catalyst: " .. itemName)
                 LootCards:Suppress(itemName)
                 context:get():RemoveItemFromInventory(FName(itemName), Amount:get(), false)
+                return
+            end
+
+            -- Shuffled feet only come from Archipelago: battle drops are stripped, this catches any other grant
+            if is_game_using_this_function and Options:IsEnabled("shuffle_monoco_feet") and
+               Data.type_by_internal_name[itemName] == MONOCO_FOOT_TYPE then
+                local amount = Amount:get()
+                Logger:info("Blocking vanilla Monoco foot: " .. itemName)
+                LootCards:Suppress(itemName)
+                -- The item is not in the inventory yet while this hook runs
+                ExecuteWithDelay(200, function()
+                    ExecuteInGameThread(function() Inventory:RemoveItem(itemName, amount) end)
+                end)
                 return
             end
 
