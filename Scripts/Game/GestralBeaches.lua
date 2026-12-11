@@ -78,13 +78,11 @@ end
 
 ---Takes a vanilla prize back and hides its loot card. The add-item hook runs before the item is in the
 ---inventory, so removing it there does nothing: it's removed a moment later instead.
----The card can be queued a while after the item, so it's looked for until it shows up, for at most
----POPUP_WAIT_MS: the Archipelago item for the check arrives later than that, and keeps its card.
 ---@param item string
 ---@param amount integer
 function GestralBeaches:TakeBack(item, amount)
     Logger:info(string.format("Blocking vanilla beach reward: %s x%d", item, amount))
-    local ok, popups = pcall(Cosmetics.SnapshotPopups, Cosmetics)
+    LootCards:Suppress(item)
 
     ExecuteWithDelay(200, function()
         ExecuteInGameThread(function()
@@ -93,26 +91,7 @@ function GestralBeaches:TakeBack(item, amount)
                 tostring(Inventory:GetAmountOfItem(item))))
         end)
     end)
-
-    if not ok then return end
-    local waited = 0
-    local function look()
-        ExecuteInGameThread(function()
-            local hid, count = pcall(Cosmetics.HideNewPopups, Cosmetics, popups, 1)
-            if hid and count > 0 then return end
-            waited = waited + self.POPUP_STEP_MS
-            if waited >= self.POPUP_WAIT_MS then
-                Logger:warn("Vanilla beach reward " .. item .. ": no loot card found to hide")
-                return
-            end
-            ExecuteWithDelay(self.POPUP_STEP_MS, look)
-        end)
-    end
-    ExecuteWithDelay(self.POPUP_STEP_MS, look)
 end
-
-GestralBeaches.POPUP_STEP_MS = 100
-GestralBeaches.POPUP_WAIT_MS = 1500
 
 ---Locations sent this session, so a sync doesn't resend them
 GestralBeaches.sent = {}

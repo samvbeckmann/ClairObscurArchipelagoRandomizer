@@ -35,6 +35,7 @@ function Hooks:Register()
     LocationHooks:Register(hookManager)
     CharacterHooks:Register(hookManager)
     InventoryHooks:Register(hookManager)
+    LootCards:Register(hookManager)
     UIHooks:Register(hookManager)
     CapacityHook:Register(hookManager)
 
