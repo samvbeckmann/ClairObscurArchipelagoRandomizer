@@ -3,6 +3,7 @@ local ClientBP = {}
 
 local last_logs = {}
 local cachedHelper = nil
+local cachedGameInstance = nil
 local LEVEL_NAME_TTL = 0.5
 
 local cachedLevelName = ""
@@ -23,14 +24,22 @@ function ClientBP:GetHelper()
     return nil
 end
 
+---The game instance lives for the whole session, so it is found once and kept.
+---Finding it walks every object of the game, which can crash UE4SS while a level streams in or out.
 ---@return UBP_jRPG_GI_Custom_C | nil
 function ClientBP:GetGameInstance()
+    if cachedGameInstance ~= nil and cachedGameInstance:IsValid() then
+        return cachedGameInstance
+    end
+
     local GI = FindFirstOf(CONSTANTS.BLUEPRINT.GI_CUSTOM) ---@cast GI UBP_jRPG_GI_Custom_C
 
     if GI ~= nil and GI:IsValid() then
+        cachedGameInstance = GI
         return GI
     end
 
+    cachedGameInstance = nil
     Logger:error("Retrieving Game Instance fails")
 
     return nil
@@ -135,7 +144,10 @@ function ClientBP:GetLevelName()
         return cachedLevelName
     end
 
-    local world = UEHelpers.GetWorld()
+    -- The current world from the kept game instance: UEHelpers.GetWorld() finds the player controller with
+    -- FindAllOf, a walk over every object that crashed UE4SS while the world map streamed areas in and out
+    local GI = self:GetGameInstance()
+    local world = GI and GI:GetWorld()
     if world == nil or not world:IsValid() then
         return cachedLevelName
     end
