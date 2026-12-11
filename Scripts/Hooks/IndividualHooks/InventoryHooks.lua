@@ -31,6 +31,7 @@ function InventoryHooks:Register(hookManager)
             end
             if GearLevels:IsEnabled() and GearLevels.CATALYSTS[itemName] then
                 Logger:info("Removing Chroma Catalyst: " .. itemName)
+                LootCards:Suppress(itemName)
                 context:get():RemoveItemFromInventory(FName(itemName), Amount:get(), false)
                 return
             end
@@ -52,6 +53,7 @@ function InventoryHooks:Register(hookManager)
                 -- Shuffled outfits and hairstyles only come from Archipelago
                 if is_game_using_this_function then
                     Logger:info("Blocking vanilla cosmetic: " .. itemName)
+                    LootCards:Suppress(itemName)
                     invManager:RemoveItemFromInventory(FName(itemName), 1, false)
                 end
 
@@ -77,6 +79,8 @@ function InventoryHooks:Register(hookManager)
 
             --- Hidden Gestral Arena
             elseif is_game_using_this_function then
+                Logger:info("Blocking vanilla arena reward: " .. itemName)
+                LootCards:Suppress(itemName)
                 invManager:RemoveItemFromInventory(FName(itemName), 1, false)
             end
         end,
