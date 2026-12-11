@@ -104,12 +104,13 @@ function BattleHooks:OnRollBattleRewards()
         local battleRewards = rewards:get() ---@type FS_BattleRewards
         local keepRewards = {} ---@type table<FS_RolledLootEntry>
 
-        -- Keep only Foot and merchant (if shopsanity is disabled) items
+        -- Keep only Monoco's feet (unless they are shuffled) and merchant (if shopsanity is disabled) items
+        local feet_shuffled = Options:IsEnabled("shuffle_monoco_feet")
         battleRewards.RolledLootEntries_12_64C7AB394C92E36998E1CAB6944CA883:ForEach(function(_, entry)
             entry = entry:get() ---@cast entry FS_RolledLootEntry
             local itemName = entry.ItemID_2_FDDBE5744EC164155E4C959474052581:ToString()
 
-            if  string.find(itemName, "Foot") or
+            if  not feet_shuffled and string.find(itemName, "Foot") or
                 not Options:IsEnabled("shopsanity") and string.find(itemName, "Merchant") then
                 table.insert(keepRewards, {
                     ItemID_2_FDDBE5744EC164155E4C959474052581 = entry.ItemID_2_FDDBE5744EC164155E4C959474052581,
