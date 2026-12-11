@@ -278,12 +278,24 @@ function Characters:GetMaxLevel()
     return max
 end
 
+---The exploration character, kept between calls: the position is read every second, and finding the
+---character walks every object of the game, which can crash UE4SS while a level streams in or out
+---@type ABP_jRPG_Character_World_C|nil
+local worldCharacter = nil
+
 --- Return the current character location in exploration
 ---@return nil | table<Position>
 function Characters:GetPosition()
-    local manager = FindFirstOf(CONSTANTS.BLUEPRINT.CHARACTER_WORLD) ---@type ABP_jRPG_Character_World_C
-    
-    if manager == nil or not manager:IsValid() then return nil end
+    local manager = worldCharacter
+    if manager == nil or not manager:IsValid() then
+        manager = FindFirstOf(CONSTANTS.BLUEPRINT.CHARACTER_WORLD) ---@type ABP_jRPG_Character_World_C
+        worldCharacter = manager
+    end
+
+    if manager == nil or not manager:IsValid() then
+        worldCharacter = nil
+        return nil
+    end
 
     local location = manager:K2_GetActorLocation()
     return { X = location.X, Y = location.Y, Z = location.Z }
