@@ -38,6 +38,13 @@ function InventoryHooks:Register(hookManager)
                 return
             end
 
+            -- Journals are kept: picking one up sends its check (and a journal on a beach is no beach prize)
+            if is_game_using_this_function and
+               Journals.IsCheck(itemName, Data.type_by_internal_name, Options:IsEnabled("journal_locations")) then
+                Journals:OnPickup(itemName)
+                return
+            end
+
             -- Shuffled feet only come from Archipelago: battle drops are stripped, this catches any other grant
             if is_game_using_this_function and Options:IsEnabled("shuffle_monoco_feet") and
                Data.type_by_internal_name[itemName] == MONOCO_FOOT_TYPE then

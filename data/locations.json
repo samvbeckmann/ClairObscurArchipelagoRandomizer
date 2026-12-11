@@ -7562,5 +7562,446 @@
         "condition": {},
         "type": "Gestral Beach",
         "id": 814
+    },
+    {
+        "name": "World Map: Journal - Verso",
+        "internal_name": "Journal_Verso",
+        "location": "World Map",
+        "original_item": "Journal_Verso",
+        "condition": {},
+        "type": "Journal",
+        "id": 818
+    },
+    {
+        "name": "Monolith: Journal - Aline",
+        "internal_name": "Journal_Aline",
+        "location": "Monolith",
+        "original_item": "Journal_Aline",
+        "condition": {},
+        "type": "Journal",
+        "id": 819
+    },
+    {
+        "name": "Old Lumiere: Journal - Renoir",
+        "internal_name": "Journal_RenoirManor",
+        "location": "Old Lumiere",
+        "original_item": "Journal_RenoirManor",
+        "condition": {},
+        "type": "Journal",
+        "id": 820
+    },
+    {
+        "name": "The Abyss: Journal - Simon",
+        "internal_name": "Journal_Exp100A",
+        "location": "The Abyss",
+        "original_item": "Journal_Exp100A",
+        "condition": {},
+        "type": "Journal",
+        "id": 821
+    },
+    {
+        "name": "World Map: Journal - Julie Search and Rescue",
+        "internal_name": "Journal_Exp100B",
+        "location": "World Map",
+        "original_item": "Journal_Exp100B",
+        "condition": {},
+        "type": "Journal",
+        "id": 822
+    },
+    {
+        "name": "The Canvas: Journal - Unknown (Sirene)",
+        "internal_name": "Journal_RenoirSirene",
+        "location": "The Canvas",
+        "original_item": "Journal_RenoirSirene",
+        "condition": {},
+        "type": "Journal",
+        "id": 823
+    },
+    {
+        "name": "Visages: Journal - Unknown (Visages)",
+        "internal_name": "Journal_RenoirVisages",
+        "location": "Visages",
+        "original_item": "Journal_RenoirVisages",
+        "condition": {},
+        "type": "Journal",
+        "id": 824
+    },
+    {
+        "name": "The Reacher: Journal - Unknown (Reacher)",
+        "internal_name": "Journal_RenoirReacher",
+        "location": "The Reacher",
+        "original_item": "Journal_RenoirReacher",
+        "condition": {},
+        "type": "Journal",
+        "id": 825
+    },
+    {
+        "name": "Old Lumiere: Journal - Fracture Survivor",
+        "internal_name": "Journal_OldLumiere",
+        "location": "Old Lumiere",
+        "original_item": "Journal_OldLumiere",
+        "condition": {},
+        "type": "Journal",
+        "id": 826
+    },
+    {
+        "name": "The Crows: Journal - Expedition 34",
+        "internal_name": "Journal_Exp34",
+        "location": "The Crows",
+        "original_item": "Journal_Exp34",
+        "condition": {},
+        "type": "Journal",
+        "id": 827
+    },
+    {
+        "name": "Falling Leaves: Journal - Expedition 35",
+        "internal_name": "Journal_Exp35",
+        "location": "Falling Leaves",
+        "original_item": "Journal_Exp35",
+        "condition": {},
+        "type": "Journal",
+        "id": 828
+    },
+    {
+        "name": "White Tree: Journal - Expedition 36",
+        "internal_name": "Journal_Exp36",
+        "location": "White Tree",
+        "original_item": "Journal_Exp36",
+        "condition": {},
+        "type": "Journal",
+        "id": 829
+    },
+    {
+        "name": "World Map: Journal - Expedition 37",
+        "internal_name": "Journal_Exp37",
+        "location": "World Map",
+        "original_item": "Journal_Exp37",
+        "condition": {},
+        "type": "Journal",
+        "id": 830
+    },
+    {
+        "name": "Yellow Harvest: Journal - Expedition 38",
+        "internal_name": "Journal_Exp38",
+        "location": "Yellow Harvest",
+        "original_item": "Journal_Exp38",
+        "condition": {},
+        "type": "Journal",
+        "id": 831
+    },
+    {
+        "name": "Visages: Journal - Expedition 39",
+        "internal_name": "Journal_Exp39",
+        "location": "Visages",
+        "original_item": "Journal_Exp39",
+        "condition": {},
+        "type": "Journal",
+        "id": 832
+    },
+    {
+        "name": "World Map: Journal - Expedition 40",
+        "internal_name": "Journal_Exp40",
+        "location": "World Map",
+        "original_item": "Journal_Exp40",
+        "condition": {},
+        "type": "Journal",
+        "id": 833
+    },
+    {
+        "name": "Forgotten Battlefield: Journal - Expedition 41",
+        "internal_name": "Journal_Exp41",
+        "location": "Forgotten Battlefield",
+        "original_item": "Journal_Exp41",
+        "condition": {},
+        "type": "Journal",
+        "id": 834
+    },
+    {
+        "name": "Old Lumiere: Journal - Expedition 42",
+        "internal_name": "Journal_Exp42",
+        "location": "Old Lumiere",
+        "original_item": "Journal_Exp42",
+        "condition": {},
+        "type": "Journal",
+        "id": 835
+    },
+    {
+        "name": "World Map: Journal - Expedition 43",
+        "internal_name": "Journal_Exp43",
+        "location": "World Map",
+        "original_item": "Journal_Exp43",
+        "condition": {},
+        "type": "Journal",
+        "id": 836
+    },
+    {
+        "name": "Yellow Harvest: Journal - Expedition 44",
+        "internal_name": "Journal_Exp44",
+        "location": "Yellow Harvest",
+        "original_item": "Journal_Exp44",
+        "condition": {},
+        "type": "Journal",
+        "id": 837
+    },
+    {
+        "name": "Crushing Cavern: Journal - Expedition 45",
+        "internal_name": "Journal_Exp45",
+        "location": "Crushing Cavern",
+        "original_item": "Journal_Exp45",
+        "condition": {},
+        "type": "Journal",
+        "id": 838
+    },
+    {
+        "name": "Sirene’s Dress: Journal - Expedition 46",
+        "internal_name": "Journal_Exp46",
+        "location": "Sirene’s Dress",
+        "original_item": "Journal_Exp46",
+        "condition": {},
+        "type": "Journal",
+        "id": 839
+    },
+    {
+        "name": "World Map: Journal - Expedition 47",
+        "internal_name": "Journal_Exp47",
+        "location": "World Map",
+        "original_item": "Journal_Exp47",
+        "condition": {},
+        "type": "Journal",
+        "id": 840
+    },
+    {
+        "name": "Stone Quarry: Journal - Expedition 48",
+        "internal_name": "Journal_Exp48",
+        "location": "Stone Quarry",
+        "original_item": "Journal_Exp48",
+        "condition": {},
+        "type": "Journal",
+        "id": 841
+    },
+    {
+        "name": "Falling Leaves: Journal - Expedition 49",
+        "internal_name": "Journal_Exp49",
+        "location": "Falling Leaves",
+        "original_item": "Journal_Exp49",
+        "condition": {},
+        "type": "Journal",
+        "id": 842
+    },
+    {
+        "name": "Stone Wave Cliffs: Journal - Expedition 50",
+        "internal_name": "Journal_Exp50",
+        "location": "Stone Wave Cliffs",
+        "original_item": "Journal_Exp50",
+        "condition": {},
+        "type": "Journal",
+        "id": 843
+    },
+    {
+        "name": "Frozen Hearts: Journal - Expedition 51",
+        "internal_name": "Journal_Exp51",
+        "location": "Frozen Hearts",
+        "original_item": "Journal_Exp51",
+        "condition": {},
+        "type": "Journal",
+        "id": 844
+    },
+    {
+        "name": "Gestral Village: Journal - Expedition 52",
+        "internal_name": "Journal_Exp52",
+        "location": "Gestral Village",
+        "original_item": "Journal_Exp52",
+        "condition": {},
+        "type": "Journal",
+        "id": 845
+    },
+    {
+        "name": "Small Bourgeon: Journal - Expedition 53",
+        "internal_name": "Journal_Exp53",
+        "location": "Small Bourgeon",
+        "original_item": "Journal_Exp53",
+        "condition": {},
+        "type": "Journal",
+        "id": 846
+    },
+    {
+        "name": "Stone Wave Cliffs Cave: Journal - Expedition 54",
+        "internal_name": "Journal_Exp54",
+        "location": "Stone Wave Cliffs Cave",
+        "original_item": "Journal_Exp54",
+        "condition": {},
+        "type": "Journal",
+        "id": 847
+    },
+    {
+        "name": "Sirene: Journal - Expedition 55",
+        "internal_name": "Journal_Exp55",
+        "location": "Sirene",
+        "original_item": "Journal_Exp55",
+        "condition": {},
+        "type": "Journal",
+        "id": 848
+    },
+    {
+        "name": "Stone Wave Cliffs: Journal - Expedition 56",
+        "internal_name": "Journal_Exp56",
+        "location": "Stone Wave Cliffs",
+        "original_item": "Journal_Exp56",
+        "condition": {},
+        "type": "Journal",
+        "id": 849
+    },
+    {
+        "name": "Forgotten Battlefield: Journal - Expedition 57",
+        "internal_name": "Journal_Exp57",
+        "location": "Forgotten Battlefield",
+        "original_item": "Journal_Exp57",
+        "condition": {},
+        "type": "Journal",
+        "id": 850
+    },
+    {
+        "name": "Old Lumiere: Journal - Expedition 58",
+        "internal_name": "Journal_Exp58",
+        "location": "Old Lumiere",
+        "original_item": "Journal_Exp58",
+        "condition": {},
+        "type": "Journal",
+        "id": 851
+    },
+    {
+        "name": "Yellow Harvest: Journal - Expedition 59",
+        "internal_name": "Journal_Exp59",
+        "location": "Yellow Harvest",
+        "original_item": "Journal_Exp59",
+        "condition": {},
+        "type": "Journal",
+        "id": 852
+    },
+    {
+        "name": "Lumiere (Act 3): Journal - Expedition 60",
+        "internal_name": "Journal_Exp60",
+        "location": "Lumiere (Act 3)",
+        "original_item": "Journal_Exp60",
+        "condition": {},
+        "type": "Journal",
+        "id": 853
+    },
+    {
+        "name": "The Reacher: Journal - Expedition 61",
+        "internal_name": "Journal_Exp61",
+        "location": "The Reacher",
+        "original_item": "Journal_Exp61",
+        "condition": {},
+        "type": "Journal",
+        "id": 854
+    },
+    {
+        "name": "World Map: Journal - Expedition 62",
+        "internal_name": "Journal_Exp62",
+        "location": "World Map",
+        "original_item": "Journal_Exp62",
+        "condition": {"Progressive Rock": 1},
+        "type": "Journal",
+        "id": 855
+    },
+    {
+        "name": "Ancient Sanctuary: Journal - Expedition 63",
+        "internal_name": "Journal_Exp63",
+        "location": "Ancient Sanctuary",
+        "original_item": "Journal_Exp63",
+        "condition": {},
+        "type": "Journal",
+        "id": 856
+    },
+    {
+        "name": "World Map: Journal - Expedition 64",
+        "internal_name": "Journal_Exp64",
+        "location": "World Map",
+        "original_item": "Journal_Exp64",
+        "condition": {},
+        "type": "Journal",
+        "id": 857
+    },
+    {
+        "name": "Grandis Station: Journal - Expedition 65",
+        "internal_name": "Journal_Exp65",
+        "location": "Grandis Station",
+        "original_item": "Journal_Exp65",
+        "condition": {},
+        "type": "Journal",
+        "id": 858
+    },
+    {
+        "name": "Esquie’s Nest: Journal - Expedition 66",
+        "internal_name": "Journal_Exp66",
+        "location": "Esquie’s Nest",
+        "original_item": "Journal_Exp66",
+        "condition": {},
+        "type": "Journal",
+        "id": 859
+    },
+    {
+        "name": "Sirene: Journal - Expedition 67",
+        "internal_name": "Journal_Exp67",
+        "location": "Sirene",
+        "original_item": "Journal_Exp67",
+        "condition": {},
+        "type": "Journal",
+        "id": 860
+    },
+    {
+        "name": "Flying Waters: Journal - Expedition 68",
+        "internal_name": "Journal_Exp68",
+        "location": "Flying Waters",
+        "original_item": "Journal_Exp68",
+        "condition": {},
+        "type": "Journal",
+        "id": 861
+    },
+    {
+        "name": "Visages: Journal - Expedition 69",
+        "internal_name": "Journal_Exp69",
+        "location": "Visages",
+        "original_item": "Journal_Exp69",
+        "condition": {},
+        "type": "Journal",
+        "id": 862
+    },
+    {
+        "name": "Monolith: Journal - Expedition 70",
+        "internal_name": "Journal_Exp70",
+        "location": "Monolith",
+        "original_item": "Journal_Exp70",
+        "condition": {},
+        "type": "Journal",
+        "id": 863
+    },
+    {
+        "name": "Stone Wave Cliffs: Journal - Expedition 78",
+        "internal_name": "Journal_Exp78",
+        "location": "Stone Wave Cliffs",
+        "original_item": "Journal_Exp78",
+        "condition": {},
+        "type": "Journal",
+        "id": 864
+    },
+    {
+        "name": "Spring Meadows: Journal - Expedition 81",
+        "internal_name": "Journal_Exp81",
+        "location": "Spring Meadows",
+        "original_item": "Journal_Exp81",
+        "condition": {},
+        "type": "Journal",
+        "id": 865
+    },
+    {
+        "name": "The Fountain: Journal - Expedition 84",
+        "internal_name": "Journal_Exp84",
+        "location": "The Fountain",
+        "original_item": "Journal_Exp84",
+        "condition": {},
+        "type": "Journal",
+        "id": 866
     }
 ]
