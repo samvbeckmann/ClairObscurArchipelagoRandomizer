@@ -45,6 +45,8 @@ function SlotDataHandler:Handle(slotData)
 
     -- Beach rewards won while disconnected
     ExecuteWithDelay(5000, function() ExecuteInGameThread(function() GestralBeaches:Sync() end) end)
+    -- Journals picked up while disconnected
+    ExecuteWithDelay(5000, function() ExecuteInGameThread(function() Journals:Sync() end) end)
 end
 
 ---Process the slot data

@@ -43,6 +43,7 @@ Options.SPEC = {
     shuffle_free_aim          = { default = 0, toggle = true },
     gestral_shuffle           = { default = 0, toggle = true },
     shuffle_monoco_feet       = { default = 0, toggle = true },
+    journal_locations         = { default = 0, toggle = true },
     cosmetic_shuffle          = { default = 0, toggle = true },
     randomize_starting_looks  = { default = 0, toggle = true },
     endless_tower_warp        = { default = 0, toggle = true },

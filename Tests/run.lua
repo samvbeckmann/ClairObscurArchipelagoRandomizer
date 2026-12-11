@@ -25,5 +25,6 @@ require("test_position_sync")
 require("test_pickup_looks")
 require("test_gestral_beaches")
 require("test_loot_cards")
+require("test_journals")
 
 require("runner").report()
