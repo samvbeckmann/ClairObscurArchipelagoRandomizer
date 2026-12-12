@@ -5171,5 +5171,12 @@
     "internal_name": "GradientUnlock_Monoco3",
     "quantity": 1,
     "progressive": 2
+  },
+  {
+    "type": "Skill Unlock",
+    "name": "Maelle's Painter Skills",
+    "internal_name": "Quest_MaellePainterSkillsUnlock",
+    "quantity": 1,
+    "progressive": 2
   }
 ]

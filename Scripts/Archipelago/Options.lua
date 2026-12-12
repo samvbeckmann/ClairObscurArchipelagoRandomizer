@@ -44,6 +44,7 @@ Options.SPEC = {
     gestral_shuffle           = { default = 0, toggle = true },
     shuffle_monoco_feet       = { default = 0, toggle = true },
     shuffle_gradient_attacks  = { default = 0, toggle = true },
+    shuffle_painter_skills    = { default = 0, toggle = true },
     journal_locations         = { default = 0, toggle = true },
     cosmetic_shuffle          = { default = 0, toggle = true },
     randomize_starting_looks  = { default = 0, toggle = true },

@@ -70,9 +70,11 @@ function BattleHooks:OnBattleVictory()
             Logger:info(("Goal %d/%d"):format(done, total))
         end
 
-        -- Special case: Paintress unlocks Maelle skills
+        -- Special case: Paintress unlocks Maelle skills, unless they are shuffled
         if encounterName == "L_Boss_Paintress_P1" then
-            Inventory:AddItem("Quest_MaellePainterSkillsUnlock", 1, 1)
+            if not Options:IsEnabled("shuffle_painter_skills") then
+                Inventory:AddItem("Quest_MaellePainterSkillsUnlock", 1, 1)
+            end
             Quests:SetObjectiveStatus("Main_ForcedCamps", "10_ForcedCamp_PostLumiereAttack", QUEST_STATUS.COMPLETED)
         end
 

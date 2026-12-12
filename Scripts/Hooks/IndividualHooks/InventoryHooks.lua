@@ -5,6 +5,7 @@ local InventoryHooks = {}
 
 local MONOCO_FOOT_TYPE = "Monoco Foot"
 local GRADIENT_ATTACK_TYPE = "Gradient Attack"
+local SKILL_UNLOCK_TYPE = "Skill Unlock"
 
 local LAST_STAND_ITEMS = {
     LastStandCritical = true, LastStandSpeed = true, LastStandPowerful = true,
@@ -56,9 +57,13 @@ function InventoryHooks:Register(hookManager)
             -- Shuffled gradient attacks only come from Archipelago: the story and relationship levels grant them too
             local is_gradient = Options:IsEnabled("shuffle_gradient_attacks") and
                                 Data.type_by_internal_name[itemName] == GRADIENT_ATTACK_TYPE
-            if is_game_using_this_function and (is_foot or is_gradient) then
+            -- Shuffled painter skills only come from Archipelago, should the game grant them itself
+            local is_skill_unlock = Options:IsEnabled("shuffle_painter_skills") and
+                                    Data.type_by_internal_name[itemName] == SKILL_UNLOCK_TYPE
+            if is_game_using_this_function and (is_foot or is_gradient or is_skill_unlock) then
                 local amount = Amount:get()
-                Logger:info("Blocking vanilla " .. (is_foot and "Monoco foot" or "gradient attack") .. ": " .. itemName)
+                Logger:info("Blocking vanilla " .. (is_foot and "Monoco foot" or is_gradient and "gradient attack"
+                            or "skill unlock") .. ": " .. itemName)
                 LootCards:Suppress(itemName)
                 -- The item is not in the inventory yet while this hook runs
                 ExecuteWithDelay(200, function()
