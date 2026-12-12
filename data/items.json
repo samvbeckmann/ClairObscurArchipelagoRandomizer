@@ -5178,5 +5178,12 @@
     "internal_name": "Quest_MaellePainterSkillsUnlock",
     "quantity": 1,
     "progressive": 2
+  },
+  {
+    "type": "Skill Unlock",
+    "name": "Gustave's Memoire",
+    "internal_name": "Quest_MaelleGustaveUnlock",
+    "quantity": 1,
+    "progressive": 2
   }
 ]
