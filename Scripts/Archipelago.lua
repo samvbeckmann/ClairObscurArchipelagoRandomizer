@@ -130,6 +130,7 @@ function Archipelago:ScoutLocation(location_name, create_hint)
 end
 
 function Archipelago:ScoutMerchants()
+    if not Options:IsEnabled("shopsanity") then return end
     local location_names = {}
     for _, shop in ipairs(Data.shops) do
         if self:isRegionExcluded(shop.region) then goto continue end
