@@ -11,25 +11,37 @@ local function statuses(map)
 end
 
 test("every beach objective is recognised, other objectives are not", function()
-    for _, objective in ipairs({ "BeatEasyMode", "GoldMedal", "ReachTheTop", "ReachTheFinalGestral" }) do
+    for _, objective in ipairs({ "BeatEasyMode", "GoldMedal", "ReachTheFinalGestral" }) do
         check(GestralBeaches.IsBeachObjective(objective), objective .. " not recognised")
     end
     check(not GestralBeaches.IsBeachObjective("FindLostGestral_1"), "a lost gestral counted as a beach")
 end)
 
 test("there are nine beach rewards, each with its own location", function()
-    local seen = {}
+    local seen, count = {}, 0
     for _, c in ipairs(GestralBeaches.CHECKS) do
         check(not seen[c.location], "duplicate location " .. c.location)
         seen[c.location] = true
+        count = count + 1
     end
-    equal(#GestralBeaches.CHECKS, 9, "wrong number of beach rewards")
+    for _, location in pairs(GestralBeaches.PRIZE_CHECKS) do
+        check(not seen[location], "duplicate location " .. location)
+        seen[location] = true
+        count = count + 1
+    end
+    equal(count, 9, "wrong number of beach rewards")
 end)
 
-test("Only Up and Climb Wall share ReachTheTop but send their own check", function()
-    local sent = GestralBeaches.Completed(statuses({ ["Gestralbeach_OnlyUp/ReachTheTop"] = DONE,
-                                                     ["Gestralbeach_ClimbWall/ReachTheTop"] = 2 }), {})
-    equal(table.concat(sent, ","), "GestralBeach_OnlyUp", "the wrong top was sent")
+test("Only Up and Climb Wall are sent by their swimsuit", function()
+    equal(GestralBeaches.PrizeCheck("SkinMonoco_Bikini", {}), "GestralBeach_OnlyUp", "Only Up not sent")
+    equal(GestralBeaches.PrizeCheck("SkinMaelle_Bikini", {}), "GestralBeach_ClimbWall", "Climb Wall not sent")
+    equal(GestralBeaches.PrizeCheck("SkinMaelle_Bikini", { GestralBeach_ClimbWall = true }), nil, "sent twice")
+    equal(GestralBeaches.PrizeCheck("SkinLune_BikiniB", {}), nil, "an objective beach sent by its prize")
+end)
+
+test("a journal on a beach is never taken back", function()
+    check(not GestralBeaches.IsVanillaReward("Level_GestralBeach_Day", 2, "Journal"), "journal taken")
+    check(GestralBeaches.IsVanillaReward("Level_GestralBeach_Day", 2, "Outfit"), "prize kept")
 end)
 
 test("only completed rewards that were not sent yet are sent", function()
