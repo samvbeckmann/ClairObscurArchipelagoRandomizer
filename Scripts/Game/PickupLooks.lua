@@ -201,9 +201,9 @@ end
 ---@param chest ABP_Chest_Regular_C
 function PickupLooks:Apply(chest)
     if chest == nil or not chest:IsValid() then return end
-    local rowName = self:RowFor(chest)
-    if rowName == nil or not self:ApplyRow(chest, rowName) then
-        self:ApplyGreen(chest)
+    local rowName = Profiler.Track("chest look: RowFor", self.RowFor, self, chest)
+    if rowName == nil or not Profiler.Track("chest look: ApplyRow", self.ApplyRow, self, chest, rowName) then
+        Profiler.Track("chest look: ApplyGreen", self.ApplyGreen, self, chest)
     end
 end
 
