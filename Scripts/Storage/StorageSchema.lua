@@ -70,6 +70,12 @@ StorageSchema.fields = {
         default = false,
     },
 
+    -- Escape to Continent shows only once the run has left Spring Meadows
+    left_spring_meadows = {
+        type = "boolean",
+        default = false,
+    },
+
     -- Location tracking
     currentLocation = {
         type = "string",

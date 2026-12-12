@@ -58,6 +58,7 @@ function LocationHooks:Register(hookManager)
 
                 local level_asset = region.asset
                 Logger:info(("Level change -> %s (%s)"):format(level, level_asset))
+                EscapeToContinent:NoteLevel(level_asset)
             end
 
          end,
@@ -78,6 +79,7 @@ function LocationHooks:Register(hookManager)
                 Storage:Set("currentLocation", level)
 
                 Logger:info(("Level change -> %s (%s)"):format(level, level_asset))
+                EscapeToContinent:NoteLevel(level_asset)
             end
          end,
         "LocationHooks - ChangeMapByAssetName"

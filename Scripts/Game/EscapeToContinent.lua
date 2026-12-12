@@ -21,11 +21,41 @@ EscapeToContinent.buttons = {}
 ---@type table<integer, UWBP_PauseMenu_C>
 EscapeToContinent.menus = {}
 
+---Levels a new run is in before it first leaves Spring Meadows: the prologue and the first area
+EscapeToContinent.STARTING_LEVELS = {
+    Level_MainMenu = true,
+    Level_Lumiere_Main_V2 = true,
+    Level_SpringMeadows_Main_V2 = true,
+}
+
 ---True when the button should show
----@param state { in_battle: boolean, level: string|nil }
+---@param state { in_battle: boolean, level: string|nil, left_start: boolean }
 ---@return boolean
 function EscapeToContinent.Visible(state)
-    return not state.in_battle and state.level ~= nil and state.level ~= EscapeToContinent.WORLD_MAP
+    return state.left_start and not state.in_battle and state.level ~= nil and state.level ~= EscapeToContinent.WORLD_MAP
+end
+
+---True once a level proves the run has left Spring Meadows
+---@param level string|nil level asset name
+---@return boolean
+function EscapeToContinent.LeavesStart(level)
+    return level ~= nil and level ~= "" and level ~= "None" and not EscapeToContinent.STARTING_LEVELS[level]
+end
+
+---Remembers, for this run, that it has left Spring Meadows
+---@param level string|nil level asset name
+function EscapeToContinent:NoteLevel(level)
+    if self.LeavesStart(level) and not Storage:Get("left_spring_meadows") then
+        Storage:Set("left_spring_meadows", true)
+        Logger:info("Escape to Continent: available from now on (reached " .. level .. ")")
+    end
+end
+
+---@param level string|nil
+---@return { in_battle: boolean, level: string|nil, left_start: boolean }
+function EscapeToContinent:State(level)
+    self:NoteLevel(level)
+    return { in_battle = Battle:InBattle(), level = level, left_start = Storage:Get("left_spring_meadows") == true }
 end
 
 ---@param value string|nil
@@ -187,7 +217,7 @@ function EscapeToContinent:OnPauseMenu(stuck)
     local parent = stuck:GetParent()
     if not valid(parent) then return end
 
-    local visible = self.Visible({ in_battle = Battle:InBattle(), level = ClientBP:GetLevelName() })
+    local visible = self.Visible(self:State(ClientBP:GetLevelName()))
 
     -- One button per pause menu panel (keyed by address: Lua wrappers of one object are not equal)
     local key = parent:GetAddress()
@@ -292,7 +322,7 @@ end
 ---@param menu UWBP_PauseMenu_C|nil
 function EscapeToContinent:Escape(menu)
     local level = ClientBP:GetLevelName()
-    if not self.Visible({ in_battle = Battle:InBattle(), level = level }) then return end
+    if not self.Visible(self:State(level)) then return end
 
     local library = StaticFindObject(FUNCTION_LIBRARY)
     if not valid(library) then
