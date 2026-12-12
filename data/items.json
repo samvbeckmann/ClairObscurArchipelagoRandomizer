@@ -5066,5 +5066,110 @@
     "internal_name": "TroubadourFoot",
     "quantity": 1,
     "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Maelle Gradient: Virtuose Strike",
+    "internal_name": "GradientUnlock_Maelle1",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Maelle Gradient: Phoenix Flame",
+    "internal_name": "GradientUnlock_Maelle2",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Maelle Gradient: Gommage",
+    "internal_name": "GradientUnlock_Maelle3",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Lune Gradient: Tremor",
+    "internal_name": "GradientUnlock_Lune1",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Lune Gradient: Tree of Life",
+    "internal_name": "GradientUnlock_Lune2",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Lune Gradient: Sky Break",
+    "internal_name": "GradientUnlock_Lune3",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Sciel Gradient: Shadow Bringer",
+    "internal_name": "GradientUnlock_Sciel1",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Sciel Gradient: Doom",
+    "internal_name": "GradientUnlock_Sciel2",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Sciel Gradient: End Slice",
+    "internal_name": "GradientUnlock_Sciel3",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Verso Gradient: Sabotage",
+    "internal_name": "GradientUnlock_Verso1",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Verso Gradient: Striker",
+    "internal_name": "GradientUnlock_Verso2",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Verso Gradient: Angel's Eyes",
+    "internal_name": "GradientUnlock_Verso3",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Monoco Gradient: Mighty Strike",
+    "internal_name": "GradientUnlock_Monoco1",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Monoco Gradient: Sanctuary",
+    "internal_name": "GradientUnlock_Monoco2",
+    "quantity": 1,
+    "progressive": 2
+  },
+  {
+    "type": "Gradient Attack",
+    "name": "Monoco Gradient: Breakpoint",
+    "internal_name": "GradientUnlock_Monoco3",
+    "quantity": 1,
+    "progressive": 2
   }
 ]
