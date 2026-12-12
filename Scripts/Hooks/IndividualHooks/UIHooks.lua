@@ -29,22 +29,22 @@ function UIHooks:Register(hookManager)
                             end
                         end
                     end
-                    EndlessTowerWarp:OnPauseMenu(value)
+                    EscapeToContinent:OnPauseMenu(value)
                 end
             end
         end,
         "UI - Adding stuck button"
     )
 
-    -- Clicks of the Endless Tower warp button (a runtime widget, so no blueprint event is bound to it)
+    -- Clicks of the Escape to Continent button (a runtime widget, so no blueprint event is bound to it)
     local ok, err = pcall(hookManager.Register, hookManager,
         "/Script/CommonUI.CommonButtonBase:HandleButtonClicked",
         function (button)
-            EndlessTowerWarp:OnButtonClicked(button:get())
+            EscapeToContinent:OnButtonClicked(button:get())
         end,
-        "UI - Endless Tower warp button"
+        "UI - Escape to Continent button"
     )
-    if not ok then Logger:error("Endless Tower warp: click hook failed: " .. tostring(err)) end
+    if not ok then Logger:error("Escape to Continent: click hook failed: " .. tostring(err)) end
 
     Logger:info("UI hooks registered")
 end
