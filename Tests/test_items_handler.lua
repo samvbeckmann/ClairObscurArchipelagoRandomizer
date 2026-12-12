@@ -51,3 +51,23 @@ test("nothing is drained while a new save waits for its setup", function()
     RuntimeState, Archipelago = saved_runtime, saved_ap
     ItemsHandler.queue = {}
 end)
+
+test("received items wait while a cutscene plays", function()
+    local saved_client, saved_ap, saved_state = ClientBP, Archipelago, RuntimeState
+    local playing = true
+    RuntimeState = { needs_new_game_setup = false }
+    local processed = 0
+    ClientBP = { IsPlayingCinematic = function() return playing end }
+    Archipelago = { CanReceiveItems = function() return true end }
+    local saved_process = ItemsHandler.ProcessItem
+    ItemsHandler.ProcessItem = function() processed = processed + 1 end
+    ItemsHandler.queue = {}
+    ItemsHandler:Enqueue(Batch(0, 1))
+    ItemsHandler:Drain()
+    equal(processed, 0, "an item was granted during the cutscene")
+    playing = false
+    ItemsHandler:Drain()
+    equal(processed, 2, "the items were not granted after the cutscene")
+    ItemsHandler.ProcessItem = saved_process
+    ClientBP, Archipelago, RuntimeState = saved_client, saved_ap, saved_state
+end)

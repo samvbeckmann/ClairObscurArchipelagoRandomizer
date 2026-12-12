@@ -4,6 +4,7 @@ local ClientBP = {}
 local last_logs = {}
 local cachedHelper = nil
 local cachedGameInstance = nil
+local cachedCinematicSystem = nil
 local LEVEL_NAME_TTL = 0.5
 
 local cachedLevelName = ""
@@ -22,6 +23,22 @@ function ClientBP:GetHelper()
 
     cachedHelper = nil
     return nil
+end
+
+---Whether a cutscene is playing. The cinematic system belongs to the player controller, so it is
+---looked up again only after a level change makes the kept one invalid (call on the game thread).
+---@return boolean
+function ClientBP:IsPlayingCinematic()
+    if cachedCinematicSystem == nil or not cachedCinematicSystem:IsValid() then
+        local system = FindFirstOf(CONSTANTS.BLUEPRINT.CINEMATIC_SYSTEM)
+        if system == nil or not system:IsValid() then
+            cachedCinematicSystem = nil
+            return false
+        end
+        cachedCinematicSystem = system
+    end
+    local ok, playing = pcall(function() return cachedCinematicSystem.IsPlayingCinematic end)
+    return ok and playing == true
 end
 
 ---The game instance lives for the whole session, so it is found once and kept.
