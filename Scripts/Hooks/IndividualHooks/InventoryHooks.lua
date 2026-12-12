@@ -57,7 +57,7 @@ function InventoryHooks:Register(hookManager)
             -- Shuffled gradient attacks only come from Archipelago: the story and relationship levels grant them too
             local is_gradient = Options:IsEnabled("shuffle_gradient_attacks") and
                                 Data.type_by_internal_name[itemName] == GRADIENT_ATTACK_TYPE
-            -- Shuffled painter skills only come from Archipelago, should the game grant them itself
+            -- Shuffled painter skills and Gustave's Memoire only come from Archipelago: the story grants them too
             local is_skill_unlock = Options:IsEnabled("shuffle_painter_skills") and
                                     Data.type_by_internal_name[itemName] == SKILL_UNLOCK_TYPE
             if is_game_using_this_function and (is_foot or is_gradient or is_skill_unlock) then
