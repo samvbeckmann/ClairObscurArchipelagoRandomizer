@@ -17,3 +17,13 @@ test("every item type in the data is handled", function()
             ("item type %q (item %q) is not handled"):format(item.type, item.name))
     end
 end)
+test("the 15 gradient attacks are the game's unlock items", function()
+    local found = {}
+    for _, item in ipairs(JSON.read_file("data/items.json")) do
+        if item.type == "Gradient Attack" then table.insert(found, item.internal_name) end
+    end
+    equal(#found, 15, "wrong number of gradient attacks")
+    for _, name in ipairs(found) do
+        check(name:match("^GradientUnlock_%a+[123]$"), name .. " is not a gradient unlock item")
+    end
+end)

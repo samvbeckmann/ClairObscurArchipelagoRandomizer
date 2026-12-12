@@ -4,6 +4,7 @@ local GestralBeaches = require("Game.GestralBeaches")
 local InventoryHooks = {}
 
 local MONOCO_FOOT_TYPE = "Monoco Foot"
+local GRADIENT_ATTACK_TYPE = "Gradient Attack"
 
 local LAST_STAND_ITEMS = {
     LastStandCritical = true, LastStandSpeed = true, LastStandPowerful = true,
@@ -50,10 +51,14 @@ function InventoryHooks:Register(hookManager)
             end
 
             -- Shuffled feet only come from Archipelago: battle drops are stripped, this catches any other grant
-            if is_game_using_this_function and Options:IsEnabled("shuffle_monoco_feet") and
-               Data.type_by_internal_name[itemName] == MONOCO_FOOT_TYPE then
+            local is_foot = Options:IsEnabled("shuffle_monoco_feet") and
+                            Data.type_by_internal_name[itemName] == MONOCO_FOOT_TYPE
+            -- Shuffled gradient attacks only come from Archipelago: the story and relationship levels grant them too
+            local is_gradient = Options:IsEnabled("shuffle_gradient_attacks") and
+                                Data.type_by_internal_name[itemName] == GRADIENT_ATTACK_TYPE
+            if is_game_using_this_function and (is_foot or is_gradient) then
                 local amount = Amount:get()
-                Logger:info("Blocking vanilla Monoco foot: " .. itemName)
+                Logger:info("Blocking vanilla " .. (is_foot and "Monoco foot" or "gradient attack") .. ": " .. itemName)
                 LootCards:Suppress(itemName)
                 -- The item is not in the inventory yet while this hook runs
                 ExecuteWithDelay(200, function()

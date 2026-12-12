@@ -19,6 +19,7 @@ ItemReceiver.INVENTORY_TYPES = {
     ["Picto"] = true, ["Weapon"] = true, ["Journal"] = true,
     ["Merchant Unlock"] = true, ["Quest item"] = true, ["Upgrade material"] = true,
     ["Outfit"] = true, ["Hairstyle"] = true, ["Monoco Foot"] = true,
+    ["Gradient Attack"] = true,
 }
 
 ItemReceiver.LUMINA_ITEM = "Consumable_LuminaPoint"
