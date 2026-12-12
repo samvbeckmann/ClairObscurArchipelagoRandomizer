@@ -30,22 +30,26 @@ end
 ---@param functionPath string Full UE5 function path
 ---@param callback function Function to call when hook triggers
 ---@param description string Human-readable description for debugging
+---@param overridesReturn boolean|nil When true, a non-nil value the callback returns replaces the function's return value
 ---@return boolean success True if hook registered successfully
-function HookManager:Register(functionPath, callback, description)
+function HookManager:Register(functionPath, callback, description, overridesReturn)
     if self.registeredHooks[functionPath] then
         self.logger:warn("Hook already registered: " .. functionPath)
         return false
     end
 
     local preID, postID = RegisterHook(functionPath, function(...)
-        local success, error = pcall(callback, ...)
+        local success, result = pcall(callback, ...)
         if not success then
             self.logger:error(string.format(
                 "Hook error [%s]: %s",
                 description,
-                tostring(error)
+                tostring(result)
             ))
+            return nil
         end
+        -- Other hooks may return values by accident: only an opted-in hook changes what the game sees
+        if overridesReturn then return result end
     end)
 
     self.registeredHooks[functionPath] = {

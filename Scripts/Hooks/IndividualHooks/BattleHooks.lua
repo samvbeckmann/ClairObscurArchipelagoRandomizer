@@ -7,6 +7,7 @@ BattleHooks.PARTY_WIPE_CAUSE = "can't parry even a single attack"
 ---Register all battle hooks
 ---@param hookManager HookManager
 function BattleHooks:Register(hookManager)
+    require("Game.GradientBar"):Register(hookManager)
 
     -- Battle victory
     hookManager:Register(
