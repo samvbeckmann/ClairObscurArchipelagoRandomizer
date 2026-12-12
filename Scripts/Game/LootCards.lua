@@ -135,15 +135,23 @@ function LootCards:Register(hookManager)
     local hooked = {}
     local queue_hooked = false
 
-    local function install()
-        local found, queue_path = pcall(function()
-            local queue = FindFirstOf(self.CLASS)
-            if queue == nil or not queue:IsValid() then return nil end
-            return queue:GetClass():GetFullName():match("(%S+)$")
-        end)
-        if not found or queue_path == nil then
-            ExecuteWithDelay(self.INSTALL_RETRY_MS, install)
-            return
+    local queue_path = nil
+    local install
+
+    -- Object lookups are only safe on the game thread: off it they can race the garbage collector
+    local function retry()
+        ExecuteWithDelay(self.INSTALL_RETRY_MS, function() ExecuteInGameThread(install) end)
+    end
+
+    install = function()
+        if queue_path == nil then
+            local found, path = pcall(function()
+                local queue = FindFirstOf(self.CLASS)
+                if queue == nil or not queue:IsValid() then return nil end
+                return queue:GetClass():GetFullName():match("(%S+)$")
+            end)
+            if not found or path == nil then return retry() end
+            queue_path = path
         end
 
         -- Only a log line: shows which item each queued card is for while something waits to be hidden
@@ -180,9 +188,9 @@ function LootCards:Register(hookManager)
             end
         end
         -- A card class may only load when its first card is shown
-        if missing > 0 then ExecuteWithDelay(self.INSTALL_RETRY_MS, install) end
+        if missing > 0 then retry() end
     end
-    ExecuteWithDelay(self.INSTALL_RETRY_MS, install)
+    retry()
 end
 
 return LootCards
