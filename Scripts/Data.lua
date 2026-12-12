@@ -103,11 +103,25 @@ function Data.IndexLegacyNames(locations)
     end
 end
 
+---Pickups whose name in the game differs from the one in the data: game name -> data name.
+---The chest in the boxes at Lumiere's entrance (Act 3) is Chest_Lumiere_45 in the game.
+Data.INTERNAL_NAME_ALIASES = {
+    Chest_Lumiere_45 = "Chest_Lumiere_4",
+}
+
+---The data's name for a pickup the game names differently
+---@param internal_name string
+---@return string
+function Data.ResolveAlias(internal_name)
+    return Data.INTERNAL_NAME_ALIASES[internal_name] or internal_name
+end
+
 ---Return an entry if find it Data
 ---@param search_table ItemData[] | LocationData[]
 ---@param internal_name string
 ---@return ItemData | LocationData | table<ItemData> | table<LocationData> | nil
 function Data:FindEntry(search_table, internal_name)
+    internal_name = Data.ResolveAlias(internal_name)
     local count = 0;
     local res = {}
     for _, row in pairs(search_table) do
