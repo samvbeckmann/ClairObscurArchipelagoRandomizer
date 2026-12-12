@@ -56,6 +56,16 @@ function ItemsHandler:Drain()
         return  -- on garde la file, on réessaiera au tick suivant
     end
 
+    -- Items granted mid-cutscene can lock it up (a gradient attack froze the intro): wait for its end
+    if ClientBP:IsPlayingCinematic() then
+        if not self.held_for_cutscene then
+            self.held_for_cutscene = true
+            Logger:info(("Holding %d received items until the cutscene ends"):format(#self.queue))
+        end
+        return
+    end
+    self.held_for_cutscene = false
+
     local t0 = os.clock()
     local io0, writes0 = Logger.io_ms, Logger.io_writes
     local names = {}
