@@ -8003,5 +8003,14 @@
         "condition": {},
         "type": "Journal",
         "id": 866
+    },
+    {
+        "internal_name": "Chest_Lumiere_ACT1_1",
+        "name": "Lumiere (Act 3): Central Plaza - By the fountain",
+        "location": "Lumiere",
+        "original_item": "ChromaPack_Regular",
+        "condition": {},
+        "type": "Chest",
+        "id": 867
     }
 ]
