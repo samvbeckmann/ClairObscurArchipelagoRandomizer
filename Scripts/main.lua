@@ -25,6 +25,7 @@ GearLevels   = require "Game.GearLevels"
 LootCards    = require "Game.LootCards"
 Journals     = require "Game.Journals"
 EscapeToContinent = require "Game.EscapeToContinent"
+GradientDiagnostics = require "Game.GradientDiagnostics"
 
 UEHelpers    = require "UEHelpers"
 

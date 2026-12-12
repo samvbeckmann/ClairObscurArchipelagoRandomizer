@@ -26,6 +26,10 @@ function InventoryHooks:Register(hookManager)
             local is_game_using_this_function = not RuntimeState:IsModCall("AddItemToInventory")
             local is_shuffled_cosmetic = Cosmetics:IsShuffled(itemName)
 
+            if is_game_using_this_function then
+                GradientDiagnostics:OnItemAdded(itemName, Data.type_by_internal_name)
+            end
+
             -- Gear levels follow the progressive upgrades only: re-level when gear comes in
             -- (a pass over the whole inventory costs ~10 ms, too much for every consumable)
             if GearLevels:AffectsLevels(itemName, Data.type_by_internal_name) then

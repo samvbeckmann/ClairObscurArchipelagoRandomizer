@@ -47,6 +47,8 @@ function BattleHooks:OnBattleVictory()
         local battleManager = ctx:get() ---@type UAC_jRPG_BattleManager_C
         local encounterName = battleManager.EncounterName:ToString()
 
+        pcall(function() GradientDiagnostics:Report(battleManager) end)
+
         -- Check if this is the goal
         if Battle:IsEncounterGoal(encounterName) then
             Logger:info("Goal achieved: " .. encounterName)
