@@ -39,7 +39,9 @@ function HookManager:Register(functionPath, callback, description, overridesRetu
     end
 
     local preID, postID = RegisterHook(functionPath, function(...)
+        local t0 = os.clock()
         local success, result = pcall(callback, ...)
+        Profiler.Add("hook " .. description, (os.clock() - t0) * 1000)
         if not success then
             self.logger:error(string.format(
                 "Hook error [%s]: %s",

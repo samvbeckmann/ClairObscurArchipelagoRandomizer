@@ -127,11 +127,12 @@ function ArchipelagoSystem:SetupPollingLoop()
 
     local itemLoop
     itemLoop = LoopInGameThreadWithDelay(100, function()
-        Inbound.ItemsHandler:Drain()
-        GearLevels:Tick()
+        Profiler.Track("loop items", Inbound.ItemsHandler.Drain, Inbound.ItemsHandler)
+        Profiler.Track("loop gear levels", GearLevels.Tick, GearLevels)
     end)
 
     PositionSync:Start()
+    Profiler.StartSummaries(60000)
 
     local saveLoopHandle
     saveLoopHandle = LoopInGameThreadWithDelay(1000 * 60 * 10, function()

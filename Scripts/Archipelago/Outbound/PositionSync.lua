@@ -134,7 +134,7 @@ end
 
 function PositionSync:Start()
     LoopInGameThreadWithDelay(self.INTERVAL_MS, function()
-        local ok, err = pcall(self.Tick, self)
+        local ok, err = pcall(Profiler.Track, "loop position sync", self.Tick, self)
         if not ok then Logger:warn("PositionSync: " .. tostring(err)) end
     end)
 end
