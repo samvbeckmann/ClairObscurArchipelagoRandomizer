@@ -24,7 +24,7 @@ Cosmetics    = require "Game.Cosmetics"
 GearLevels   = require "Game.GearLevels"
 LootCards    = require "Game.LootCards"
 Journals     = require "Game.Journals"
-EndlessTowerWarp = require "Game.EndlessTowerWarp"
+EscapeToContinent = require "Game.EscapeToContinent"
 
 UEHelpers    = require "UEHelpers"
 
