@@ -2,8 +2,8 @@
 ---The five beach minigames are tracked by the game as quest objectives. With the gestral_beach_rewards option on,
 ---completing one of those objectives sends its location check.
 ---
----Climb Wall and Only Up both finish with an objective named "ReachTheTop", so the check is found by reading
----every beach objective's status rather than trusting the objective name alone.
+---Climb Wall and Only Up have no objective the game ever completes ("ReachTheTop" is never reported, and Only Up
+---has no quest at all), so those two are sent when their prize, a swimsuit, is taken back.
 
 local Options = require("Archipelago.Options")
 
@@ -20,9 +20,13 @@ GestralBeaches.CHECKS = {
     { quest = "Gestralbeach_GestralRace",  objective = "BronzeMedal",          location = "GestralBeach_GestralRace_Bronze" },
     { quest = "Gestralbeach_GestralRace",  objective = "SilverMedal",          location = "GestralBeach_GestralRace_Silver" },
     { quest = "Gestralbeach_GestralRace",  objective = "GoldMedal",            location = "GestralBeach_GestralRace_Gold" },
-    { quest = "Gestralbeach_ClimbWall",    objective = "ReachTheTop",          location = "GestralBeach_ClimbWall" },
-    { quest = "Gestralbeach_OnlyUp",       objective = "ReachTheTop",          location = "GestralBeach_OnlyUp" },
     { quest = "Gestralbeach_Wipeout",      objective = "ReachTheFinalGestral", location = "GestralBeach_Wipeout" },
+}
+
+---The beaches found by their prize instead: the item the game grants on reaching the top
+GestralBeaches.PRIZE_CHECKS = {
+    SkinMonoco_Bikini = "GestralBeach_OnlyUp",
+    SkinMaelle_Bikini = "GestralBeach_ClimbWall",
 }
 
 ---True when an objective name belongs to a beach reward
@@ -68,12 +72,23 @@ GestralBeaches.LEVEL = "Level_GestralBeach_Day"
 
 ---True when an item the game is adding should be taken back: with beach rewards shuffled, the game's own
 ---minigame prizes are replaced by the checks. The prize is added a moment before its objective completes,
----so it's caught by level rather than by objective.
+---so it's caught by level rather than by objective. Journals are never prizes: one lies on a beach.
 ---@param level string|nil the current level
 ---@param option integer the gestral_beach_rewards value
+---@param item_type string|nil the item's type
 ---@return boolean
-function GestralBeaches.IsVanillaReward(level, option)
-    return level == GestralBeaches.LEVEL and option ~= Options.EXCLUSION.EXCLUDED
+function GestralBeaches.IsVanillaReward(level, option, item_type)
+    return level == GestralBeaches.LEVEL and option ~= Options.EXCLUSION.EXCLUDED and item_type ~= "Journal"
+end
+
+---The location a prize sends, if it's one of the beaches found by prize and not sent yet
+---@param item string
+---@param sent table<string, boolean>
+---@return string|nil
+function GestralBeaches.PrizeCheck(item, sent)
+    local location = GestralBeaches.PRIZE_CHECKS[item]
+    if location and not sent[location] then return location end
+    return nil
 end
 
 ---Takes a vanilla prize back and hides its loot card. The add-item hook runs before the item is in the
@@ -83,6 +98,12 @@ end
 function GestralBeaches:TakeBack(item, amount)
     Logger:info(string.format("Blocking vanilla beach reward: %s x%d", item, amount))
     LootCards:Suppress(item)
+
+    local location = self.PrizeCheck(item, self.sent)
+    if location and Archipelago:IsConnected() then
+        self.sent[location] = true
+        Archipelago:SendLocationCheck(location)
+    end
 
     ExecuteWithDelay(200, function()
         ExecuteInGameThread(function()

@@ -59,7 +59,8 @@ function InventoryHooks:Register(hookManager)
             end
 
             if is_game_using_this_function and
-               GestralBeaches.IsVanillaReward(ClientBP:GetLevelName(), Options.values.gestral_beach_rewards) then
+               GestralBeaches.IsVanillaReward(ClientBP:GetLevelName(), Options.values.gestral_beach_rewards,
+                                              Data.type_by_internal_name[itemName]) then
                 GestralBeaches:TakeBack(itemName, Amount:get())
                 return
             end
