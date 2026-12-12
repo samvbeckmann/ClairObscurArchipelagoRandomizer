@@ -80,7 +80,7 @@ end
 ---@param interval_ms integer
 function Profiler.StartSummaries(interval_ms)
     LoopInGameThreadWithDelay(interval_ms, function()
-        local line = Profiler.Summary(10)
+        local line = Profiler.Summary(16)
         if line then Logger:info(("[PERF] Last %ds: %s"):format(interval_ms // 1000, line)) end
     end)
 end

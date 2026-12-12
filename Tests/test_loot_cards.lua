@@ -38,12 +38,15 @@ test("a suppression no card claimed expires", function()
     equal(cards.pending["SkinSciel_BikiniB"], nil, "the stale suppression was kept")
 end)
 
-test("card classes are found next to the loot queue's class", function()
+test("only the item card classes are hooked", function()
     local cards = fresh()
-    equal(cards.CardPath("/Game/UI/Widgets/HUD_Exploration/Loot/WBP_HUD_LootQueue.WBP_HUD_LootQueue_C",
-                         "WBP_Loot_Customization"),
-          "/Game/UI/Widgets/HUD_Exploration/Loot/WBP_Loot_Customization.WBP_Loot_Customization_C",
-          "wrong card class path")
+    check(cards.IsCardClass("/Game/UI/Widgets/HUD_Exploration/Loot/WBP_Loot_Customization.WBP_Loot_Customization_C"),
+          "customization card not hooked")
+    check(cards.IsCardClass("/Game/Anywhere/WBP_Loot_Generic.WBP_Loot_Generic_C"), "generic card not hooked")
+    check(not cards.IsCardClass("/Game/UI/Widgets/HUD_Exploration/Loot/WBP_Loot_PassiveEffect.WBP_Loot_PassiveEffect_C"),
+          "passive effect card hooked")
+    check(not cards.IsCardClass("/Game/UI/Widgets/HUD_Exploration/Loot/WBP_HUD_LootQueue.WBP_HUD_LootQueue_C"),
+          "the queue itself counted as a card")
 end)
 
 test("pending suppressions are reported until claimed", function()

@@ -53,21 +53,21 @@ end
 
 function ChestHooks:OnRollItemsToRemove()
     return function(_, _, itemsToLoot)
-        if not Archipelago:IsInitialized() then return end
+        if not Profiler.Track("chest roll: IsInitialized", Archipelago.IsInitialized, Archipelago) then return end
 
-        local map = itemsToLoot:get() ---@type TMap<FName, int32>
-        map:Empty()
+        local map = Profiler.Track("chest roll: get map", function() return itemsToLoot:get() end) ---@type TMap<FName, int32>
+        Profiler.Track("chest roll: empty map", map.Empty, map)
     end
 end
 
 function ChestHooks:UpdateVisualFeedback()
     return function(self)
-        if not Archipelago:IsConnected() then return end
+        if not Profiler.Track("chest look: IsConnected", Archipelago.IsConnected, Archipelago) then return end
 
         local chest = self:get() ---@type ABP_Chest_Regular_C
 
         -- Set right here, like the old green marker: nothing touches the pickup later, while a level may be loading
-        PickupLooks:Apply(chest)
+        Profiler.Track("chest look: Apply", PickupLooks.Apply, PickupLooks, chest)
     end
 end
 

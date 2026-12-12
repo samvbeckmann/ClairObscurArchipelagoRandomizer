@@ -8,6 +8,7 @@
 local LootCards = {}
 
 LootCards.CLASS = "WBP_HUD_LootQueue_C"
+LootCards.QUEUE_PATH = "/Game/UI/Widgets/HUD_Exploration/Loot/WBP_HUD_LootQueue.WBP_HUD_LootQueue_C"
 LootCards.FUNCTION = "OnItemAdded"
 LootCards.CARD_FUNCTION = "SetItemData"
 ---The card classes the HUD builds for an added item (WBP_Loot_PassiveEffect has no item)
@@ -59,15 +60,6 @@ end
 local function ItemIdOf(info)
     local ok, id = pcall(function() return info.ItemId:ToString() end)
     return ok and id or nil
-end
-
----The path a card class is loaded at: the folder of the loot queue's class, then the class
----@param queue_path string e.g. /Game/UI/Widgets/HUD_Exploration/Loot/WBP_HUD_LootQueue.WBP_HUD_LootQueue_C
----@param card string e.g. WBP_Loot_Customization
----@return string
-function LootCards.CardPath(queue_path, card)
-    local folder = queue_path:match("^(.*/)[^/]*$") or ""
-    return folder .. card .. "." .. card .. "_C"
 end
 
 ---True when anything waits to be hidden
@@ -129,68 +121,72 @@ function LootCards:Hide(card, item)
     ExecuteWithDelay(self.HIDE_STEP_MS, remove)
 end
 
----Hooks the card classes once they're loaded (they have no fixed path to hook at start)
+---The class path of a live widget, as RegisterHook wants it
+---@param widget UObject
+---@return string|nil
+local function ClassPathOf(widget)
+    local ok, path = pcall(function() return widget:GetClass():GetFullName():match("(%S+)$") end)
+    return ok and path or nil
+end
+
+---True for the card classes whose SetItemData carries an item
+---@param class_path string
+---@return boolean
+function LootCards.IsCardClass(class_path)
+    local name = class_path:match("([^./]+)_C$")
+    if name == nil then return false end
+    for _, card in ipairs(LootCards.CARD_CLASSES) do
+        if card == name then return true end
+    end
+    return false
+end
+
+---Hooks the loot queue, then each card class as soon as a card of it is seen in the queue.
+---Card classes load only when their first card is built and their paths aren't known up front, so they
+---are learned from live cards rather than searched for: polling for them crashed UE4SS on level changes.
 ---@param hookManager HookManager
 function LootCards:Register(hookManager)
     local hooked = {}
-    local queue_hooked = false
 
-    local queue_path = nil
-    local install
-
-    -- Object lookups are only safe on the game thread: off it they can race the garbage collector
-    local function retry()
-        ExecuteWithDelay(self.INSTALL_RETRY_MS, function() ExecuteInGameThread(install) end)
+    local function hide_if_claimed(widget, info)
+        local item = ItemIdOf(info:get())
+        if self:Claim(item) then self:Hide(widget:get(), item) end
     end
 
-    install = function()
-        if queue_path == nil then
-            local found, path = pcall(function()
-                local queue = FindFirstOf(self.CLASS)
-                if queue == nil or not queue:IsValid() then return nil end
-                return queue:GetClass():GetFullName():match("(%S+)$")
-            end)
-            if not found or path == nil then return retry() end
-            queue_path = path
-        end
-
-        -- Only a log line: shows which item each queued card is for while something waits to be hidden
-        if not queue_hooked then
-            queue_hooked = pcall(hookManager.Register, hookManager, queue_path .. ":" .. self.FUNCTION,
-                function(_, info)
-                    if self:HasPending() then
-                        Logger:info("Loot card queued for: " .. tostring(ItemIdOf(info:get())))
+    local function learn(queue)
+        if not (queue and queue:IsValid()) then return end
+        pcall(function()
+            queue.LootQueue.WidgetList:ForEach(function(_, element)
+                local path = ClassPathOf(element:get())
+                if path and not hooked[path] and self.IsCardClass(path) then
+                    hooked[path] = true
+                    if pcall(hookManager.Register, hookManager, path .. ":" .. self.CARD_FUNCTION, hide_if_claimed,
+                             "LootCards - hide " .. path:match("([^.]+)$")) then
+                        Logger:info("Loot card hook installed on " .. path)
                     end
-                end,
-                "LootCards - queued cards")
-        end
-
-        local missing = 0
-        for _, card in ipairs(self.CARD_CLASSES) do
-            if not hooked[card] then
-                local path = self.CardPath(queue_path, card)
-                local loaded = pcall(function()
-                    local class = StaticFindObject(path)
-                    assert(class ~= nil and class:IsValid())
-                end)
-                local ok = loaded and pcall(hookManager.Register, hookManager, path .. ":" .. self.CARD_FUNCTION,
-                    function(widget, info)
-                        local item = ItemIdOf(info:get())
-                        if self:Claim(item) then self:Hide(widget:get(), item) end
-                    end,
-                    "LootCards - hide " .. card)
-                if ok then
-                    hooked[card] = true
-                    Logger:info("Loot card hook installed on " .. path)
-                else
-                    missing = missing + 1
                 end
-            end
-        end
-        -- A card class may only load when its first card is shown
-        if missing > 0 then retry() end
+            end)
+        end)
     end
-    retry()
+
+    local function on_item_added(queue, info)
+        if self:HasPending() then
+            Logger:info("Loot card queued for: " .. tostring(ItemIdOf(info:get())))
+        end
+        -- The card is built after this call: look at the queue once it's there
+        local widget = queue:get()
+        ExecuteWithDelay(100, function() ExecuteInGameThread(function() learn(widget) end) end)
+    end
+
+    -- Registering only resolves the queue's function (no walk over every object); retried until the HUD has loaded
+    local function install()
+        local ok = pcall(hookManager.Register, hookManager, self.QUEUE_PATH .. ":" .. self.FUNCTION, on_item_added,
+                         "LootCards - queued cards")
+        if not ok or not hookManager.registeredHooks[self.QUEUE_PATH .. ":" .. self.FUNCTION] then
+            ExecuteWithDelay(self.INSTALL_RETRY_MS, function() ExecuteInGameThread(install) end)
+        end
+    end
+    ExecuteWithDelay(self.INSTALL_RETRY_MS, function() ExecuteInGameThread(install) end)
 end
 
 return LootCards
