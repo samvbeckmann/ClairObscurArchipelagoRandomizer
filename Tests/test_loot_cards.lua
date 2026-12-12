@@ -37,3 +37,20 @@ test("a suppression no card claimed expires", function()
     check(not cards:Claim("SkinSciel_BikiniB", 100 + cards.EXPIRY_S + 1), "a stale suppression hid a card")
     equal(cards.pending["SkinSciel_BikiniB"], nil, "the stale suppression was kept")
 end)
+
+test("card classes are found next to the loot queue's class", function()
+    local cards = fresh()
+    equal(cards.CardPath("/Game/UI/Widgets/HUD_Exploration/Loot/WBP_HUD_LootQueue.WBP_HUD_LootQueue_C",
+                         "WBP_Loot_Customization"),
+          "/Game/UI/Widgets/HUD_Exploration/Loot/WBP_Loot_Customization.WBP_Loot_Customization_C",
+          "wrong card class path")
+end)
+
+test("pending suppressions are reported until claimed", function()
+    local cards = fresh()
+    check(not cards:HasPending(), "pending with nothing suppressed")
+    cards:Suppress("SkinMaelle_Bikini", 1, 100)
+    check(cards:HasPending(), "a suppression was not reported")
+    cards:Claim("SkinMaelle_Bikini", 101)
+    check(not cards:HasPending(), "still pending after its card was claimed")
+end)

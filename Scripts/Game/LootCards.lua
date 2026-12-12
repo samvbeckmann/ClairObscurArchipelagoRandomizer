@@ -1,13 +1,21 @@
 ---Loot cards: the cards the HUD queues at the bottom of the screen for every item added.
 ---When the mod takes an item back (a vanilla minigame prize, a Chroma Catalyst...), the HUD still queues its
 ---card, sometimes long after the item was added (the beach minigames hold it until their results are done).
----Suppress marks the item, and its next card is removed as soon as the HUD queues it.
+---Suppress marks the item, and its next card is hidden when it's filled in: every card class's SetItemData is
+---hooked, so the card is caught however late it's built (the queue's own OnItemAdded hook never caught one).
 
 ---@class LootCards
 local LootCards = {}
 
 LootCards.CLASS = "WBP_HUD_LootQueue_C"
 LootCards.FUNCTION = "OnItemAdded"
+LootCards.CARD_FUNCTION = "SetItemData"
+---The card classes the HUD builds for an added item (WBP_Loot_PassiveEffect has no item)
+LootCards.CARD_CLASSES = {
+    "WBP_Loot_Customization", "WBP_Loot_Generic", "WBP_Loot_Currency", "WBP_Loot_Picto", "WBP_Loot_PictoCurrency",
+    "WBP_Loot_PictoUpgrade", "WBP_Loot_Weapon", "WBP_Loot_WeaponCurrency", "WBP_Loot_WeaponUpgrade",
+}
+LootCards.COLLAPSED = 1
 ---A suppression not claimed by a card within this many seconds is dropped
 LootCards.EXPIRY_S = 120
 LootCards.INSTALL_RETRY_MS = 5000
@@ -53,71 +61,126 @@ local function ItemIdOf(info)
     return ok and id or nil
 end
 
----Cards waiting in the queue, by full name
----@param queue UWBP_HUD_LootQueue_C
----@return table<string, UCommonActivatableWidget>
-local function QueuedCards(queue)
-    local cards = {}
-    queue.LootQueue.WidgetList:ForEach(function(_, element)
-        local card = element:get()
-        if card:IsValid() then cards[card:GetFullName()] = card end
-    end)
-    return cards
+---The path a card class is loaded at: the folder of the loot queue's class, then the class
+---@param queue_path string e.g. /Game/UI/Widgets/HUD_Exploration/Loot/WBP_HUD_LootQueue.WBP_HUD_LootQueue_C
+---@param card string e.g. WBP_Loot_Customization
+---@return string
+function LootCards.CardPath(queue_path, card)
+    local folder = queue_path:match("^(.*/)[^/]*$") or ""
+    return folder .. card .. "." .. card .. "_C"
 end
 
----Removes the card the queue adds after the snapshot; the hook runs before OnItemAdded builds it
----@param queue UWBP_HUD_LootQueue_C
+---True when anything waits to be hidden
+---@return boolean
+function LootCards:HasPending()
+    return next(self.pending) ~= nil
+end
+
+---Live HUD loot queues
+---@return UWBP_HUD_LootQueue_C[]
+local function LootQueues()
+    local queues = {}
+    for _, widget in ipairs(FindAllOf(LootCards.CLASS) or {}) do
+        if widget:IsValid() and not widget:GetFullName():find("Default__", 1, true) then
+            table.insert(queues, widget)
+        end
+    end
+    return queues
+end
+
+---Removes a card from whichever queue holds it
+---@param card UCommonActivatableWidget
+---@return boolean removed
+local function RemoveFromQueues(card)
+    local name = card:GetFullName()
+    for _, queue in ipairs(LootQueues()) do
+        local found = nil
+        pcall(function()
+            queue.LootQueue.WidgetList:ForEach(function(_, element)
+                local listed = element:get()
+                if listed:IsValid() and listed:GetFullName() == name then found = listed end
+            end)
+        end)
+        if found then
+            Logger:callMethod(queue.LootQueue, "RemoveWidget", found)
+            return true
+        end
+    end
+    return false
+end
+
+---Hides a card: collapsed at once, then taken out of its queue so it doesn't hold the queue up
+---@param card UCommonActivatableWidget
 ---@param item string
-function LootCards:HideNextCard(queue, item)
-    local ok, before = pcall(QueuedCards, queue)
-    if not ok then return end
+function LootCards:Hide(card, item)
+    Logger:info("Hiding loot card of taken-back item: " .. item)
+    pcall(function() card:SetVisibility(self.COLLAPSED) end)
     local tries = 0
-    local function look()
+    local function remove()
         ExecuteInGameThread(function()
-            if not queue:IsValid() then return end
-            local listed, cards = pcall(QueuedCards, queue)
-            for name, card in pairs(listed and cards or {}) do
-                if not before[name] then
-                    Logger:info("Hiding loot card of taken-back item: " .. item)
-                    Logger:callMethod(queue.LootQueue, "RemoveWidget", card)
-                    return
-                end
-            end
+            if not card:IsValid() then return end
+            pcall(function() card:SetVisibility(self.COLLAPSED) end)
+            local ok, removed = pcall(RemoveFromQueues, card)
+            if ok and removed then return end
             tries = tries + 1
-            if tries >= self.HIDE_TRIES then
-                Logger:warn("Loot card of taken-back item " .. item .. " not found")
-                return
-            end
-            ExecuteWithDelay(self.HIDE_STEP_MS, look)
+            if tries < self.HIDE_TRIES then ExecuteWithDelay(self.HIDE_STEP_MS, remove) end
         end)
     end
-    ExecuteWithDelay(self.HIDE_STEP_MS, look)
+    ExecuteWithDelay(self.HIDE_STEP_MS, remove)
 end
 
----Hooks the loot queue once its class is loaded (it has no fixed path to hook at start)
+---Hooks the card classes once they're loaded (they have no fixed path to hook at start)
 ---@param hookManager HookManager
 function LootCards:Register(hookManager)
+    local hooked = {}
+    local queue_hooked = false
+
     local function install()
-        local found, path = pcall(function()
+        local found, queue_path = pcall(function()
             local queue = FindFirstOf(self.CLASS)
             if queue == nil or not queue:IsValid() then return nil end
             return queue:GetClass():GetFullName():match("(%S+)$")
         end)
-        if not found or path == nil then
+        if not found or queue_path == nil then
             ExecuteWithDelay(self.INSTALL_RETRY_MS, install)
             return
         end
-        local ok, err = pcall(hookManager.Register, hookManager, path .. ":" .. self.FUNCTION,
-            function(queue, info)
-                local item = ItemIdOf(info:get())
-                if self:Claim(item) then self:HideNextCard(queue:get(), item) end
-            end,
-            "LootCards - hide cards of taken-back items")
-        if ok then
-            Logger:info("Loot card hook installed on " .. path)
-        else
-            Logger:error("Loot card hook failed: " .. tostring(err))
+
+        -- Only a log line: shows which item each queued card is for while something waits to be hidden
+        if not queue_hooked then
+            queue_hooked = pcall(hookManager.Register, hookManager, queue_path .. ":" .. self.FUNCTION,
+                function(_, info)
+                    if self:HasPending() then
+                        Logger:info("Loot card queued for: " .. tostring(ItemIdOf(info:get())))
+                    end
+                end,
+                "LootCards - queued cards")
         end
+
+        local missing = 0
+        for _, card in ipairs(self.CARD_CLASSES) do
+            if not hooked[card] then
+                local path = self.CardPath(queue_path, card)
+                local loaded = pcall(function()
+                    local class = StaticFindObject(path)
+                    assert(class ~= nil and class:IsValid())
+                end)
+                local ok = loaded and pcall(hookManager.Register, hookManager, path .. ":" .. self.CARD_FUNCTION,
+                    function(widget, info)
+                        local item = ItemIdOf(info:get())
+                        if self:Claim(item) then self:Hide(widget:get(), item) end
+                    end,
+                    "LootCards - hide " .. card)
+                if ok then
+                    hooked[card] = true
+                    Logger:info("Loot card hook installed on " .. path)
+                else
+                    missing = missing + 1
+                end
+            end
+        end
+        -- A card class may only load when its first card is shown
+        if missing > 0 then ExecuteWithDelay(self.INSTALL_RETRY_MS, install) end
     end
     ExecuteWithDelay(self.INSTALL_RETRY_MS, install)
 end
