@@ -112,6 +112,22 @@ function LocationManager:GetLocationFromTable(location_name)
 end
 
 
+---Keeps the ids the seed has: the server drops the connection when asked about any other location
+---@param ids number[]
+---@param missing number[]|nil unchecked locations of the seed; nil or empty keeps every id
+---@return number[] kept
+---@return integer dropped
+function LocationManager.InSeed(ids, missing)
+    if missing == nil or #missing == 0 then return ids, 0 end
+    local known = {}
+    for _, id in ipairs(missing) do known[id] = true end
+    local kept = {}
+    for _, id in ipairs(ids) do
+        if known[id] then table.insert(kept, id) end
+    end
+    return kept, #ids - #kept
+end
+
 function LocationManager:ScoutLocation(location_names, create_hint)
     if type(location_names) == "string" then
         location_names = { location_names }
@@ -119,11 +135,11 @@ function LocationManager:ScoutLocation(location_names, create_hint)
 
     if not Archipelago:IsConnected() then return end
 
-    local location_ids = {} 
+    local client = Archipelago:GetClient()
+    local location_ids = {}
 
     for _, location_name in ipairs(location_names) do
-        local id = Archipelago:GetClient():GetLocationId(location_name)
-        print(tostring(id))
+        local id = client:GetLocationId(location_name)
         if id == nil or id < 0 then
             Logger:warn("Unknown location, not scouted: " .. location_name)
         else
@@ -131,7 +147,10 @@ function LocationManager:ScoutLocation(location_names, create_hint)
         end
     end
 
-    Archipelago:GetClient():ScoutLocations(location_ids, create_hint)
+    local kept, dropped = LocationManager.InSeed(location_ids, client.client and client.client.missing_locations)
+    if dropped > 0 then Logger:info(("Not scouting %d locations this seed doesn't have"):format(dropped)) end
+    if #kept == 0 then return end
+    client:ScoutLocations(kept, create_hint)
 end
 
 ---Handle locations with same name like generic chroma, petank
