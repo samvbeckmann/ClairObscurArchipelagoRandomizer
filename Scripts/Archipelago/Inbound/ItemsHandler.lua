@@ -49,7 +49,7 @@ function ItemsHandler:Enqueue(items)
     end
     return added
 end
-ItemsHandler.BATTLE_HOLD_MAX_S = 600
+ItemsHandler.BATTLE_HOLD_MAX_S = 120
 
 function ItemsHandler:Drain()
     -- A new save gets its setup first (it resets characters, takes back vanilla cosmetics...):
@@ -68,17 +68,21 @@ function ItemsHandler:Drain()
     end
     self.held_for_cutscene = false
 
-    -- Items granted while a battle loads crashed UE4SS (Dec 12): they wait until the battle is over
-    -- A battle manager that never clears its encounter mustn't hold items for good: give up after a while
-    if Battle:Phase() ~= "none" and os.time() - (self.held_for_battle or os.time()) < self.BATTLE_HOLD_MAX_S then
+    -- Items granted while a battle loads crashed UE4SS (Dec 12): they wait out a battle's start and end.
+    -- A battle in progress takes them as before, however long it lasts. A transition reported for longer
+    -- than BATTLE_HOLD_MAX_S is taken as stuck, and the items go through.
+    local phase = Battle:Phase()
+    local transition = phase == "loading" or phase == "ending"
+    if transition and os.time() - (self.held_for_battle or os.time()) < self.BATTLE_HOLD_MAX_S then
         if not self.held_for_battle then
             self.held_for_battle = os.time()
-            Logger:info(("Holding %d received items until the battle ends"):format(#self.queue))
+            Logger:info(("Holding %d received items while the battle %s"):format(#self.queue,
+                phase == "loading" and "loads" or "ends"))
         end
         return
     end
-    if self.held_for_battle and Battle:Phase() ~= "none" then
-        Logger:warn("Battle still reported after " .. self.BATTLE_HOLD_MAX_S .. " s: granting the held items")
+    if self.held_for_battle and transition then
+        Logger:warn(("Battle still %s after %d s: granting the held items"):format(phase, self.BATTLE_HOLD_MAX_S))
     end
     self.held_for_battle = nil
 
