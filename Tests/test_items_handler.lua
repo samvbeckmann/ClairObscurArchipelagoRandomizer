@@ -73,7 +73,7 @@ test("received items wait while a cutscene plays", function()
     ClientBP, Archipelago, RuntimeState, Battle = saved_client, saved_ap, saved_state, saved_battle
 end)
 
-test("received items wait until a battle is over", function()
+test("received items wait out a battle's start and end, not the battle itself", function()
     local saved_client, saved_ap, saved_state, saved_battle = ClientBP, Archipelago, RuntimeState, Battle
     local phase = "loading"
     Battle = { Phase = function() return phase end }
@@ -86,12 +86,10 @@ test("received items wait until a battle is over", function()
     ItemsHandler.queue = {}
     ItemsHandler:Enqueue(Batch(0, 1))
     ItemsHandler:Drain()
+    equal(processed, 0, "an item was granted while the battle loaded")
     phase = "ready"
     ItemsHandler:Drain()
-    equal(processed, 0, "an item was granted during the battle")
-    phase = "none"
-    ItemsHandler:Drain()
-    equal(processed, 2, "the items were not granted after the battle")
+    equal(processed, 2, "the items were not granted once the battle started")
     ItemsHandler.ProcessItem = saved_process
     ClientBP, Archipelago, RuntimeState, Battle = saved_client, saved_ap, saved_state, saved_battle
 end)

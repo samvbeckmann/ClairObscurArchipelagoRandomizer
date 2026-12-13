@@ -56,8 +56,10 @@ function SaveHooks:SaveGame(hookManager)
             return
         end
         
+        -- The save point menu may not be loaded yet (saving without resting at a flag): registering then throws,
+        -- which used to abort the rest of this save (flags, party, storage), so it's tried again next save
         if not self.AddingButtonHook then
-            hookManager:Register(
+            self.AddingButtonHook = pcall(hookManager.Register, hookManager,
                 "/Game/UI/Widgets/HUD_Exploration/WBP_SavePointMenu.WBP_SavePointMenu_C:UpdateUpgradeWeaponsButtonVisibility",
                 function (context)
                     local a = context:get() ---@cast a UWBP_SavePointMenu_C
@@ -68,7 +70,6 @@ function SaveHooks:SaveGame(hookManager)
                 end,
                 "Save - AddingButtonSavePoint"
             )
-            self.AddingButtonHook = true
         end
 
         -- Send flags for PopTracker (not stored in Storage)
