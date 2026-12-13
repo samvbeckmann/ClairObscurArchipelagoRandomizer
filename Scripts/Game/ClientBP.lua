@@ -10,18 +10,27 @@ local LEVEL_NAME_TTL = 0.5
 local cachedLevelName = ""
 local cachedLevelNameAt = -1
 
+---A failed search for the helper isn't repeated for this long: each one walks every object (about 20 ms),
+---and the chest hooks ask for it many times a second while a level loads
+ClientBP.HELPER_MISS_TTL = 1.0
+local helperMissAt = -math.huge
+
 function ClientBP:GetHelper()
     if cachedHelper ~= nil and cachedHelper:IsValid() then
         return cachedHelper
     end
+    cachedHelper = nil
 
-    local helper = FindFirstOf(CONSTANTS.BLUEPRINT.AP_HELPER) ---@type ABP_ArchipelagoHelper_C
+    local now = os.clock()
+    if now - helperMissAt < self.HELPER_MISS_TTL then return nil end
+
+    local helper = Profiler.Track("search AP helper", FindFirstOf, CONSTANTS.BLUEPRINT.AP_HELPER) ---@type ABP_ArchipelagoHelper_C
     if helper ~= nil and helper:IsValid() then
         cachedHelper = helper
         return helper
     end
 
-    cachedHelper = nil
+    helperMissAt = now
     return nil
 end
 

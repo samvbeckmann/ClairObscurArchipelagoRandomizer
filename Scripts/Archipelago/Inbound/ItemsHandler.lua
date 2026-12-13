@@ -49,6 +49,8 @@ function ItemsHandler:Enqueue(items)
     end
     return added
 end
+ItemsHandler.BATTLE_HOLD_MAX_S = 600
+
 function ItemsHandler:Drain()
     -- A new save gets its setup first (it resets characters, takes back vanilla cosmetics...):
     -- items wait for it, so it cannot undo them
@@ -65,6 +67,20 @@ function ItemsHandler:Drain()
         return
     end
     self.held_for_cutscene = false
+
+    -- Items granted while a battle loads crashed UE4SS (Dec 12): they wait until the battle is over
+    -- A battle manager that never clears its encounter mustn't hold items for good: give up after a while
+    if Battle:Phase() ~= "none" and os.time() - (self.held_for_battle or os.time()) < self.BATTLE_HOLD_MAX_S then
+        if not self.held_for_battle then
+            self.held_for_battle = os.time()
+            Logger:info(("Holding %d received items until the battle ends"):format(#self.queue))
+        end
+        return
+    end
+    if self.held_for_battle and Battle:Phase() ~= "none" then
+        Logger:warn("Battle still reported after " .. self.BATTLE_HOLD_MAX_S .. " s: granting the held items")
+    end
+    self.held_for_battle = nil
 
     local t0 = os.clock()
     local io0, writes0 = Logger.io_ms, Logger.io_writes
