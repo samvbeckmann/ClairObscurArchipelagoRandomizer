@@ -101,15 +101,10 @@ function Battle.PhaseOf(state)
     return "loading"
 end
 
-local cachedManager = nil
-
----The battle manager, kept while it stays valid so polling doesn't walk every object each time
+---The battle manager, followed rather than searched for so polling never walks every object (see Utils.Tracked)
 ---@return UAC_jRPG_BattleManager_C|nil
 function Battle:CachedManager()
-    if cachedManager ~= nil and cachedManager:IsValid() then return cachedManager end
-    cachedManager = Profiler.Track("search battle manager", FindFirstOf, CONSTANTS.BLUEPRINT.BATTLE_MANAGER)
-    if cachedManager ~= nil and not cachedManager:IsValid() then cachedManager = nil end
-    return cachedManager
+    return require("Utils.Tracked").Get(CONSTANTS.BLUEPRINT.BATTLE_MANAGER)
 end
 
 ---The current battle's phase (see PhaseOf). Doesn't log, so it can be polled.
