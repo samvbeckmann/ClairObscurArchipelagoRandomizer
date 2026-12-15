@@ -2,50 +2,25 @@
 local ClientBP = {}
 
 local last_logs = {}
-local cachedHelper = nil
 local cachedGameInstance = nil
-local cachedCinematicSystem = nil
 local LEVEL_NAME_TTL = 0.5
 
 local cachedLevelName = ""
 local cachedLevelNameAt = -1
 
----A failed search for the helper isn't repeated for this long: each one walks every object (about 20 ms),
----and the chest hooks ask for it many times a second while a level loads
-ClientBP.HELPER_MISS_TTL = 1.0
-local helperMissAt = -math.huge
+local Tracked = require("Utils.Tracked")
 
+---The AP helper: rebuilt on each level, followed rather than searched for (see Utils.Tracked)
 function ClientBP:GetHelper()
-    if cachedHelper ~= nil and cachedHelper:IsValid() then
-        return cachedHelper
-    end
-    cachedHelper = nil
-
-    local now = os.clock()
-    if now - helperMissAt < self.HELPER_MISS_TTL then return nil end
-
-    local helper = Profiler.Track("search AP helper", FindFirstOf, CONSTANTS.BLUEPRINT.AP_HELPER) ---@type ABP_ArchipelagoHelper_C
-    if helper ~= nil and helper:IsValid() then
-        cachedHelper = helper
-        return helper
-    end
-
-    helperMissAt = now
-    return nil
+    return Tracked.Get(CONSTANTS.BLUEPRINT.AP_HELPER) ---@type ABP_ArchipelagoHelper_C
 end
 
 ---Whether a cutscene is playing. The cinematic system belongs to the player controller, so it is
 ---looked up again only after a level change makes the kept one invalid (call on the game thread).
 ---@return boolean
 function ClientBP:IsPlayingCinematic()
-    if cachedCinematicSystem == nil or not cachedCinematicSystem:IsValid() then
-        local system = FindFirstOf(CONSTANTS.BLUEPRINT.CINEMATIC_SYSTEM)
-        if system == nil or not system:IsValid() then
-            cachedCinematicSystem = nil
-            return false
-        end
-        cachedCinematicSystem = system
-    end
+    local cachedCinematicSystem = Tracked.Get(CONSTANTS.BLUEPRINT.CINEMATIC_SYSTEM)
+    if cachedCinematicSystem == nil then return false end
     local ok, playing = pcall(function() return cachedCinematicSystem.IsPlayingCinematic end)
     return ok and playing == true
 end
@@ -83,7 +58,6 @@ function ClientBP:CallHelper(method, ...)
 
     if Try() then return true end
 
-    cachedHelper = nil
 
     if Try() then return true end
 
@@ -115,7 +89,6 @@ function ClientBP:GetAPIcon(classification)
     local key = self.IconKey(classification)
     local ok, icon = pcall(function() return helper.IconAP:Find(key):get() end)
     if not ok then
-        cachedHelper = nil
         return nil
     end
 
@@ -129,7 +102,6 @@ function ClientBP:GetSaveIconTexture()
 
     local ok, texture = pcall(function() return helper.BaguetteTexture end)
     if not ok then
-        cachedHelper = nil
         return nil
     end
 
