@@ -28,6 +28,24 @@ test("only unchecked chest locations are scouted, once each", function()
     equal(table.concat(result, ","), "10,13", "wrong locations scouted")
 end)
 
+test("unchecked dive pickups are scouted with the chests", function()
+    local ids = { ["Chest"] = 1, ["Dive"] = 2, ["Boss"] = 3 }
+    local locations = { { type = "Chest", name = "Chest" }, { type = "Dive", name = "Dive" }, { type = "Boss", name = "Boss" } }
+    local result = PickupLooks.PickupLocationIds(locations, function(n) return ids[n] end, { 1, 2, 3 })
+    table.sort(result)
+    equal(table.concat(result, ","), "1,2", "dives were not scouted with the chests")
+end)
+
+test("a dive pickup is matched to the dive nearest to it", function()
+    local dives = {
+        A = { X = 0, Y = 0, NAME_AP = "Dive A" },
+        B = { X = 10000, Y = 5000, NAME_AP = "Dive B" },
+    }
+    equal(PickupLooks.NearestDive({ X = 9000, Y = 4000, Z = -300 }, dives), "Dive B", "wrong dive picked")
+    equal(PickupLooks.NearestDive({ X = 100, Y = -50 }, dives), "Dive A", "wrong dive picked")
+    equal(PickupLooks.NearestDive({ X = 0, Y = 0 }, {}), nil, "a dive was picked with none to pick from")
+end)
+
 test("scout replies for pickups are taken, others are left for the merchants", function()
     PickupLooks.scouting, PickupLooks.flags = { [10] = true }, {}
     check(PickupLooks:TakeScout({ location = 10, flags = 1 }), "a pickup reply was not taken")
