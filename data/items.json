@@ -46,21 +46,21 @@
     "name": "Shape of Health",
     "internal_name": "ConsumableUpgradeMaterial_Health",
     "quantity": 1,
-    "progressive": 1
+    "progressive": 2
   },
   {
     "type": "Upgrade material",
     "name": "Shape of Energy",
     "internal_name": "ConsumableUpgradeMaterial_AP",
     "quantity": 1,
-    "progressive": 1
+    "progressive": 2
   },
   {
     "type": "Upgrade material",
     "name": "Shape of Life",
     "internal_name": "ConsumableUpgradeMaterial_Revive",
     "quantity": 1,
-    "progressive": 1
+    "progressive": 2
   },
   {
     "type": "Upgrade material",
@@ -172,7 +172,7 @@
     "name": "Weird Pictos",
     "internal_name": "Quest_WeirdPictos",
     "quantity": 1,
-    "progressive": 1
+    "progressive": 0
   },
   {
     "type": "Quest item",
@@ -2223,7 +2223,7 @@
     "name": "Barrier Breaker",
     "internal_name": "Chainebum",
     "quantity": 1,
-    "progressive": 1
+    "progressive": 2
   },
   {
     "type": "Weapon",

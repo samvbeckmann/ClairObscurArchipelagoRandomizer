@@ -6,6 +6,7 @@ local InventoryHooks = {}
 local MONOCO_FOOT_TYPE = "Monoco Foot"
 local GRADIENT_ATTACK_TYPE = "Gradient Attack"
 local SKILL_UNLOCK_TYPE = "Skill Unlock"
+local BARRIER_BREAKER = "Chainebum"
 
 local LAST_STAND_ITEMS = {
     LastStandCritical = true, LastStandSpeed = true, LastStandPowerful = true,
@@ -41,6 +42,22 @@ function InventoryHooks:Register(hookManager)
                 Logger:info("Removing Chroma Catalyst: " .. itemName)
                 LootCards:Suppress(itemName)
                 context:get():RemoveItemFromInventory(FName(itemName), Amount:get(), false)
+                return
+            end
+
+            -- A friendly Nevron's or Gestral's reward for a quest item is a check: the vanilla reward goes back
+            if is_game_using_this_function and QuestRewards:OnGameGrant(itemName, Amount:get()) then
+                return
+            end
+
+            -- Barrier Breaker is a normal weapon in the pool: the camp scene that gives it is undone
+            if is_game_using_this_function and itemName == BARRIER_BREAKER then
+                Logger:info("Blocking vanilla Barrier Breaker")
+                LootCards:Suppress(itemName)
+                local amount = Amount:get()
+                ExecuteWithDelay(200, function()
+                    ExecuteInGameThread(function() Inventory:RemoveItem(itemName, amount) end)
+                end)
                 return
             end
 

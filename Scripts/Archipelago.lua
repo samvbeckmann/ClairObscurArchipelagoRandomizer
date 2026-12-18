@@ -142,7 +142,9 @@ function Archipelago:ScoutMerchants()
 
         if shop.has_fight then
             table.insert(location_names, MerchantLocations.Build(shop, MerchantLocations.FIGHT))
+        end
 
+        if shop.unlock_item then
             for i = 1, self:GetShopSlotCount(shop.name, true), 1 do
                 table.insert(location_names, MerchantLocations.Build(shop, MerchantLocations.EXTRA, i))
             end

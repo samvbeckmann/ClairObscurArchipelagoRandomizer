@@ -2,6 +2,11 @@
 ---@class ShopHooks
 local ShopHooks = {}
 
+---Unlock items a merchant takes: the quest step that records handing it over
+local HANDED_OVER = {
+    Quest_EternalIce = { "Bonus_GrandisDefense", "GiveEternalIce" },
+}
+
 
 ---comment
 ---@param datatable UDataTable
@@ -186,7 +191,7 @@ function ShopHooks:ModifyDatatable(state)
             datatable:EmptyTable()
             AddItemRowsInDataTable(datatable, shop, false, state.rows_by_datatable)
 
-            if shop.has_fight then
+            if shop.unlock_item then
                 AddItemRowsInDataTable(datatable, shop, true, state.rows_by_datatable)
             end
 
@@ -228,6 +233,11 @@ function ShopHooks:ChangeItemInformation()
         if extra then
             local internal_name = Data:FindInternalNameItemFromName(shop_data.unlock_item)
             has_item = internal_name ~= nil and Inventory:HasItem(internal_name)
+            -- Grandis keeps the Eternal Ice once it's handed over
+            local handed_over = HANDED_OVER[internal_name]
+            if not has_item and handed_over then
+                has_item = Quests:GetObjectiveStatus(handed_over[1], handed_over[2]) == QUEST_STATUS.COMPLETED
+            end
         end
 
         local price = Archipelago:GetShopPrice(shop_data.name, extra, item_id)

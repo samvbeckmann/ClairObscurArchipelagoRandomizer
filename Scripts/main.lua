@@ -24,6 +24,7 @@ Cosmetics    = require "Game.Cosmetics"
 GearLevels   = require "Game.GearLevels"
 LootCards    = require "Game.LootCards"
 Journals     = require "Game.Journals"
+QuestRewards = require "Game.QuestRewards"
 EscapeToContinent = require "Game.EscapeToContinent"
 GradientDiagnostics = require "Game.GradientDiagnostics"
 
