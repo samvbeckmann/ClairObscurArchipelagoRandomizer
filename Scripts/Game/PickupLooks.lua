@@ -26,11 +26,6 @@ PickupLooks.TIER_LOOKS = {
     trap = "Pictos",
 }
 
----Location types whose pickups are BP_Chest_Regular, so they get a tier look
-PickupLooks.PICKUP_TYPES = { Chest = true, Dive = true }
----The row name every world map dive pickup shares; each is told apart by where it is
-PickupLooks.DIVE_ROW = "Chest_Generic_5xLuminaPoint"
-
 PickupLooks.GREEN = { R = 0.0, G = 1.0, B = 0.0, A = 1.0 }
 
 ---Glow color of each row of DT_ChestFeedbackParameters, as logged by Ctrl+F4
@@ -63,7 +58,7 @@ function PickupLooks.Tier(flags)
     return "filler"
 end
 
----The not-yet-checked pickup locations: chest and dive rows of the location data that the server still has as missing
+---The not-yet-checked pickup locations: chest rows of the location data that the server still has as missing
 ---@param locations LocationData[]
 ---@param getId fun(name: string): integer|nil
 ---@param missing integer[]
@@ -74,7 +69,7 @@ function PickupLooks.PickupLocationIds(locations, getId, missing)
 
     local ids, seen = {}, {}
     for _, row in pairs(locations or {}) do
-        if PickupLooks.PICKUP_TYPES[row.type] then
+        if row.type == "Chest" then
             local id = getId(row.name)
             if id ~= nil and id >= 0 and isMissing[id] and not seen[id] then
                 seen[id] = true
@@ -144,34 +139,12 @@ function PickupLooks:RowNames()
     return names
 end
 
----The AP name of the dive closest to a position
----@param pos {X: number, Y: number}
----@param dives table<string, {X: number, Y: number, NAME_AP: string}>
----@return string|nil
-function PickupLooks.NearestDive(pos, dives)
-    local best, bestDist = nil, math.huge
-    for _, dive in pairs(dives or {}) do
-        local d = (dive.X - pos.X) ^ 2 + (dive.Y - pos.Y) ^ 2
-        if d < bestDist then best, bestDist = dive.NAME_AP, d end
-    end
-    return best
-end
-
 ---The location id a pickup sends when looted
 ---@param chest ABP_Chest_Regular_C
 ---@return integer|nil
 function PickupLooks:LocationId(chest)
     local ok, name = pcall(function() return chest.ChestSetupHandle.RowName:ToString() end)
     if not ok or name == nil then return nil end
-
-    -- Dives share one row name. Match by the pickup's own spot: the player can be anywhere while it loads in
-    if name == self.DIVE_ROW then
-        local okPos, pos = pcall(function() return chest:K2_GetActorLocation() end)
-        local diveName = okPos and pos and self.NearestDive(pos, CONSTANTS.GAME.WORLDMAP_DIVE_POSITION)
-        if diveName == nil then return nil end
-        local id = Archipelago:GetClient():GetLocationId(diveName)
-        return (id ~= nil and id >= 0) and id or nil
-    end
     local location = LocationManager:GetLocationFromAPData(name, false)
     return location and location.id or nil
 end
