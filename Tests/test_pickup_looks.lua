@@ -54,3 +54,15 @@ test("every tier's look has a color to show", function()
         check(PickupLooks.ROW_COLORS[row] ~= nil, tier .. " uses " .. row .. ", which has no color")
     end
 end)
+
+test("a pickup is looked up before the AP helper exists", function()
+    local LocationManager = require("Archipelago.Outbound.LocationManager")
+    local originalTable, originalAP = LocationManager.GetLocationFromTable, Archipelago
+    Archipelago = { IsInitialized = function() return false end }
+    LocationManager.GetLocationFromTable = function(_, name) return name == "Chest_A_1" and { id = 42 } or nil end
+
+    local chest = { ChestSetupHandle = { RowName = { ToString = function() return "Chest_A_1" end } } }
+    equal(PickupLooks:LocationId(chest), 42, "the pickup waited for the AP helper")
+
+    LocationManager.GetLocationFromTable, Archipelago = originalTable, originalAP
+end)

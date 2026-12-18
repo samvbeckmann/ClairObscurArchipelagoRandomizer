@@ -145,17 +145,35 @@ end
 function PickupLooks:LocationId(chest)
     local ok, name = pcall(function() return chest.ChestSetupHandle.RowName:ToString() end)
     if not ok or name == nil then return nil end
-    local location = LocationManager:GetLocationFromAPData(name, false)
-    return location and location.id or nil
+    -- Straight from the location table: GetLocationFromAPData waits for the AP helper, which a new level
+    -- builds after the pickups that load with it, so those all kept the green
+    local location = LocationManager:GetLocationFromTable(name)
+    return location and location.id or nil, name
 end
 
 ---The feedback row a pickup should use, or nil to keep the green marker
 ---@param chest ABP_Chest_Regular_C
 ---@return string|nil
 function PickupLooks:RowFor(chest)
-    local id = self:LocationId(chest)
+    local id, rowName = self:LocationId(chest)
     local tier = id and self.Tier(self.flags[id])
+    if tier == nil then self:NoteGreen(rowName, id) end
     return tier and self.TIER_LOOKS[tier] or nil
+end
+
+PickupLooks.greenNoted = {}
+
+---Logs, once per pickup, why it keeps the green marker
+---@param rowName string|nil
+---@param id integer|nil
+function PickupLooks:NoteGreen(rowName, id)
+    local key = tostring(rowName)
+    if self.greenNoted[key] then return end
+    self.greenNoted[key] = true
+    local why = rowName == nil and "no row name"
+        or id == nil and "not a location of this seed"
+        or "not scouted (checked, or the server's reply hasn't come)"
+    Logger:info(("Pickup looks: %s stays green: %s"):format(key, why))
 end
 
 ---Gives a pickup a row's glow color
