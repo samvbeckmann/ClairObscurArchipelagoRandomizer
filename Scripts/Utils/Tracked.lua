@@ -55,7 +55,7 @@ function Tracked.Get(class_name)
     if entry.watching then return nil end
     if entry.missed_at and os.clock() - entry.missed_at < Tracked.MISS_TTL then return nil end
 
-    local found = Profiler.Track("search " .. class_name, FindFirstOf, class_name)
+    local found = FindFirstOf(class_name)
     if IsLive(found) and not IsDefault(found) then
         entry.object = found
         Watch(class_name, entry, found)
