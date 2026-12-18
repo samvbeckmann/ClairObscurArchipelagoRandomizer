@@ -51,7 +51,7 @@ test("every option the mod reads is declared", function()
     -- The list below mirrors the reads found in the code, keep it in sync when adding an option
     local read_by_the_mod = {
         "goal", "goal_requirement", "char_shuffle", "shuffle_free_aim", "gestral_shuffle",
-        "shopsanity", "show_shop_items", "create_hint", "create_hint_extra",
+        "shopsanity", "show_shop_items", "create_hint",
         "location_per_shop", "extra_location_per_shop",
         "exclude_endgame_locations", "exclude_endless_tower",
         "chroma_pack_type", "min_chroma_pack", "max_chroma_pack",

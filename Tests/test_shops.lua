@@ -34,3 +34,14 @@ test("a shop missing from the slot data falls back to the options", function()
     equal(Archipelago.ShopSlotCount(nil, options, "Inconnu", true), 2, "no fallback to extra_location_per_shop")
     equal(Archipelago.ShopSlotCount(nil, {}, "Inconnu", false), 0, "no options should mean no slot")
 end)
+
+do
+    local ShopHooks = require("Hooks.IndividualHooks.ShopHooks")
+    Runner.test("shop hints: normal stock on opening, extra stock only once unlocked", function()
+        Runner.check(ShopHooks.ShouldHint(true, false, true, false), "normal stock not hinted")
+        Runner.check(not ShopHooks.ShouldHint(true, true, false, false), "locked extra stock hinted")
+        Runner.check(ShopHooks.ShouldHint(true, true, true, false), "unlocked extra stock not hinted")
+        Runner.check(not ShopHooks.ShouldHint(false, false, true, false), "hinted with the option off")
+        Runner.check(not ShopHooks.ShouldHint(true, false, true, true), "hinted twice")
+    end)
+end
