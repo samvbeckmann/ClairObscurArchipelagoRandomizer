@@ -3,9 +3,16 @@ local LootCards = require("Game.LootCards")
 
 local test, check, equal = Runner.test, Runner.check, Runner.equal
 
+local hidden
+local originalHide = LootCards.Hide
 local function fresh()
-    LootCards.pending = {}
+    LootCards.pending, LootCards.recent, hidden = {}, {}, {}
+    LootCards.Hide = function(_, card, item) table.insert(hidden, item .. ":" .. card.name) end
     return LootCards
+end
+
+local function card(name, valid)
+    return { name = name, IsValid = function() return valid ~= false end }
 end
 
 test("a suppressed item's next card is hidden, and only that one", function()
@@ -57,3 +64,31 @@ test("pending suppressions are reported until claimed", function()
     cards:Claim("SkinMaelle_Bikini", 101)
     check(not cards:HasPending(), "still pending after its card was claimed")
 end)
+
+test("a card filled in before its item is taken back is hidden", function()
+    local cards = fresh()
+    cards:OnCardFilled(card("c1"), "FaceMaelle_Gestral", 100)
+    equal(#hidden, 0, "a card was hidden before its item was taken back")
+    cards:Suppress("FaceMaelle_Gestral", 1, 101)
+    equal(table.concat(hidden, ","), "FaceMaelle_Gestral:c1", "the card already shown was not hidden")
+    check(not cards:HasPending(), "the hidden card still left a suppression waiting")
+end)
+
+test("a card filled in after its item is taken back is hidden", function()
+    local cards = fresh()
+    cards:Suppress("SkinLune_BikiniB", 1, 100)
+    check(cards:OnCardFilled(card("c2"), "SkinLune_BikiniB", 130), "the late card was not hidden")
+    equal(table.concat(hidden, ","), "SkinLune_BikiniB:c2", "wrong card hidden")
+end)
+
+test("an old or gone card is not hidden for a later take-back", function()
+    local cards = fresh()
+    cards:OnCardFilled(card("old"), "VD_Lune_1", 100)
+    cards:Suppress("VD_Lune_1", 1, 100 + cards.RECENT_S + 1)
+    cards:OnCardFilled(card("gone", false), "Bonbim", 100)
+    cards:Suppress("Bonbim", 1, 101)
+    equal(#hidden, 0, "a stale or dead card was hidden")
+    check(cards:Claim("VD_Lune_1", 110) and cards:Claim("Bonbim", 110), "the take-backs did not wait for their cards")
+end)
+
+LootCards.Hide, LootCards.pending, LootCards.recent = originalHide, {}, {}
