@@ -59,6 +59,16 @@ local function BuildItemDescription(scouted_location)
     return scouted_location.item_name .. " for " .. scouted_location.player_name
 end
 
+---Whether opening a shop should hint this row
+---@param enabled boolean the create_hint option
+---@param extra boolean the row is extra stock
+---@param unlocked boolean the extra stock is unlocked (always true for normal stock)
+---@param already_hinted boolean
+---@return boolean
+function ShopHooks.ShouldHint(enabled, extra, unlocked, already_hinted)
+    return enabled and not already_hinted and (not extra or unlocked)
+end
+
 ---Register all battle hooks
 ---@param hookManager HookManager
 function ShopHooks:Register(hookManager)
@@ -256,17 +266,11 @@ function ShopHooks:ChangeItemInformation()
             icon             = ClientBP:GetAPIcon(scouted_location.classification)
         end
 
-        local already_hinted = Storage:IsShopItemAlreadyHinted(location_name)
-        if not already_hinted then
-            if Options:IsEnabled("create_hint") and not extra then
-                Archipelago:ScoutLocation(location_name, true)
-                Storage:HintMerchant(location_name, true)
-            end
-
-            if Options:IsEnabled("create_hint_extra") and extra then
-                Archipelago:ScoutLocation(location_name, true)
-                Storage:HintMerchant(location_name, true)
-            end
+        -- One option for both: extra stock is only hinted once it's unlocked (its row is then visible)
+        if ShopHooks.ShouldHint(Options:IsEnabled("create_hint"), extra, has_item,
+                                Storage:IsShopItemAlreadyHinted(location_name)) then
+            Archipelago:ScoutLocation(location_name, true)
+            Storage:HintMerchant(location_name, true)
         end
 
 
