@@ -26,7 +26,6 @@ LootCards    = require "Game.LootCards"
 Journals     = require "Game.Journals"
 QuestRewards = require "Game.QuestRewards"
 EscapeToContinent = require "Game.EscapeToContinent"
-GradientDiagnostics = require "Game.GradientDiagnostics"
 
 UEHelpers    = require "UEHelpers"
 

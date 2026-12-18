@@ -1026,7 +1026,7 @@
         "name": "Frozen Hearts: Icebound Train Station - Past Paint Cage",
         "location": "Frozen Hearts",
         "original_item": "ChromaPack_Large",
-        "condition": {"Free Aim":  1},
+        "condition": {},
         "type": "Chest",
         "id": 113
     },
@@ -2088,7 +2088,7 @@
         "name": "Manor: From Sirene - Break the bathroom mirror",
         "location": "Manor",
         "original_item": "ConsumableUpgradeMaterial_Health",
-        "condition": {"Free Aim":  1},
+        "condition": {},
         "type": "Chest",
         "id": 231
     },
@@ -2540,7 +2540,7 @@
         "name": "Old Lumiere: Manor Gardens - Near Paint Cage",
         "location": "Old Lumiere",
         "original_item": "Consumable_LuminaPoint",
-        "condition": {"Free Aim":  1},
+        "condition": {},
         "type": "Chest",
         "id": 281
     },
@@ -2657,9 +2657,7 @@
         "name": "Old Lumiere: Manor Gardens - Paint Cage",
         "location": "Old Lumiere",
         "original_item": "Redalim",
-        "condition": {
-            "Paint Break": 1,
-            "Free Aim":  1},
+        "condition": {"Free Aim": 1},
         "type": "Chest",
             "id": 294
     },
@@ -3010,7 +3008,7 @@
         "name": "Stone Wave Cliffs: Old Farm - Near Chromatic Gault 2",
         "location": "Sea Cliff",
         "original_item": "ReviveWithRegen",
-        "condition": {},
+        "condition": {"Paint Break": 1},
         "type": "Chest",
         "id": 333
     },
@@ -3100,9 +3098,7 @@
         "name": "Stone Wave Cliffs: Old Farm - Paint cage",
         "location": "Sea Cliff",
         "original_item": "Duenum",
-        "condition": {
-            "Paint Break": 1,
-            "Free Aim":  1},
+        "condition": {"Free Aim": 1},
         "type": "Chest",
             "id": 343
     },
@@ -3417,7 +3413,7 @@
         "name": "Sirene: Dancing Classes - Near large room before Petank",
         "location": "Sirene",
         "original_item": "Consumable_LuminaPoint",
-        "condition": {},
+        "condition": {"Paint Break": 1},
         "type": "Chest",
         "id": 378
     },
@@ -5340,6 +5336,7 @@
         "location": "Painting Workshop",
         "original_item": "",
         "condition": {
+            "Progressive Rock": 4,
             "Shape of the Beast": 1,
             "Colour of the Beast": 1,
             "Light of the Beast": 1,
@@ -5428,6 +5425,7 @@
         "condition": {},
         "type": "Boss",
         "boss_type": "Area",
+        "pictos_level": 31,
         "id": 599
     },
     {
@@ -5525,8 +5523,9 @@
         "internal_name": "L_Aberration_Alpha",
         "location": "World Map",
         "original_item": "",
-        "condition": {},
+        "condition": {"Painted Power": 1},
         "type": "Boss",
+        "pictos_level": 30,
         "boss_type": "Chromatic",
         "id": 609
     },
@@ -5547,6 +5546,7 @@
         "original_item": "",
         "condition": {"Free Aim": 1},
         "type": "Boss",
+        "pictos_level": 22,
         "boss_type": "Chromatic",
         "id": 611
     },
@@ -5560,6 +5560,7 @@
             "Painted Power": 1
         },
         "type": "Boss",
+        "pictos_level": 13,
         "boss_type": "Chromatic",
         "id": 612
     },
@@ -5578,7 +5579,7 @@
         "internal_name": "MM_ClairObscurAlpha",
         "location": "The Monolith",
         "original_item": "",
-        "condition": {},
+        "condition": {"Painted Power": 1},
         "type": "Boss",
         "boss_type": "Chromatic",
         "id": 614
@@ -5668,7 +5669,7 @@
         "internal_name": "SM_Abbest_Alpha*1",
         "location": "Abbest Cave",
         "original_item": "",
-        "condition": {},
+        "condition": {"Painted Power": 1},
         "type": "Boss",
         "boss_type": "Chromatic",
         "pictos_level": 10,
@@ -5689,7 +5690,7 @@
         "internal_name": "WM_BenisseurAlpha",
         "location": "World Map",
         "original_item": "",
-        "condition": {},
+        "condition": {"Painted Power": 1},
         "type": "Boss",
         "boss_type": "Chromatic",
         "pictos_level":  28,
@@ -5711,7 +5712,7 @@
         "internal_name": "WM_Demineur_Alpha",
         "location": "World Map",
         "original_item": "",
-        "condition": {},
+        "condition": {"Painted Power": 1},
         "type": "Boss",
         "boss_type": "Chromatic",
         "pictos_level":  24,
@@ -5735,7 +5736,7 @@
         "internal_name": "WM_Goblu_Alpha",
         "location": "World Map",
         "original_item": "",
-        "condition": {},
+        "condition": {"Painted Power": 1},
         "type": "Boss",
         "boss_type": "Chromatic",
         "pictos_level":  30,
@@ -5757,7 +5758,7 @@
         "internal_name": "WM_Petank_Alpha",
         "location": "World Map",
         "original_item": "",
-        "condition": {},
+        "condition": {"Painted Power": 1},
         "type": "Boss",
         "boss_type": "Chromatic",
         "pictos_level":  29,
@@ -5810,7 +5811,7 @@
         "internal_name": "WM_Portier_Alpha",
         "location": "World Map",
         "original_item": "",
-        "condition": {},
+        "condition": {"Painted Power": 1},
         "type": "Boss",
         "boss_type": "Chromatic",
         "pictos_level":  24,
@@ -5923,6 +5924,7 @@
         "original_item": "",
         "condition": {},
         "type": "Boss",
+        "pictos_level": 11,
         "boss_type": "Mime",
         "id": 647
     },
@@ -6194,6 +6196,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 21,
         "id": 674
     },
     {
@@ -6204,6 +6207,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 24,
         "id": 675
     },
     {
@@ -6214,6 +6218,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 24,
         "id": 676
     },
     {
@@ -6224,6 +6229,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 24,
         "id": 677
     },
     {
@@ -6234,6 +6240,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 25,
         "id": 678
     },
     {
@@ -6244,6 +6251,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 25,
         "id": 679
     },
     {
@@ -6254,6 +6262,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 25,
         "id": 680
     },
     {
@@ -6264,6 +6273,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 26,
         "id": 681
     },
     {
@@ -6274,6 +6284,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 26,
         "id": 682
     },
     {
@@ -6284,6 +6295,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 26,
         "id": 683
     },
     {
@@ -6294,6 +6306,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 27,
         "id": 684
     },
     {
@@ -6304,6 +6317,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 21,
         "id": 685
     },
     {
@@ -6314,6 +6328,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 27,
         "id": 686
     },
     {
@@ -6324,6 +6339,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 27,
         "id": 687
     },
     {
@@ -6334,6 +6350,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 28,
         "id": 688
     },
     {
@@ -6344,6 +6361,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 28,
         "id": 689
     },
     {
@@ -6354,6 +6372,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 28,
         "id": 690
     },
     {
@@ -6364,6 +6383,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 29,
         "id": 691
     },
     {
@@ -6374,6 +6394,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 29,
         "id": 692
     },
     {
@@ -6384,6 +6405,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 29,
         "id": 693
     },
     {
@@ -6394,6 +6416,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 30,
         "id": 694
     },
     {
@@ -6404,6 +6427,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 30,
         "id": 695
     },
     {
@@ -6414,6 +6438,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 21,
         "id": 696
     },
     {
@@ -6424,6 +6449,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 30,
         "id": 697
     },
     {
@@ -6434,6 +6460,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 31,
         "id": 698
     },
     {
@@ -6444,6 +6471,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 31,
         "id": 699
     },
     {
@@ -6454,6 +6482,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 22,
         "id": 700
     },
     {
@@ -6464,6 +6493,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 22,
         "id": 701
     },
     {
@@ -6474,6 +6504,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 22,
         "id": 702
     },
     {
@@ -6484,6 +6515,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 23,
         "id": 703
     },
     {
@@ -6494,6 +6526,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 23,
         "id": 704
     },
     {
@@ -6504,6 +6537,7 @@
         "condition": {},
         "type": "Tower",
         "boss_type": "Normal",
+        "pictos_level": 23,
         "id": 705
     },
     {
@@ -6522,7 +6556,7 @@
         "internal_name": "WM_EvequeLighting_Alpha",
         "location": "World Map",
         "original_item": "",
-        "condition": {},
+        "condition": {"Painted Power": 1},
         "type": "Boss",
         "boss_type": "Normal",
         "pictos_level":  29,
@@ -6544,7 +6578,7 @@
         "internal_name": "WM_Serpenphare",
         "location": "World Map",
         "original_item": "",
-        "condition": {},
+        "condition": {"Painted Power": 1},
         "type": "Boss",
         "boss_type": "Normal",
         "pictos_level":  30,
@@ -6555,7 +6589,7 @@
         "internal_name": "WM_Sprong",
         "location": "World Map",
         "original_item": "",
-        "condition": {},
+        "condition": {"Painted Power": 1},
         "type": "Boss",
         "boss_type": "Normal",
         "pictos_level":  24,
@@ -6680,6 +6714,7 @@
         "original_item": "",
         "condition": {},
         "type": "Boss",
+        "pictos_level": 22,
         "boss_type": "Petank",
         "id": 722
     },
@@ -7022,7 +7057,7 @@
         "name": "Verso's Drafts: Open Playground - By the blue Licornes in the bath",
         "internal_name": "Chest_SideLevel_VersosDraft_10",
         "location": "Verso's Drafts",
-        "condition": {"Free Aim": 1},
+        "condition": {},
         "original_item": "",
         "type": "Chest",
         "id": 759
@@ -7031,7 +7066,7 @@
         "name": "Verso's Drafts: Gestral Baths - Across the Esquie platforms in the forest",
         "internal_name": "Chest_SideLevel_VersosDraft_11",
         "location": "Verso's Drafts",
-        "condition": {"Free Aim": 1},
+        "condition": {},
         "original_item": "",
         "type": "Chest",
         "id": 760
@@ -7300,7 +7335,7 @@
         "name": "Verso's Drafts: Half-baked Gestral",
         "internal_name": "VD_GestralBalloon*1",
         "location": "Verso's Drafts",
-        "condition": {},
+        "condition": {"Free Aim": 1},
         "original_item": "",
         "type": "Boss",
         "boss_type": "Normal",
@@ -7336,7 +7371,7 @@
         "original_item": "",
         "type": "Superboss",
         "boss_type": "Normal",
-        "pictos_level": 32,
+        "pictos_level": 33,
         "id": 792
     },
     {
@@ -7347,7 +7382,7 @@
         "original_item": "",
         "type": "Superboss",
         "boss_type": "Chromatic",
-        "pictos_level": 32,
+        "pictos_level": 33,
         "id": 793
     },
     {
@@ -7360,7 +7395,7 @@
         "original_item": "",
         "type": "Superboss",
         "boss_type": "Area",
-        "pictos_level": 32,
+        "pictos_level": 33,
         "id": 794
     },
     {
@@ -7374,7 +7409,7 @@
         "original_item": "",
         "type": "Superboss",
         "boss_type": "Area",
-        "pictos_level": 32,
+        "pictos_level": 33,
         "id": 795
     },
     {
@@ -7415,7 +7450,7 @@
         "name": "World Map: Bourgeon near Forgotten Battlefield",
         "internal_name": "WM_Bourgeon_Benisseur_OrphelinNailBig",
         "location": "World Map",
-        "condition": {},
+        "condition": {"Painted Power": 1},
         "original_item": "",
         "type": "Boss",
         "boss_type": "Bourgeon",
@@ -7640,7 +7675,7 @@
         "internal_name": "Journal_OldLumiere",
         "location": "Old Lumiere",
         "original_item": "Journal_OldLumiere",
-        "condition": {},
+        "condition": {"Old Key": 1},
         "type": "Journal",
         "id": 826
     },
