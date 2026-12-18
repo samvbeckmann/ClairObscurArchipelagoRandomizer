@@ -112,6 +112,23 @@ function LocationManager:GetLocationFromTable(location_name)
 end
 
 
+---True when the connected seed has this location (checked or not)
+---@param location_name string internal name
+---@return boolean
+function LocationManager:IsInSeed(location_name)
+    if not Archipelago:IsConnected() then return false end
+    local location = self:GetLocationFromTable(location_name)
+    if location == nil or location.id == nil or location.id < 0 then return false end
+    local client = Archipelago:GetClient()
+    local lists = { client.client and client.client.missing_locations or {}, client:GetCheckedLocations() or {} }
+    for _, list in ipairs(lists) do
+        for _, id in ipairs(list) do
+            if id == location.id then return true end
+        end
+    end
+    return false
+end
+
 ---Keeps the ids the seed has: the server drops the connection when asked about any other location
 ---@param ids number[]
 ---@param missing number[]|nil unchecked locations of the seed; nil or empty keeps every id

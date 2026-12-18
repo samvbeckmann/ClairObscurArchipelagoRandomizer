@@ -32,5 +32,6 @@ require("test_loot_cards")
 require("test_journals")
 require("test_object_lookups")
 require("test_data_aliases")
+require("test_quest_rewards")
 
 require("runner").report()

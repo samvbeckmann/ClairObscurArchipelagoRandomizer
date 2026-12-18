@@ -67,6 +67,7 @@ function QuestHooks:Register(hookManager)
             end
 
             GestralBeaches:OnObjective(objectiveName, statusValue)
+            QuestRewards:OnObjective(objectiveName, statusValue == QUEST_STATUS.COMPLETED)
 
             -- Gestral rewards
             if string.find(objectiveName, "FindLostGestral") and

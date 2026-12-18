@@ -261,7 +261,7 @@
     "region": "Monoco's Station",
     "datatable": "DT_Merchant_GrandisStation.DT_Merchant_GrandisStation",
     "has_fight": false,
-    "unlock_item": null,
+    "unlock_item": "Eternal Ice",
     "base_id": 32
   },
   {

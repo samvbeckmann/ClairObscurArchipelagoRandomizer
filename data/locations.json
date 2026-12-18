@@ -8012,5 +8012,41 @@
         "condition": {},
         "type": "Chest",
         "id": 867
+    },
+    {
+        "internal_name": "QuestReward_Demineur",
+        "name": "Flying Waters: Demineur - Return the Intact Mine",
+        "location": "Goblus Lair",
+        "original_item": "Deminerim",
+        "condition": {"Intact Mine": 1},
+        "type": "Quest Reward",
+        "id": 868
+    },
+    {
+        "internal_name": "QuestReward_Portier",
+        "name": "Esoteric Ruins: Portier - Give the Wood Boards",
+        "location": "Small Level Door Maze",
+        "original_item": "ProtectingHeal",
+        "condition": {"Wood Boards": 1},
+        "type": "Quest Reward",
+        "id": 869
+    },
+    {
+        "internal_name": "QuestReward_Jar",
+        "name": "Spring Meadows: Jar - Give the Resin",
+        "location": "Spring Meadows",
+        "original_item": "HealingTint_Shard",
+        "condition": {"Resin": 1},
+        "type": "Quest Reward",
+        "id": 870
+    },
+    {
+        "internal_name": "QuestReward_Karatom",
+        "name": "Gestral Village: Karatom - Defeat the Ultimate Sakapatate",
+        "location": "Gestral Village",
+        "original_item": "SkinGustave_Pure",
+        "condition": {"Mushroom": 1},
+        "type": "Quest Reward",
+        "id": 871
     }
 ]
