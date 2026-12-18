@@ -3,6 +3,8 @@
 ---card, sometimes long after the item was added (the beach minigames hold it until their results are done).
 ---Suppress marks the item, and its next card is hidden when it's filled in: every card class's SetItemData is
 ---hooked, so the card is caught however late it's built (the queue's own OnItemAdded hook never caught one).
+---The game often fills the card in before the mod takes the item back (the inventory hook runs after the HUD
+---has queued it), so the last card filled in for each item is kept a few seconds, and Suppress hides that one.
 
 ---@class LootCards
 local LootCards = {}
@@ -26,14 +28,30 @@ LootCards.HIDE_TRIES = 20
 ---Item name -> expiry times of its suppressions, oldest first
 ---@type table<string, number[]>
 LootCards.pending = {}
+---Item name -> the last card filled in for it, while no suppression claimed it
+---@type table<string, {card: any, at: number}>
+LootCards.recent = {}
+---A card filled in this many seconds before its item is taken back is still hidden
+LootCards.RECENT_S = 5
 
 ---@param item string
 ---@param count integer|nil
 ---@param now number|nil seconds
 function LootCards:Suppress(item, count, now)
     now = now or os.time()
+    count = count or 1
+
+    -- Its card may already be filled in: hide that one now
+    local seen = self.recent[item]
+    self.recent[item] = nil
+    if seen and now - seen.at <= self.RECENT_S and self.IsLive(seen.card) then
+        self:Hide(seen.card, item)
+        count = count - 1
+    end
+    if count <= 0 then return end
+
     local list = self.pending[item] or {}
-    for _ = 1, count or 1 do
+    for _ = 1, count do
         table.insert(list, now + self.EXPIRY_S)
     end
     self.pending[item] = list
@@ -60,6 +78,29 @@ end
 local function ItemIdOf(info)
     local ok, id = pcall(function() return info.ItemId:ToString() end)
     return ok and id or nil
+end
+
+---Called with each card as it's filled in: hides it if its item was taken back already, else keeps it a few
+---seconds in case its item is taken back right after
+---@param card any
+---@param item string|nil
+---@param now number|nil seconds
+---@return boolean hidden
+function LootCards:OnCardFilled(card, item, now)
+    if item == nil then return false end
+    if self:Claim(item, now) then
+        self:Hide(card, item)
+        return true
+    end
+    self.recent[item] = { card = card, at = now or os.time() }
+    return false
+end
+
+---@param card any
+---@return boolean
+function LootCards.IsLive(card)
+    local ok, valid = pcall(function() return card:IsValid() end)
+    return ok and valid == true
 end
 
 ---True when anything waits to be hidden
@@ -150,7 +191,8 @@ function LootCards:Register(hookManager)
 
     local function hide_if_claimed(widget, info)
         local item = ItemIdOf(info:get())
-        if self:Claim(item) then self:Hide(widget:get(), item) end
+        Logger:debug("Loot card filled in for: " .. tostring(item))
+        self:OnCardFilled(widget:get(), item)
     end
 
     local function learn(queue)
