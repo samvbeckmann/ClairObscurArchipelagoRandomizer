@@ -3671,7 +3671,8 @@
     },
     {
         "internal_name": "Chest_SmallLevel_Visages_1",
-        "name": "Isle of the Eyes: Item 1",
+        "name": "Isle of the Eyes: Behind the giant head statue",
+        "legacy_name": "Isle of the Eyes: Item 1",
         "location": "Isle of the Eyes",
         "original_item": "Consumable_LuminaPoint",
         "condition": {},
