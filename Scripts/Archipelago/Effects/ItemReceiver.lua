@@ -58,6 +58,12 @@ function ItemReceiver:ReceiveItem(item_data)
                 return self:AddToInventory(local_item_data)
             end)
         end
+
+        local added = self:AddToInventory(local_item_data)
+        if added and Options:IsEnabled("auto_equip_cosmetics") then
+            Cosmetics:QueueEquip(local_item_data.internal_name)
+        end
+        return added
     end
 
     -- Anything else goes straight to the inventory

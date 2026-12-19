@@ -148,3 +148,51 @@ test("starting pieces are the outfits and hairstyles of the starting looks only"
     check(Cosmetics:IsStartingPiece("FaceGustave_Default"))
     check(not Cosmetics:IsStartingPiece("SkinLune_Default"))
 end)
+
+test("auto-equip: every cosmetic belongs to a party member", function()
+    local CHARS = require("Constants.CharacterConstants").ALL
+    for _, item in pairs(ITEMS) do
+        if Cosmetics.TYPES[item.type] then
+            check(Cosmetics:CharacterIdFor(item.internal_name, CHARS) ~= nil, item.internal_name)
+        end
+    end
+    equal(Cosmetics:CharacterIdFor("SkinGustave_Pure", CHARS), "Frey")
+end)
+
+test("auto-equip: the last outfit and hairstyle received per character win", function()
+    local CHARS = require("Constants.CharacterConstants").ALL
+    local by_id = Cosmetics:GroupPending({ "SkinLune_A", "FaceLune_B", "SkinLune_C", "SkinFrey_X", "SkinGustave_D" }, CHARS)
+    equal(table.concat(by_id.Lune, ","), "SkinLune_C,FaceLune_B")
+    equal(table.concat(by_id.Frey, ","), "SkinGustave_D")
+end)
+
+test("auto-equip: waits out battles, retries characters with no data", function()
+    local saved = { Battle = Battle, CONSTANTS = CONSTANTS, Dress = Cosmetics.Dress }
+    CONSTANTS = { CHARACTERS = { ALL = require("Constants.CharacterConstants").ALL } }
+    local in_battle, dressed = true, {}
+    Battle = { InBattle = function() return in_battle end }
+    Cosmetics.Dress = function(_, by_id)
+        for id, pieces in pairs(by_id) do dressed[id] = pieces end
+        return { Sciel = by_id.Sciel }
+    end
+    Cosmetics.pending, Cosmetics.retry_at = {}, nil
+
+    Cosmetics:QueueEquip("SkinLune_A")
+    Cosmetics:QueueEquip("FaceSciel_B")
+    Cosmetics:Tick(0)
+    equal(next(dressed), nil, "dressed during a battle")
+
+    in_battle = false
+    Cosmetics:Tick(1)
+    equal(dressed.Lune[1], "SkinLune_A")
+    equal(table.concat(Cosmetics.pending, ","), "FaceSciel_B", "Sciel's piece not kept for later")
+
+    dressed = {}
+    Cosmetics:Tick(2)
+    equal(next(dressed), nil, "retried too soon")
+    Cosmetics:Tick(1 + Cosmetics.RETRY_S)
+    equal(dressed.Sciel[1], "FaceSciel_B")
+
+    Battle, CONSTANTS, Cosmetics.Dress = saved.Battle, saved.CONSTANTS, saved.Dress
+    Cosmetics.pending, Cosmetics.retry_at = {}, nil
+end)

@@ -8,7 +8,11 @@ local Cosmetics = {
     shuffled = {},
     received = {},
     starting_looks = {},
+    pending = {},
 }
+
+---Seconds between tries to dress a character whose data isn't loaded yet
+Cosmetics.RETRY_S = 30
 
 Cosmetics.TYPES = { ["Outfit"] = true, ["Hairstyle"] = true }
 
@@ -241,20 +245,34 @@ function Cosmetics:SetUpNewGame()
 
     if next(self.starting_looks) == nil then return end
 
+    local pieces_by_id = {}
+    for id, look in pairs(self.starting_looks) do
+        pieces_by_id[id] = { look.outfit, look.hairstyle }
+        for _, internal_name in ipairs(pieces_by_id[id]) do
+            -- Shuffled pieces are start inventory, sent by Archipelago: the others are given here
+            if not self:IsShuffled(internal_name) and not Inventory:HasItem(internal_name) then
+                self:WithoutPopups(function() return Inventory:AddItem(internal_name, 1, 1) end)
+            end
+            Logger:info(("Starting look of %s: %s"):format(id, internal_name))
+        end
+    end
+    self:Dress(pieces_by_id)
+end
+
+---Put these pieces on their characters and refresh the one on screen
+---@param pieces_by_id table<string, string[]> Internal names, by game character id
+---@return table<string, string[]> missing The pieces of characters whose data wasn't found
+function Cosmetics:Dress(pieces_by_id)
+    local missing = {}
+    for id, pieces in pairs(pieces_by_id) do missing[id] = pieces end
+
     local char_data = FindAllOf(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
     for _, char in ipairs(char_data or {}) do
         local id = char.HardcodedNameID:ToString()
-        local look = self.starting_looks[id]
-        if look ~= nil then
-            for _, internal_name in ipairs({ look.outfit, look.hairstyle }) do
-                -- Shuffled pieces are start inventory, sent by Archipelago: the others are given here
-                if not self:IsShuffled(internal_name) and not Inventory:HasItem(internal_name) then
-                    self:WithoutPopups(function() return Inventory:AddItem(internal_name, 1, 1) end)
-                end
-                Logger:info(("Starting look of %s: %s"):format(id, internal_name))
-                Logger:callMethod(char, "ApplyCharacterCustomizationItem", FName(internal_name))
-            end
+        for _, internal_name in ipairs(pieces_by_id[id] or {}) do
+            Logger:callMethod(char, "ApplyCharacterCustomizationItem", FName(internal_name))
         end
+        missing[id] = nil
     end
 
     -- The character data changed, but the character on screen keeps its old look until refreshed
@@ -262,8 +280,73 @@ function Cosmetics:SetUpNewGame()
     if world_character ~= nil and world_character:IsValid() then
         Logger:callMethod(world_character, "ForceRefreshCharacterAndCompanions")
     else
-        Logger:warn("Starting looks: no world character to refresh")
+        Logger:warn("Dressing characters: no world character to refresh")
     end
+    return missing
+end
+
+---The game id of the character an outfit (SkinX_...) or hairstyle (FaceX_...) belongs to
+---@param internal_name string
+---@param characters CharacterEntry[] CONSTANTS.CHARACTERS.ALL
+---@return string|nil
+function Cosmetics:CharacterIdFor(internal_name, characters)
+    local who = internal_name:match("^Skin(%a+)_") or internal_name:match("^Face(%a+)_")
+    for _, character in ipairs(characters) do
+        if character.ap == who then return character.id end
+    end
+    return nil
+end
+
+---Put this cosmetic on its character at the next chance (auto_equip_cosmetics)
+---@param internal_name string
+function Cosmetics:QueueEquip(internal_name)
+    table.insert(self.pending, internal_name)
+    self.retry_at = nil
+end
+
+---Group queued pieces by character; a later piece of the same kind replaces an earlier one
+---@param pending string[]
+---@param characters CharacterEntry[]
+---@return table<string, string[]> pieces_by_id
+function Cosmetics:GroupPending(pending, characters)
+    local by_id, slot_of = {}, {}
+    for _, internal_name in ipairs(pending) do
+        local id = self:CharacterIdFor(internal_name, characters)
+        if id == nil then
+            Logger:warn("Auto-equip: no character for " .. internal_name)
+        else
+            by_id[id] = by_id[id] or {}
+            local key = id .. internal_name:sub(1, 4)
+            if slot_of[key] then
+                by_id[id][slot_of[key]] = internal_name
+            else
+                table.insert(by_id[id], internal_name)
+                slot_of[key] = #by_id[id]
+            end
+        end
+    end
+    return by_id
+end
+
+---Dress the queued cosmetics once out of battle (called from the item loop)
+---@param now number|nil os.clock(), for tests
+function Cosmetics:Tick(now)
+    if #self.pending == 0 then return end
+    now = now or os.clock()
+    if self.retry_at ~= nil and now < self.retry_at then return end
+    if Battle:InBattle() then return end
+
+    local by_id = self:GroupPending(self.pending, CONSTANTS.CHARACTERS.ALL)
+    self.pending = {}
+    for id, pieces in pairs(by_id) do
+        Logger:info(("Auto-equip %s: %s"):format(id, table.concat(pieces, ", ")))
+    end
+
+    -- A character who hasn't joined yet may have no data: try again later
+    for _, pieces in pairs(self:Dress(by_id)) do
+        for _, internal_name in ipairs(pieces) do table.insert(self.pending, internal_name) end
+    end
+    self.retry_at = #self.pending > 0 and now + self.RETRY_S or nil
 end
 
 ---How many cosmetics are shuffled

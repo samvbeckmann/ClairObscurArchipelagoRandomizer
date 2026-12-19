@@ -129,6 +129,7 @@ function ArchipelagoSystem:SetupPollingLoop()
     itemLoop = LoopInGameThreadWithDelay(100, function()
         Inbound.ItemsHandler:Drain()
         GearLevels:Tick()
+        Cosmetics:Tick()
     end)
 
     PositionSync:Start()
