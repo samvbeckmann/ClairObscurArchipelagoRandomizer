@@ -104,10 +104,7 @@ function Data.IndexLegacyNames(locations)
 end
 
 ---Pickups whose name in the game differs from the one in the data: game name -> data name.
----The chest in the boxes at Lumiere's entrance (Act 3) is Chest_Lumiere_45 in the game.
-Data.INTERNAL_NAME_ALIASES = {
-    Chest_Lumiere_45 = "Chest_Lumiere_4",
-}
+Data.INTERNAL_NAME_ALIASES = {}
 
 ---The data's name for a pickup the game names differently
 ---@param internal_name string

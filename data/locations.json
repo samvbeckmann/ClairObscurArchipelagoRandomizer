@@ -8074,5 +8074,15 @@
         "condition": {"Mushroom": 1},
         "type": "Quest Reward",
         "id": 871
+    },
+    {
+        "internal_name": "Chest_Lumiere_45",
+        "name": "Lumiere (Act 3): Entrance - In boxes 2",
+        "legacy_name": "Lumiere (Act 3): Entrance - In boxes",
+        "location": "Lumiere",
+        "original_item": "ChromaPack_Large",
+        "condition": {},
+        "type": "Chest",
+        "id": 872
     }
 ]
