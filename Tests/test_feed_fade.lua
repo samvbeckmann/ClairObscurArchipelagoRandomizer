@@ -29,3 +29,23 @@ test("Tick fades and removes lines by age, and drops dead widgets", function()
     check(FeedFade:IsFresh(95) and not FeedFade:IsFresh(70), "IsFresh is off")
     FeedFade.lines, FeedFade.clock = {}, 0
 end)
+
+test("the slide eases from the start offset to zero", function()
+    equal(FeedFade.Offset(-30, 0), -30, "starts at the new line's height")
+    equal(FeedFade.Offset(-30, 1), 0, "ends in place")
+    local mid = FeedFade.Offset(-30, 0.5)
+    check(mid > -15 and mid < 0, "ease-out covers most of the way by halfway")
+end)
+
+test("a slide frame moves the box and fades the new line in, then stops", function()
+    local box = { t = nil }
+    function box:SetRenderTranslation(v) self.t = v.Y end
+    local line = { op = nil }
+    function line:IsValid() return true end
+    function line:SetRenderOpacity(o) self.op = o end
+    FeedFade.slide = { box = box, line = line, from = -20, t = 0 }
+    local done = FeedFade:SlideFrame()
+    check(not done and box.t < 0 and box.t > -20 and line.op > 0, "first frame")
+    for _ = 1, 20 do done = FeedFade:SlideFrame() if done then break end end
+    check(done and box.t == 0 and line.op == 1 and FeedFade.slide == nil, "slide didn't finish in place")
+end)

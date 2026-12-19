@@ -74,4 +74,86 @@ function FeedFade:Tick()
     self.lines = kept
 end
 
+---Seconds the feed takes to slide down when a new line appears on top
+FeedFade.SLIDE = 0.2
+---Milliseconds between slide frames
+FeedFade.FRAME_MS = 16
+---{ box: UObject, line: UObject, from: number, t: number }|nil
+FeedFade.slide = nil
+FeedFade.slideLoop = nil
+
+---Ease-out for the slide: fast first, settling at the end
+---@param t number 0..1
+---@return number
+function FeedFade.Ease(t)
+    if t >= 1 then return 1 end
+    if t <= 0 then return 0 end
+    return 1 - (1 - t) ^ 3
+end
+
+---Feed offset (px, negative is up) at progress t of a slide that started at `from`
+---@param from number
+---@param t number
+---@return number
+function FeedFade.Offset(from, t)
+    return from * (1 - FeedFade.Ease(t))
+end
+
+---Height of a line widget, or nil when it can't be measured
+---@param widget UObject
+---@return number|nil
+local function LineHeight(widget)
+    local ok, size = pcall(function()
+        widget:ForceLayoutPrepass()
+        return widget:GetDesiredSize()
+    end)
+    if not ok or size == nil then return nil end
+    local h = tonumber(size.Y)
+    if h == nil or h <= 0 then return nil end
+    return h
+end
+
+---Draws one frame of the slide; ends it once it's done
+function FeedFade:SlideFrame()
+    local slide = self.slide
+    if slide == nil then return true end
+    slide.t = math.min(1, slide.t + self.FRAME_MS / 1000 / self.SLIDE)
+    local offset = FeedFade.Offset(slide.from, slide.t)
+    local ok = pcall(function()
+        slide.box:SetRenderTranslation({ X = 0.0, Y = offset })
+        if slide.line ~= nil and IsLive(slide.line) then slide.line:SetRenderOpacity(FeedFade.Ease(slide.t)) end
+    end)
+    if not ok or slide.t >= 1 then
+        self.slide = nil
+        return true
+    end
+    return false
+end
+
+---Slides the feed down into place after a new line was added on top (call right after adding it).
+---The feed is first moved up by the new line's height, then eases back to where it now belongs.
+function FeedFade:SlideIn()
+    local newest = self.lines[#self.lines]
+    if newest == nil or newest.born ~= self.clock or #self.lines < 2 then return end
+    local ok, box = pcall(function() return newest.widget:GetParent():GetParent() end)
+    if not ok or box == nil or not IsLive(box) then return end
+    local h = LineHeight(newest.widget)
+    if h == nil then return end
+    local current = self.slide and FeedFade.Offset(self.slide.from, self.slide.t) or 0
+    self.slide = { box = box, line = newest.widget, from = current - h, t = 0 }
+    pcall(function()
+        box:SetRenderTranslation({ X = 0.0, Y = current - h })
+        newest.widget:SetRenderOpacity(0.0)
+    end)
+    if self.slideLoop ~= nil then return end
+    self.slideLoop = LoopInGameThreadWithDelay(self.FRAME_MS, function()
+        local ok2, done = pcall(self.SlideFrame, self)
+        if not ok2 or done then
+            pcall(CancelDelayedAction, self.slideLoop)
+            self.slideLoop = nil
+            self.slide = nil
+        end
+    end)
+end
+
 return FeedFade

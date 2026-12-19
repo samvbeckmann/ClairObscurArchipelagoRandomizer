@@ -128,6 +128,8 @@ function ClientBP:PushToLogger(message)
     end
 
     Profiler.Measure("ClientBP AddToLogger", self.CallHelper, self, "AddToLogger", message)
+    local slid, err = pcall(FeedFade.SlideIn, FeedFade)
+    if not slid then Logger:warn("Feed slide failed: " .. tostring(err)) end
 end
 
 function ClientBP:FeetTrap()
