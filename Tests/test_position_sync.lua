@@ -88,14 +88,16 @@ test("recorded spawn points merge per level and report changes", function()
 end)
 
 test("a location check records where the player stood, by level and location id", function()
-    withGame(function()
+    withGame(function(_, state)
         local file = os.tmpname()
         os.remove(file)
         local original = PositionSync.CHECK_POSITIONS_FILE
         PositionSync.CHECK_POSITIONS_FILE = file
 
-        PositionSync:RecordCheck(333301)
-        PositionSync:RecordCheck(333302)
+        PositionSync.lastCheck = nil
+        PositionSync:RecordCheck(333301, 100)
+        state.pos = { X = 900, Y = 900, Z = 0 }
+        PositionSync:RecordCheck(333302, 101)
 
         local recorded = JSON.read_file(file)
         PositionSync.CHECK_POSITIONS_FILE = original
@@ -104,5 +106,27 @@ test("a location check records where the player stood, by level and location id"
         check(level ~= nil, "nothing recorded for the level")
         equal(level["333301"].x, 100, "wrong x for the first check")
         check(level["333302"] ~= nil, "the second check replaced the first")
+    end)
+end)
+
+test("a batch of checks from one spot keeps only the first; later ones from there are kept", function()
+    withGame(function(_, state)
+        local JSON = require("Utils.JSON")
+        local file = os.tmpname()
+        local original = PositionSync.CHECK_POSITIONS_FILE
+        PositionSync.CHECK_POSITIONS_FILE = file
+        PositionSync.lastCheck = nil
+
+        PositionSync:RecordCheck(333301, 100)
+        PositionSync:RecordCheck(333302, 100)
+        PositionSync:RecordCheck(333303, 101)
+        PositionSync:RecordCheck(333304, 200) -- same spot, but long after: a real pickup
+
+        local level = JSON.read_file(file).Level_Reacher_Main_V2
+        PositionSync.CHECK_POSITIONS_FILE = original
+        os.remove(file)
+        check(level["333301"] ~= nil, "the first check of the batch was dropped")
+        check(level["333302"] == nil and level["333303"] == nil, "the rest of the batch was recorded")
+        check(level["333304"] ~= nil, "a later check from the same spot was dropped")
     end)
 end)
