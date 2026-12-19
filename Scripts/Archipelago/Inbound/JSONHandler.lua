@@ -12,7 +12,7 @@ function JSONHandler:Handle(json_data)
 
     local info = client:GetPlayerInfo() or {}
     local lookup = {
-        self_slot = info["slot"],
+        self_slot = info["number"], -- "slot" is the slot name
         player = function(slot) return client:GetPlayerNameFromID(slot) end,
         item = function(id, slot) return client:GetItemNameFromPlayerID(id, slot) end,
         location = function(id, slot) return client:GetLocationNameFromPlayerID(id, slot) end,
