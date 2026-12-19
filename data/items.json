@@ -519,7 +519,7 @@
   },
   {
     "type": "Journal",
-    "name": "Journal - Unknown (Sirene)",
+    "name": "Journal - Unknown (Reacher)",
     "internal_name": "Journal_RenoirSirene",
     "quantity": 1,
     "progressive": 0
@@ -533,7 +533,7 @@
   },
   {
     "type": "Journal",
-    "name": "Journal - Unknown (Reacher)",
+    "name": "Journal - Unknown (Renoir's Atelier)",
     "internal_name": "Journal_RenoirReacher",
     "quantity": 1,
     "progressive": 0
