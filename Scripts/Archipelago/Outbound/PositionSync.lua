@@ -17,6 +17,9 @@ PositionSync.SPAWN_POINT_CLASS = "BP_jRPG_MapSpawnPoint_C"
 PositionSync.CHECK_POSITIONS_FILE = "../../Content/Paks/LogicMods/ClairObscurRandomizer_data/check_positions.json"
 
 PositionSync.last = nil
+PositionSync.lastCheck = nil
+---Checks recorded this close together from the same spot are a batch, not pickups
+PositionSync.BURST_S = 2
 PositionSync.recordedLevels = {}
 
 local function round(n) return math.floor(n + 0.5) end
@@ -118,10 +121,19 @@ end
 ---Records where the player stands when a location is checked: { [level] = { ["<location id>"] = { x, y, z } } }.
 ---More reference points for the map calibration, on maps with few or no flags.
 ---@param location_id integer
-function PositionSync:RecordCheck(location_id)
+function PositionSync:RecordCheck(location_id, now)
     local level = ClientBP:GetLevelName()
     local entry = self.Entry(level, Characters:GetPosition())
     if entry == nil or location_id == nil then return end
+    -- A batch of checks sent at once (a resync, a pile of journals on load) all get the spot the player
+    -- happens to be standing on: keep only the first of them
+    now = now or os.time()
+    local prev = self.lastCheck
+    self.lastCheck = { level = level, x = entry.x, y = entry.y, at = now }
+    if prev and prev.level == level and prev.x == entry.x and prev.y == entry.y
+        and now - prev.at <= self.BURST_S then
+        return
+    end
 
     local ok, recorded = pcall(JSON.read_file, self.CHECK_POSITIONS_FILE)
     if not ok or type(recorded) ~= "table" then recorded = {} end

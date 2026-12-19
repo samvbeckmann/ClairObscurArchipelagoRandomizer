@@ -27,8 +27,10 @@ function LocationManager:SendLocationCheck(location_name, force)
     end
 
     Logger:info("Location: \"" .. location_name .. "\" checked, ID: " .. location_id .. " !")
-    local recorded, err = pcall(PositionSync.RecordCheck, PositionSync, location_id)
-    if not recorded then Logger:warn("Could not record check position: " .. tostring(err)) end
+    if not self:IsIdChecked(location_id) then -- a re-send says nothing about where the player is
+        local recorded, err = pcall(PositionSync.RecordCheck, PositionSync, location_id)
+        if not recorded then Logger:warn("Could not record check position: " .. tostring(err)) end
+    end
     Storage:AddInTable("locations_checked", location_id)
     Storage:Update("LocationSender:SendLocationCheck")
     ExecuteAsync(async)
