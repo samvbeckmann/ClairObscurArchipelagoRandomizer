@@ -3,11 +3,14 @@ local Data = require("Data")
 
 local test, check, equal = Runner.test, Runner.check, Runner.equal
 
-test("the chest in the boxes at Lumiere's entrance resolves to its location", function()
+test("both chests in the boxes at Lumiere's entrance have their own check", function()
     local locations = JSON.read_file("data/locations.json")
-    local entry = Data:FindEntry(locations, "Chest_Lumiere_45")
-    check(entry ~= nil and entry.name ~= nil, "Chest_Lumiere_45 not found")
-    equal(entry.name, "Lumiere (Act 3): Entrance - In boxes", "wrong location")
+    local first = Data:FindEntry(locations, "Chest_Lumiere_4")
+    local second = Data:FindEntry(locations, "Chest_Lumiere_45")
+    equal(first and first.name, "Lumiere (Act 3): Entrance - In boxes")
+    equal(second and second.name, "Lumiere (Act 3): Entrance - In boxes 2")
+    -- Older seeds only know the first: the second sends it, as before
+    equal(second.legacy_name, "Lumiere (Act 3): Entrance - In boxes")
 end)
 
 test("names without an alias are looked up as they are", function()
