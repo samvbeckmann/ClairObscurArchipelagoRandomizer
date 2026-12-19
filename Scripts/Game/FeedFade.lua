@@ -8,7 +8,7 @@ FeedFade.CLASS = "/Game/Mods/ClairObscurRandomizer/UI/Widget/WBP_ConsoleLine.WBP
 ---Seconds a line stays on screen
 FeedFade.LIFETIME = 20
 ---Seconds of fading at the end of that
-FeedFade.FADE = 2
+FeedFade.FADE = 1
 ---Seconds per Tick (it runs in the 100 ms item loop)
 FeedFade.STEP = 0.1
 
