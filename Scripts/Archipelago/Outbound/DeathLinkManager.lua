@@ -33,6 +33,7 @@ function DeathLinkManager:SendDeathLink(msg, players_id, games, tags)
     table.insert(tags, "DeathLink")
 
     Archipelago:GetClient():Bounce(data, games, players_id, tags)
+    require("Archipelago.Inbound.DeathLinkHandler"):ShowInFeed(slotName, msg, true)
     Logger:info("Sending DeathLink with cause: " .. msg .. " from source: " .. slotName)
 end
 

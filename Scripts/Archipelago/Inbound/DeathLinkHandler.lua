@@ -35,6 +35,8 @@ function DeathLinkHandler:HandleDeathLink(data)
         return
     end
 
+    self:ShowInFeed(data.source, data.cause, false)
+
     if not Archipelago:CanReceiveDeathLink() then
         local last = Archipelago:LastDeathLinkInSeconds()
         Logger:info("Receiving deathlink but the last one was in " .. last .. " seconds, aborting it...")
@@ -54,6 +56,17 @@ function DeathLinkHandler:HandleDeathLink(data)
     -- wasDeathLinked stays set until it's applied, so a second death link can't stack on a waiting one
     Archipelago.lastDeathLink = currentDeathLink
     self:Apply(data.cause, { waited = 0, readyPolls = 0 })
+end
+
+---Shows a death link in the on-screen feed. A UI failure never stops the death link itself.
+---@param source string|nil
+---@param cause string|nil
+---@param is_self boolean
+function DeathLinkHandler:ShowInFeed(source, cause, is_self)
+    local ok, err = pcall(function()
+        ClientBP:PushToLogger(require("Archipelago.Inbound.FeedText").DeathLink(source, cause, is_self))
+    end)
+    if not ok then Logger:warn("Death link not shown in the feed: " .. tostring(err)) end
 end
 
 DeathLinkHandler.POLL_MS = 500

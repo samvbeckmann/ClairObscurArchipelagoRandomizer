@@ -9,6 +9,7 @@ local cachedLevelName = ""
 local cachedLevelNameAt = -1
 
 local Tracked = require("Utils.Tracked")
+local FeedFade = require("Game.FeedFade")
 
 ---The AP helper: rebuilt on each level, followed rather than searched for (see Utils.Tracked)
 function ClientBP:GetHelper()
@@ -117,10 +118,11 @@ function ClientBP:GetWBPConnectionSettings()
     return nil
 end
 
---- Not used yet
+---Adds a line to the on-screen Archipelago feed; it fades out after FeedFade.LIFETIME seconds
 ---@param message string The styled string
 function ClientBP:PushToLogger(message)
-    table.insert(last_logs, message)
+    FeedFade:Watch()
+    table.insert(last_logs, { message = message, born = FeedFade.clock })
     if #last_logs > 10 then
         table.remove(last_logs, 1)
     end
@@ -226,8 +228,13 @@ end
 
 RegisterCustomEvent("ModLoader_Initiation", function(ctx)
     if Archipelago:IsInitialized() then
-        for _, message in ipairs(last_logs) do
-            ClientBP:CallHelper("AddToLogger", message)
+        FeedFade:Watch()
+        for _, entry in ipairs(last_logs) do
+            if FeedFade:IsFresh(entry.born) then -- a replayed line keeps its age
+                FeedFade.nextBorn = entry.born
+                pcall(ClientBP.CallHelper, ClientBP, "AddToLogger", entry.message)
+                FeedFade.nextBorn = nil
+            end
         end
     end
 end)
