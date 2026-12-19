@@ -7635,11 +7635,12 @@
         "id": 822
     },
     {
-        "name": "The Canvas: Journal - Unknown (Sirene)",
+        "name": "Manor: Journal - Unknown (Renoir's Atelier)",
+        "legacy_name": "The Canvas: Journal - Unknown (Sirene)",
         "internal_name": "Journal_RenoirReacher",
-        "location": "The Canvas",
+        "location": "Manor",
         "original_item": "Journal_RenoirReacher",
-        "condition": {},
+        "condition": {"Manor Family Canvas": 1},
         "type": "Journal",
         "id": 823
     },
