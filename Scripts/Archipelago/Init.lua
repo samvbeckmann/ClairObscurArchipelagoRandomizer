@@ -130,6 +130,7 @@ function ArchipelagoSystem:SetupPollingLoop()
         Inbound.ItemsHandler:Drain()
         GearLevels:Tick()
         Cosmetics:Tick()
+        FeedFade:Tick()
     end)
 
     PositionSync:Start()

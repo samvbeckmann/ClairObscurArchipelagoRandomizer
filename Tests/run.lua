@@ -32,5 +32,7 @@ require("test_journals")
 require("test_object_lookups")
 require("test_data_aliases")
 require("test_quest_rewards")
+require("test_feed_text")
+require("test_feed_fade")
 
 require("runner").report()
