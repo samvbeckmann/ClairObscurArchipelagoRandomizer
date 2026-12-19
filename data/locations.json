@@ -7636,9 +7636,9 @@
     },
     {
         "name": "The Canvas: Journal - Unknown (Sirene)",
-        "internal_name": "Journal_RenoirSirene",
+        "internal_name": "Journal_RenoirReacher",
         "location": "The Canvas",
-        "original_item": "Journal_RenoirSirene",
+        "original_item": "Journal_RenoirReacher",
         "condition": {},
         "type": "Journal",
         "id": 823
@@ -7654,9 +7654,9 @@
     },
     {
         "name": "The Reacher: Journal - Unknown (Reacher)",
-        "internal_name": "Journal_RenoirReacher",
+        "internal_name": "Journal_RenoirSirene",
         "location": "The Reacher",
-        "original_item": "Journal_RenoirReacher",
+        "original_item": "Journal_RenoirSirene",
         "condition": {},
         "type": "Journal",
         "id": 825
