@@ -1778,10 +1778,10 @@
         "id": 196
     },
     {
-        "internal_name": "Chest_Lumiere_22",
+        "internal_name": "Chest_Lumiere_42",
         "name": "Lumiere (Act 3): Lumiere's Garden - First right up stairs",
         "location": "Lumiere",
-        "original_item": "Consumable_LuminaPoint",
+        "original_item": "ChromaPack_Regular",
         "condition": {},
         "type": "Chest",
         "id": 197
@@ -1949,10 +1949,10 @@
         "id": 215
     },
     {
-        "internal_name": "Chest_Lumiere_42",
+        "internal_name": "Chest_Lumiere_22",
         "name": "Lumiere (Act 3): Lumiere's Garden - Left before Chromatic Miniboss",
         "location": "Lumiere",
-        "original_item": "ChromaPack_Regular",
+        "original_item": "Consumable_LuminaPoint",
         "condition": {},
         "type": "Chest",
         "id": 216
