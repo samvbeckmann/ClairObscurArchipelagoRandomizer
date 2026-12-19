@@ -3679,16 +3679,6 @@
         "id": 407
     },
     {
-        "internal_name": "Chest_SmallLevel_Visages_2",
-        "name": "Isle of the Eyes: Item 2",
-        "legacy_name": "Isle of the Eyes - The Crows: Item 2 or Item",
-        "location": "Isle of the Eyes",
-        "original_item": "UpgradeMaterial",
-        "condition": {},
-        "type": "Chest",
-        "id": 408
-    },
-    {
         "internal_name": "Chest_SmallLevel_Reacher_1",
         "name": "The Crows: Item",
         "legacy_name": "Isle of the Eyes - The Crows: Item 2 or Item",
