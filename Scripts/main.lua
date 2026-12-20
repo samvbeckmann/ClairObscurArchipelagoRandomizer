@@ -1,5 +1,7 @@
 Logger       = require "Logger"
 Profiler     = require "Utils.Profiler"
+Later        = require "Utils.Later"
+Later.Install()
 Hooks        = require "Hooks.index"
 Data         = require "Data"
 Debug        = require "Archipelago.Debug"
