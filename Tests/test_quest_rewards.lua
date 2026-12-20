@@ -5,6 +5,7 @@ local test, check, equal = Runner.test, Runner.check, Runner.equal
 
 local sent, taken, in_seed
 local originalInSeed, originalSend, originalTakeBack = QuestRewards.InSeed, QuestRewards.Send, QuestRewards.TakeBack
+local originalTakeBackNew = QuestRewards.TakeBackNew
 
 local function fresh(seed_has)
     QuestRewards.armed, QuestRewards.recent = {}, {}
@@ -12,6 +13,7 @@ local function fresh(seed_has)
     QuestRewards.InSeed = function() return in_seed end
     QuestRewards.Send = function(_, location) table.insert(sent, location) end
     QuestRewards.TakeBack = function(_, item, amount) table.insert(taken, item .. "x" .. amount) end
+    QuestRewards.TakeBackNew = function(_, item, amount) table.insert(taken, "new:" .. item .. "x" .. amount) end
 end
 
 test("a hand-in sends its check and takes back the reward given after it", function()
@@ -53,4 +55,38 @@ test("every quest reward check is in the location data", function()
     end
 end)
 
+test("the game's family portrait sends its check and only the new copy is taken back", function()
+    fresh()
+    check(QuestRewards:OnGameGrant("Quest_ManorFamilyCanvas", 1, 100), "portrait not claimed")
+    equal(table.concat(sent, ","), "Pickup_FamilyPortrait", "check not sent")
+    equal(table.concat(taken, ","), "new:Quest_ManorFamilyCanvasx1", "wrong take-back")
+    fresh(false)
+    check(not QuestRewards:OnGameGrant("Quest_ManorFamilyCanvas", 1, 100), "portrait taken on a seed without the check")
+end)
+
+test("every pickup check is in the location data", function()
+    local names = {}
+    for _, location in ipairs(JSON.read_file("data/locations.json")) do names[location.internal_name] = location.type end
+    for item, location in pairs(QuestRewards.PICKUPS) do
+        equal(names[location], "Quest Pickup", item .. " has no location")
+    end
+end)
+
+test("TakeBackNew leaves a copy the player already had", function()
+    local removed, count = nil, 1
+    local savedInv, savedDelay, savedThread, savedCards = Inventory, ExecuteWithDelay, ExecuteInGameThread, LootCards
+    Inventory = { GetAmountOfItem = function() return count end, RemoveItem = function(_, _, n) removed = n end }
+    ExecuteWithDelay = function(_, fn) count = 1; fn() end -- the game's add didn't raise the count
+    ExecuteInGameThread = function(fn) fn() end
+    LootCards = { Suppress = function() end }
+    originalTakeBackNew(QuestRewards, "Quest_ManorFamilyCanvas", 1)
+    check(removed == nil, "removed the player's own copy")
+    ExecuteWithDelay = function(_, fn) count = 2; fn() end
+    count = 1
+    originalTakeBackNew(QuestRewards, "Quest_ManorFamilyCanvas", 1)
+    equal(removed, 1, "the new copy stayed")
+    Inventory, ExecuteWithDelay, ExecuteInGameThread, LootCards = savedInv, savedDelay, savedThread, savedCards
+end)
+
+QuestRewards.TakeBackNew = originalTakeBackNew
 QuestRewards.InSeed, QuestRewards.Send, QuestRewards.TakeBack = originalInSeed, originalSend, originalTakeBack

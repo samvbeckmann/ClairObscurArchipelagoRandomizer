@@ -8085,5 +8085,15 @@
         "condition": {},
         "type": "Chest",
         "id": 872
+    },
+    {
+        "internal_name": "Pickup_FamilyPortrait",
+        "name": "The Canvas: Family Portrait",
+        "location": "The Monolith",
+        "original_item": "Quest_ManorFamilyCanvas",
+        "condition": {},
+        "type": "Quest Pickup",
+        "pictos_level": 16,
+        "id": 873
     }
 ]
