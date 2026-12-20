@@ -2,9 +2,8 @@
 ---Replaces the pause menu's "I'm stuck" button with one that takes the party back to the world map, as the
 ---Expedition Flag menu's "Escape to Continent" does: to the current area's own spot on the world map, from that
 ---area's level data. On the world map itself it goes to the spot of the last area visited, which also gets
----the party unstuck there. Hidden in battle and before the run leaves Spring Meadows.
----"I'm stuck" is hidden while this button shows. The button is a runtime copy of it: its clicks are caught by the
----CommonUI click hook.
+---the party unstuck there. Usable in battle too; hidden only before the run leaves Spring Meadows.
+---"I'm stuck" is always hidden. The button is a runtime copy of it: its clicks are caught by the CommonUI click hook.
 ---@class EscapeToContinent
 local EscapeToContinent = {}
 
@@ -39,7 +38,7 @@ EscapeToContinent.STARTING_LEVELS = {
 ---@param state { in_battle: boolean, level: string|nil, left_start: boolean }
 ---@return boolean
 function EscapeToContinent.Visible(state)
-    return state.left_start and not state.in_battle and state.level ~= nil
+    return state.left_start and state.level ~= nil
 end
 
 ---Where on the world map a level should land the party when it is played back to: the world map spot of the level
@@ -248,8 +247,8 @@ function EscapeToContinent:OnPauseMenu(stuck)
         self.menus[key] = self.PauseMenuOf(stuck)
     end
     if valid(button) then button:SetVisibility(visible and 0 or 1) end -- Visible / Collapsed
-    -- Escape replaces "I'm stuck"; that one stays for when escape can't be used (battle, before leaving Spring Meadows)
-    pcall(function() stuck:SetVisibility(visible and 1 or 0) end)
+    -- Escape replaces "I'm stuck", which is always hidden
+    pcall(function() stuck:SetVisibility(1) end) -- Collapsed
 end
 
 ---The pause menu that owns `button`

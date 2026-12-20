@@ -17,18 +17,7 @@ function UIHooks:Register(hookManager)
             for _, value in ipairs(buttons) do
                 local name = value:GetFName():ToString()
                 if name == "TeleportPlayerButton" then
-                    -- "I'm stuck" only shows while Escape to Continent can't (see EscapeToContinent:OnPauseMenu)
-                    local content = value.ButtonContent
-                    if content ~= nil and content:IsValid() then
-                        local overlay = content:GetContent() ---@cast overlay UOverlay
-                        if overlay ~= nil and overlay:IsValid() then
-                        local wrapping_text = overlay:GetChildAt(0) ---@cast wrapping_text UWBP_WrappingText_C
-                            if wrapping_text ~= nil and wrapping_text:IsValid() then
-                                wrapping_text.ContentText = FText("I'm Stuck!")
-                                wrapping_text:UpdateText()
-                            end
-                        end
-                    end
+                    -- "I'm stuck" is replaced by Escape to Continent (hidden there)
                     EscapeToContinent:OnPauseMenu(value)
                 end
             end
