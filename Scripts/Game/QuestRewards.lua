@@ -19,6 +19,11 @@ QuestRewards.BY_OBJECTIVE = {
     DefeatUltimateSakapatateUpgraded = { location = "QuestReward_Karatom",  item = "SkinGustave_Pure" },
 }
 
+---Items the game hands out at a fixed spot, which is a check: item -> the check it sends
+QuestRewards.PICKUPS = {
+    Quest_ManorFamilyCanvas = "Pickup_FamilyPortrait", -- the family portrait in The Canvas
+}
+
 QuestRewards.WATCHED = {}
 for _, reward in pairs(QuestRewards.BY_OBJECTIVE) do QuestRewards.WATCHED[reward.item] = true end
 
@@ -46,6 +51,24 @@ function QuestRewards:TakeBack(item, amount)
     ExecuteWithDelay(200, function()
         ExecuteInGameThread(function()
             if Inventory:HasItem(item) then Inventory:RemoveItem(item, amount) end
+        end)
+    end)
+end
+
+---Takes back what the game just added, leaving any copy the player already had (one received from
+---Archipelago, say). The hook runs before the game adds the item, so the count now is the count before.
+---@param item string
+---@param amount number
+function QuestRewards:TakeBackNew(item, amount)
+    local before = Inventory:GetAmountOfItem(item) or 0
+    LootCards:Suppress(item)
+    ExecuteWithDelay(200, function()
+        ExecuteInGameThread(function()
+            local extra = math.min(amount, (Inventory:GetAmountOfItem(item) or 0) - before)
+            if extra > 0 then
+                Logger:info("Taking back vanilla pickup: " .. item)
+                Inventory:RemoveItem(item, extra)
+            end
         end)
     end)
 end
@@ -78,6 +101,14 @@ end
 ---@param now number|nil seconds
 ---@return boolean taken true when the item is a claimed quest reward and is taken back
 function QuestRewards:OnGameGrant(item, amount, now)
+    local pickup = self.PICKUPS[item]
+    if pickup ~= nil then
+        if not self:InSeed(pickup) then return false end
+        Logger:info("Pickup check: " .. item .. " -> " .. pickup)
+        self:Send(pickup)
+        self:TakeBackNew(item, amount)
+        return true
+    end
     if not self.WATCHED[item] then return false end
     now = now or os.time()
 
