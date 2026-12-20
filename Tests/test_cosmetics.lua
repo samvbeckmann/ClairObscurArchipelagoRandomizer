@@ -176,23 +176,44 @@ test("auto-equip: waits out battles, retries characters with no data", function(
         return { Sciel = by_id.Sciel }
     end
     Cosmetics.pending, Cosmetics.retry_at = {}, nil
+    local q = Cosmetics.QUIET_S
 
-    Cosmetics:QueueEquip("SkinLune_A")
-    Cosmetics:QueueEquip("FaceSciel_B")
-    Cosmetics:Tick(0)
+    Cosmetics:QueueEquip("SkinLune_A", 0)
+    Cosmetics:QueueEquip("FaceSciel_B", 0)
+    Cosmetics:Tick(q)
     equal(next(dressed), nil, "dressed during a battle")
 
     in_battle = false
-    Cosmetics:Tick(1)
+    Cosmetics:Tick(q + 1)
     equal(dressed.Lune[1], "SkinLune_A")
     equal(table.concat(Cosmetics.pending, ","), "FaceSciel_B", "Sciel's piece not kept for later")
 
     dressed = {}
-    Cosmetics:Tick(2)
+    Cosmetics:Tick(q + 2)
     equal(next(dressed), nil, "retried too soon")
-    Cosmetics:Tick(1 + Cosmetics.RETRY_S)
+    Cosmetics:Tick(q + 1 + Cosmetics.RETRY_S)
     equal(dressed.Sciel[1], "FaceSciel_B")
 
     Battle, CONSTANTS, Cosmetics.Dress = saved.Battle, saved.CONSTANTS, saved.Dress
-    Cosmetics.pending, Cosmetics.retry_at = {}, nil
+    Cosmetics.pending, Cosmetics.retry_at, Cosmetics.last_queued = {}, nil, nil
+end)
+
+test("auto-equip: dresses once, after a burst of cosmetics is over", function()
+    local saved = { Battle = Battle, CONSTANTS = CONSTANTS, Dress = Cosmetics.Dress }
+    CONSTANTS = { CHARACTERS = { ALL = require("Constants.CharacterConstants").ALL } }
+    Battle = { InBattle = function() return false end }
+    local calls = 0
+    Cosmetics.Dress = function() calls = calls + 1; return {} end
+    Cosmetics.pending, Cosmetics.retry_at, Cosmetics.last_queued = {}, nil, nil
+
+    for t = 0, 5, 0.1 do  -- a release: a new cosmetic on every item tick for 5 s
+        Cosmetics:QueueEquip("SkinLune_A", t)
+        Cosmetics:Tick(t)
+    end
+    equal(calls, 0, "dressed during the burst")
+    Cosmetics:Tick(5 + Cosmetics.QUIET_S)
+    equal(calls, 1, "not dressed once after it")
+
+    Battle, CONSTANTS, Cosmetics.Dress = saved.Battle, saved.CONSTANTS, saved.Dress
+    Cosmetics.pending, Cosmetics.retry_at, Cosmetics.last_queued = {}, nil, nil
 end)

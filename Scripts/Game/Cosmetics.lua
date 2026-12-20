@@ -14,6 +14,10 @@ local Cosmetics = {
 ---Seconds between tries to dress a character whose data isn't loaded yet
 Cosmetics.RETRY_S = 30
 
+---Seconds without a new cosmetic before dressing: a release sends hundreds of items, and dressing plus refreshing
+---the party on every item tick crashed UE4SS (the next search for character data ran while the party was rebuilt)
+Cosmetics.QUIET_S = 2
+
 Cosmetics.TYPES = { ["Outfit"] = true, ["Hairstyle"] = true }
 
 ---Entitlement the game applies for the Deluxe Edition (EntitlementManager.AddedEntitlements in the save)
@@ -299,9 +303,11 @@ end
 
 ---Put this cosmetic on its character at the next chance (auto_equip_cosmetics)
 ---@param internal_name string
-function Cosmetics:QueueEquip(internal_name)
+---@param now number|nil seconds (os.clock)
+function Cosmetics:QueueEquip(internal_name, now)
     table.insert(self.pending, internal_name)
     self.retry_at = nil
+    self.last_queued = now or os.clock()
 end
 
 ---Group queued pieces by character; a later piece of the same kind replaces an earlier one
@@ -334,6 +340,7 @@ function Cosmetics:Tick(now)
     if #self.pending == 0 then return end
     now = now or os.clock()
     if self.retry_at ~= nil and now < self.retry_at then return end
+    if self.last_queued ~= nil and now - self.last_queued < self.QUIET_S then return end
     if Battle:InBattle() then return end
 
     local by_id = self:GroupPending(self.pending, CONSTANTS.CHARACTERS.ALL)
