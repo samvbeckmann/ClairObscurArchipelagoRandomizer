@@ -111,7 +111,7 @@ end
 ---@param item NetworkItem The item to process
 ---@private
 function ItemsHandler:ProcessItem(item)
-    if not item.index or item.index <= Storage:Get("lastSavedItemIndex") then
+    if not item.index or item.index <= Storage:Get("lastReceivedItemIndex") then
         return false
     end
 
@@ -159,6 +159,13 @@ end
 function ItemsHandler:GameName()
     self.gameName = self.gameName or ArchipelagoSystem:GetClient():GetPlayerInfo().game
     return self.gameName
+end
+
+---Forget items given since the last save the next sync will give them back (hopefully)
+function ItemsHandler:RollbackToLastSave()
+    self.queue = {}
+    Storage:Set("lastReceivedItemIndex", Storage:Get("lastSavedItemIndex"))
+    Storage:Update("ItemsHandler:RollbackToLastSave")
 end
 
 return ItemsHandler
