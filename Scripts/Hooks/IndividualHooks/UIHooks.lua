@@ -17,7 +17,7 @@ function UIHooks:Register(hookManager)
             for _, value in ipairs(buttons) do
                 local name = value:GetFName():ToString()
                 if name == "TeleportPlayerButton" then
-                    -- "I'm stuck" is replaced by Escape to Continent (hidden there)
+                    -- The game's hidden teleport button: Escape to Continent is built from it
                     EscapeToContinent:OnPauseMenu(value)
                 end
             end

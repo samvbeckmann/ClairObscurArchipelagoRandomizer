@@ -1,9 +1,10 @@
 ---Escape to Continent
----Replaces the pause menu's "I'm stuck" button with one that takes the party back to the world map, as the
+---Adds a pause menu button that takes the party back to the world map, as the
 ---Expedition Flag menu's "Escape to Continent" does: to the current area's own spot on the world map, from that
 ---area's level data. On the world map itself it goes to the spot of the last area visited, which also gets
 ---the party unstuck there. Usable in battle too; hidden only before the run leaves Spring Meadows.
----"I'm stuck" is always hidden. The button is a runtime copy of it: its clicks are caught by the CommonUI click hook.
+---The button is a runtime copy of the pause menu's hidden TeleportPlayerButton (the template), placed in the row
+---below it; its clicks are caught by the CommonUI click hook.
 ---@class EscapeToContinent
 local EscapeToContinent = {}
 
@@ -23,7 +24,7 @@ end
 EscapeToContinent.buttons = {}
 
 ---The pause menu each button sits in, by the same key (runtime widgets are not outered to the menu,
----so it is looked up from "I'm Stuck!" when the button is made)
+---so it is looked up from the template button when ours is made)
 ---@type table<integer, UWBP_PauseMenu_C>
 EscapeToContinent.menus = {}
 
@@ -152,50 +153,50 @@ local function write_slot(slot, layout)
     try("SetLayer", layout.Layer)
 end
 
----Build our button as a copy of `stuck` and put it right below it
----@param stuck UWBP_BaseButton_C
+---Build our button as a copy of `template` and put it in the row below it
+---@param template UWBP_BaseButton_C
 ---@return UWBP_BaseButton_C|nil
-function EscapeToContinent:CreateButton(stuck)
-    local parent = stuck:GetParent()
+function EscapeToContinent:CreateButton(template)
+    local parent = template:GetParent()
     local widgets = StaticFindObject(WIDGET_LIBRARY) ---@cast widgets UWidgetBlueprintLibrary
-    local stuck_text = text_of(stuck)
-    if not valid(parent) or not valid(widgets) or stuck_text == nil then
+    local template_text = text_of(template)
+    if not valid(parent) or not valid(widgets) or template_text == nil then
         Logger:debug("Escape to Continent: skipping a pause menu button without the usual layout")
         return nil
     end
 
     local player = UEHelpers.GetPlayerController()
-    local button = widgets:Create(stuck, stuck:GetClass(), player) ---@cast button UWBP_BaseButton_C
-    local text = widgets:Create(stuck, stuck_text:GetClass(), player) ---@cast text UWBP_WrappingText_C
+    local button = widgets:Create(template, template:GetClass(), player) ---@cast button UWBP_BaseButton_C
+    local text = widgets:Create(template, template_text:GetClass(), player) ---@cast text UWBP_WrappingText_C
     if not valid(button) or not valid(text) then
         Logger:warn("Escape to Continent: could not create the button")
         return nil
     end
 
     -- Look: copy what the pause menu sets on its own buttons
-    button.Style = stuck.Style
-    button.ContentPadding = stuck.ContentPadding
-    button.HasHoverStain = stuck.HasHoverStain
-    button.HoverStainTexture = stuck.HoverStainTexture
-    button.HideBackgroundWhenNotFocused = stuck.HideBackgroundWhenNotFocused
-    button.BackgroundMaterialInstance = stuck.BackgroundMaterialInstance
-    button.MinWidth = stuck.MinWidth
-    button.MinHeight = stuck.MinHeight
+    button.Style = template.Style
+    button.ContentPadding = template.ContentPadding
+    button.HasHoverStain = template.HasHoverStain
+    button.HoverStainTexture = template.HoverStainTexture
+    button.HideBackgroundWhenNotFocused = template.HideBackgroundWhenNotFocused
+    button.BackgroundMaterialInstance = template.BackgroundMaterialInstance
+    button.MinWidth = template.MinWidth
+    button.MinHeight = template.MinHeight
 
-    text.TextStyle = stuck_text.TextStyle
+    text.TextStyle = template_text.TextStyle
     text.ContentText = FText(self.LABEL)
     pcall(function() text:SetJustification(1) end) -- ETextJustify::Center
 
-    -- Same content shape as "I'm stuck" (NamedSlot -> Overlay -> text) so the text is aligned the same way
-    local stuck_overlay = stuck.ButtonContent:GetContent()
+    -- Same content shape as the template (NamedSlot -> Overlay -> text) so the text is aligned the same way
+    local template_overlay = template.ButtonContent:GetContent()
     local overlay = nil
-    if valid(stuck_overlay) and stuck_overlay:GetClass():GetFName():ToString() ~= "WBP_WrappingText_C" then
-        local ok, created = pcall(StaticConstructObject, stuck_overlay:GetClass(), stuck_overlay:GetOuter())
+    if valid(template_overlay) and template_overlay:GetClass():GetFName():ToString() ~= "WBP_WrappingText_C" then
+        local ok, created = pcall(StaticConstructObject, template_overlay:GetClass(), template_overlay:GetOuter())
         if ok and valid(created) then overlay = created end
     end
     if overlay ~= nil then
         button.ButtonContent:SetContent(overlay)
-        write_slot(overlay:AddChild(text), read_slot(stuck_text.Slot))
+        write_slot(overlay:AddChild(text), read_slot(template_text.Slot))
     else
         Logger:warn("Escape to Continent: no overlay for the label, it may not be centered")
         button.ButtonContent:SetContent(text)
@@ -203,9 +204,9 @@ function EscapeToContinent:CreateButton(stuck)
     text:UpdateText()
 
     -- The pause menu buttons sit in a GridPanel: position is the slot's Row, not the child order.
-    -- Make room by moving every row below "I'm stuck" down one, then put ours in the freed row.
-    local stuck_layout = read_slot(stuck.Slot)
-    if stuck_layout.Row == nil then
+    -- Make room by moving every row below the template down one, then put ours in the freed row.
+    local template_layout = read_slot(template.Slot)
+    if template_layout.Row == nil then
         Logger:warn("Escape to Continent: pause menu is not a grid, no button")
         return nil
     end
@@ -214,26 +215,26 @@ function EscapeToContinent:CreateButton(stuck)
     for i = 0, parent:GetChildrenCount() - 1 do
         local slot = parent:GetChildAt(i).Slot
         local layout = read_slot(slot)
-        if layout.Row ~= nil and layout.Row > stuck_layout.Row then
+        if layout.Row ~= nil and layout.Row > template_layout.Row then
             write_slot(slot, { Row = layout.Row + 1 })
             moved = moved + 1
         end
     end
 
     local layout = {}
-    for key, value in pairs(stuck_layout) do layout[key] = value end
-    layout.Row = stuck_layout.Row + 1
+    for key, value in pairs(template_layout) do layout[key] = value end
+    layout.Row = template_layout.Row + 1
     write_slot(parent:AddChild(button), layout)
 
     Logger:info(("Escape to Continent: button added in row %d (%d moved down)"):format(layout.Row, moved))
     return button, text
 end
 
----Called when the pause menu opens, with its "I'm stuck" button
----@param stuck UWBP_BaseButton_C
-function EscapeToContinent:OnPauseMenu(stuck)
+---Called when the pause menu opens, with its hidden TeleportPlayerButton as the template
+---@param template UWBP_BaseButton_C
+function EscapeToContinent:OnPauseMenu(template)
     -- The hook also sees the menu's template button, which sits in no panel: nothing to do there
-    local parent = stuck:GetParent()
+    local parent = template:GetParent()
     if not valid(parent) then return end
 
     local visible = self.Visible(self:State(ClientBP:GetLevelName()))
@@ -242,13 +243,11 @@ function EscapeToContinent:OnPauseMenu(stuck)
     local key = parent:GetAddress()
     local button = self.buttons[key]
     if visible and not valid(button) then
-        button = self:CreateButton(stuck)
+        button = self:CreateButton(template)
         self.buttons[key] = button
-        self.menus[key] = self.PauseMenuOf(stuck)
+        self.menus[key] = self.PauseMenuOf(template)
     end
     if valid(button) then button:SetVisibility(visible and 0 or 1) end -- Visible / Collapsed
-    -- Escape replaces "I'm stuck", which is always hidden
-    pcall(function() stuck:SetVisibility(1) end) -- Collapsed
 end
 
 ---The pause menu that owns `button`
