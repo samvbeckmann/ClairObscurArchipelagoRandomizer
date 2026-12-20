@@ -145,14 +145,18 @@ function FeedFade:SlideIn()
         box:SetRenderTranslation({ X = 0.0, Y = current - h })
         newest.widget:SetRenderOpacity(0.0)
     end)
+    self:StartSlideLoop()
+end
+
+---Starts the frame loop once; it idles while no slide runs. It is never cancelled: cancelling a delayed action
+---from its own callback made UE4SS drop its whole engine-tick hook ("Ref was not function"), which stopped
+---every timer in the mod (item loop, server poll, Escape to Continent) after a large release.
+function FeedFade:StartSlideLoop()
     if self.slideLoop ~= nil then return end
     self.slideLoop = LoopInGameThreadWithDelay(self.FRAME_MS, function()
-        local ok2, done = pcall(self.SlideFrame, self)
-        if not ok2 or done then
-            pcall(CancelDelayedAction, self.slideLoop)
-            self.slideLoop = nil
-            self.slide = nil
-        end
+        if self.slide == nil then return end
+        local ok = pcall(self.SlideFrame, self)
+        if not ok then self.slide = nil end
     end)
 end
 

@@ -106,8 +106,11 @@ function ArchipelagoSystem:SetupPollingLoop()
         end
     end)
 
-    local loopHandle
-    loopHandle = LoopInGameThreadWithDelay(500, function()
+    -- These loops are never cancelled from their own callbacks: doing that made UE4SS drop the engine-tick
+    -- hook that runs every timer (see FeedFade:StartSlideLoop). They stop working instead.
+    local flushDone = false
+    LoopInGameThreadWithDelay(500, function()
+        if flushDone then return end
         Storage:Flush()
 
         if Archipelago and Archipelago.pendingLocationsFlush and self:IsConnected() then
@@ -121,7 +124,7 @@ function ArchipelagoSystem:SetupPollingLoop()
          end
 
         if Archipelago.hasConnectedPrior and not self.apClient.wantToConnect then
-            CancelDelayedAction(loopHandle)
+            flushDone = true
         end
     end)
 
@@ -135,11 +138,12 @@ function ArchipelagoSystem:SetupPollingLoop()
 
     PositionSync:Start()
 
-    local saveLoopHandle
-    saveLoopHandle = LoopInGameThreadWithDelay(1000 * 60 * 10, function()
+    local saveDone = false
+    LoopInGameThreadWithDelay(1000 * 60 * 10, function()
+        if saveDone then return end
         Save:SaveGame()
         if not self.apClient.wantToConnect then
-            CancelDelayedAction(saveLoopHandle)
+            saveDone = true
         end
     end)
 end
