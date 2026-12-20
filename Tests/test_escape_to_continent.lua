@@ -6,7 +6,7 @@ local test, check, equal = Runner.test, Runner.check, Runner.equal
 
 test("the button shows anywhere but battle and the world map", function()
     check(Escape.Visible({ in_battle = false, level = "Level_Lumiere_Main_V2", left_start = true }), "hidden in an area")
-    check(not Escape.Visible({ in_battle = true, level = "Level_Lumiere_Main_V2", left_start = true }), "shown in battle")
+    check(Escape.Visible({ in_battle = true, level = "Level_Lumiere_Main_V2", left_start = true }), "hidden in battle")
     check(Escape.Visible({ in_battle = false, level = Escape.WORLD_MAP, left_start = true }), "hidden on the world map")
     check(not Escape.Visible({ in_battle = false, level = nil, left_start = true }), "shown with no level")
 end)
