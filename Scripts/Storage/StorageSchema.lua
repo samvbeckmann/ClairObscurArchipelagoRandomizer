@@ -76,6 +76,12 @@ StorageSchema.fields = {
         default = false,
     },
 
+    -- Escape to Continent on the world map goes back to the last area's spot there
+    escape_last_level = {
+        type = "string",
+        default = "",
+    },
+
     -- Location tracking
     currentLocation = {
         type = "string",

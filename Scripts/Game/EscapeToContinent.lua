@@ -1,8 +1,10 @@
 ---Escape to Continent
----Adds a button under the pause menu's "I'm stuck" button that takes the party back to the world map, as the
+---Replaces the pause menu's "I'm stuck" button with one that takes the party back to the world map, as the
 ---Expedition Flag menu's "Escape to Continent" does: to the current area's own spot on the world map, from that
----area's level data. Hidden in battle and on the world map.
----The button is a runtime copy of "I'm stuck": its clicks are caught by the CommonUI click hook.
+---area's level data. On the world map itself it goes to the spot of the last area visited, which also gets
+---the party unstuck there. Hidden in battle and before the run leaves Spring Meadows.
+---"I'm stuck" is hidden while this button shows. The button is a runtime copy of it: its clicks are caught by the
+---CommonUI click hook.
 ---@class EscapeToContinent
 local EscapeToContinent = {}
 
@@ -11,6 +13,11 @@ local WIDGET_LIBRARY   = "/Script/UMG.Default__WidgetBlueprintLibrary"
 
 EscapeToContinent.LABEL = "Escape to Continent"
 EscapeToContinent.WORLD_MAP = "Level_WorldMap_Main_V2"
+
+---@param value string|nil
+local function known(value)
+    return value ~= nil and value ~= "" and value ~= "None"
+end
 
 ---Our button in each pause menu panel, by panel address
 ---@type table<integer, UWBP_BaseButton_C>
@@ -32,8 +39,22 @@ EscapeToContinent.STARTING_LEVELS = {
 ---@param state { in_battle: boolean, level: string|nil, left_start: boolean }
 ---@return boolean
 function EscapeToContinent.Visible(state)
-    return state.left_start and not state.in_battle and state.level ~= nil and state.level ~= EscapeToContinent.WORLD_MAP
+    return state.left_start and not state.in_battle and state.level ~= nil
 end
+
+---Where on the world map a level should land the party when it is played back to: the world map spot of the level
+---itself, or on the world map, that of the last area visited
+---@param level string
+---@param last string|nil the last area level visited
+---@return string|nil level whose world map spot to use
+function EscapeToContinent.TargetLevel(level, last)
+    if level ~= EscapeToContinent.WORLD_MAP then return level end
+    if known(last) then return last end
+    return nil
+end
+
+---World map spot used when there is no area to go back to
+EscapeToContinent.FALLBACK_SPAWN = "Level.SpawnPoint.WorldMap.SpringMeadowsEntry"
 
 ---True once a level proves the run has left Spring Meadows
 ---@param level string|nil level asset name
@@ -45,6 +66,10 @@ end
 ---Remembers, for this run, that it has left Spring Meadows
 ---@param level string|nil level asset name
 function EscapeToContinent:NoteLevel(level)
+    if known(level) and level ~= self.WORLD_MAP and level ~= "Level_MainMenu" and
+       Storage:Get("escape_last_level") ~= level then
+        Storage:Set("escape_last_level", level)
+    end
     if self.LeavesStart(level) and not Storage:Get("left_spring_meadows") then
         Storage:Set("left_spring_meadows", true)
         Logger:info("Escape to Continent: available from now on (reached " .. level .. ")")
@@ -56,11 +81,6 @@ end
 function EscapeToContinent:State(level)
     self:NoteLevel(level)
     return { in_battle = Battle:InBattle(), level = level, left_start = Storage:Get("left_spring_meadows") == true }
-end
-
----@param value string|nil
-local function known(value)
-    return value ~= nil and value ~= "" and value ~= "None"
 end
 
 ---The world map spawn point of a level, from its level data rows
@@ -228,6 +248,8 @@ function EscapeToContinent:OnPauseMenu(stuck)
         self.menus[key] = self.PauseMenuOf(stuck)
     end
     if valid(button) then button:SetVisibility(visible and 0 or 1) end -- Visible / Collapsed
+    -- Escape replaces "I'm stuck"; that one stays for when escape can't be used (battle, before leaving Spring Meadows)
+    pcall(function() stuck:SetVisibility(visible and 1 or 0) end)
 end
 
 ---The pause menu that owns `button`
@@ -332,7 +354,9 @@ function EscapeToContinent:Escape(menu)
     local context = menu or UEHelpers.GetPlayerController()
 
     local rows = level_rows(library, context)
-    local spawn = self.SpawnFor(rows, level)
+    local target = self.TargetLevel(level, Storage:Get("escape_last_level"))
+    local spawn = target and self.SpawnFor(rows, target)
+    if spawn == nil and level == self.WORLD_MAP then spawn = self.FALLBACK_SPAWN end
     if spawn == nil then
         Logger:warn(("Escape to Continent: no world map spawn point for %s (%d level rows read)"):format(
             tostring(level), #rows))
