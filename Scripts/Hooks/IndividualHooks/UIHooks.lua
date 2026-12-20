@@ -17,7 +17,7 @@ function UIHooks:Register(hookManager)
             for _, value in ipairs(buttons) do
                 local name = value:GetFName():ToString()
                 if name == "TeleportPlayerButton" then
-                    value:SetVisibility(0)
+                    -- "I'm stuck" only shows while Escape to Continent can't (see EscapeToContinent:OnPauseMenu)
                     local content = value.ButtonContent
                     if content ~= nil and content:IsValid() then
                         local overlay = content:GetContent() ---@cast overlay UOverlay
@@ -33,7 +33,7 @@ function UIHooks:Register(hookManager)
                 end
             end
         end,
-        "UI - Adding stuck button"
+        "UI - Escape to Continent in the pause menu"
     )
 
     -- Clicks of the Escape to Continent button (a runtime widget, so no blueprint event is bound to it)
