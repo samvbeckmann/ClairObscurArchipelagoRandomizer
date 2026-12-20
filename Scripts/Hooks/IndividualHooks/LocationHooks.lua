@@ -2,7 +2,6 @@
 ---@class LocationHooks
 local LocationHooks = {}
 
-
 ---Register all location hooks
 ---@param hookManager HookManager
 function LocationHooks:Register(hookManager)

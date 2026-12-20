@@ -1,3 +1,5 @@
+local ItemsHandler = require("Archipelago.Inbound.ItemsHandler")
+
 ---Save-related hooks
 local FlagSync = require("Archipelago.Outbound.FlagSync")
 
@@ -40,6 +42,12 @@ function SaveHooks:Register(hookManager)
         "Save - Set Spawn point in SM when New Save"
     )
 
+    hookManager:Register(
+        "/Game/Gameplay/Save/BP_SaveManager.BP_SaveManager_C:OnLoadOperationsDone",
+        self:OnSaveLoaded(),
+        "Save - Rollback items on save load"
+    )
+
     Logger:info("Save hooks registered")
 end
 
@@ -58,7 +66,8 @@ function SaveHooks:SaveGame(hookManager)
         
         -- The save point menu may not be loaded yet (saving without resting at a flag): registering then throws,
         -- which used to abort the rest of this save (flags, party, storage), so it's tried again next save
-        if not self.AddingButtonHook then
+        -- The world map has no save point menu: skip it there (it only filled the log with errors)
+        if not self.AddingButtonHook and ClientBP:GetLevelName() ~= "Level_WorldMap_Main_V2" then
             self.AddingButtonHook = pcall(hookManager.Register, hookManager,
                 "/Game/UI/Widgets/HUD_Exploration/WBP_SavePointMenu.WBP_SavePointMenu_C:UpdateUpgradeWeaponsButtonVisibility",
                 function (context)
@@ -136,8 +145,21 @@ function SaveHooks:SetSpringMeadowsSpawnpointWhenNewSave()
         local spawnpoint = SpawnPointTag:get() ---@cast spawnpoint FGameplayTag
         spawnpoint.TagName = FName("Level.SpawnPoint.SpringMeadows.Entry")
         
+        Storage:Reset()
+        ItemsHandler.queue = {}
+
         RuntimeState.needs_new_game_setup = true
         Logger:info("Starting a new save...")
+    end
+end
+
+function SaveHooks:OnSaveLoaded() 
+    return function()
+        if not Storage:Get("initialized") then return end
+
+        Logger:info("Save loaded, rollback to last saved item index")
+        ItemsHandler:RollbackToLastSave()
+        Archipelago.waitingForSync = true
     end
 end
 
