@@ -49,3 +49,21 @@ test("a slide frame moves the box and fades the new line in, then stops", functi
     for _ = 1, 20 do done = FeedFade:SlideFrame() if done then break end end
     check(done and box.t == 0 and line.op == 1 and FeedFade.slide == nil, "slide didn't finish in place")
 end)
+
+test("the slide loop starts once and is never cancelled", function()
+    local started, cancelled = 0, 0
+    local savedLoop, savedCancel = LoopInGameThreadWithDelay, CancelDelayedAction
+    local tick
+    LoopInGameThreadWithDelay = function(_, fn) started = started + 1; tick = fn; return 7 end
+    CancelDelayedAction = function() cancelled = cancelled + 1 end
+    FeedFade.slideLoop, FeedFade.slide = nil, nil
+    FeedFade:StartSlideLoop()
+    FeedFade:StartSlideLoop()
+    local box = { SetRenderTranslation = function() end }
+    FeedFade.slide = { box = box, line = nil, from = -20, t = 0 }
+    for _ = 1, 30 do tick() end
+    tick()
+    check(started == 1 and cancelled == 0 and FeedFade.slide == nil, "loop restarted or cancelled")
+    LoopInGameThreadWithDelay, CancelDelayedAction = savedLoop, savedCancel
+    FeedFade.slideLoop = nil
+end)
