@@ -1,3 +1,4 @@
+local Cached = require("Utils.Cached")
 ---Outfits and hairstyles shuffled into the item pool (cosmetic_shuffle option)
 ---Only the cosmetics listed in the slot data are shuffled: the game must not give those on its own
 ---@class Cosmetics
@@ -270,7 +271,7 @@ function Cosmetics:Dress(pieces_by_id)
     local missing = {}
     for id, pieces in pairs(pieces_by_id) do missing[id] = pieces end
 
-    local char_data = FindAllOf(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
+    local char_data = Cached.All(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
     for _, char in ipairs(char_data or {}) do
         local id = char.HardcodedNameID:ToString()
         for _, internal_name in ipairs(pieces_by_id[id] or {}) do
@@ -280,7 +281,7 @@ function Cosmetics:Dress(pieces_by_id)
     end
 
     -- The character data changed, but the character on screen keeps its old look until refreshed
-    local world_character = FindFirstOf(CONSTANTS.BLUEPRINT.CHARACTER_WORLD) ---@cast world_character ABP_jRPG_Character_World_C
+    local world_character = Cached.First(CONSTANTS.BLUEPRINT.CHARACTER_WORLD) ---@cast world_character ABP_jRPG_Character_World_C
     if world_character ~= nil and world_character:IsValid() then
         Logger:callMethod(world_character, "ForceRefreshCharacterAndCompanions")
     else

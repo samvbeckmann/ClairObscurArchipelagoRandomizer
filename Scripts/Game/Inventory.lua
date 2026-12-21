@@ -1,3 +1,4 @@
+local Cached = require("Utils.Cached")
 ---@class Inventory
 local Inventory = {}
 
@@ -32,7 +33,7 @@ end
 ---Current Chroma
 ---@return integer | nil
 function Inventory:GetGold()
-    local GI = FindFirstOf(CONSTANTS.BLUEPRINT.GI_CUSTOM) ---@cast GI UBP_jRPG_GI_Custom_C
+    local GI = Cached.First(CONSTANTS.BLUEPRINT.GI_CUSTOM) ---@cast GI UBP_jRPG_GI_Custom_C
     if GI == nil or not GI:IsValid() then
         Logger:error("Retrieving the game instance for gold fails")
         return nil
