@@ -50,7 +50,6 @@ function SlotDataHandler:Handle(slotData)
 end
 
 ---Process the slot data
----TODO: CHANGES THIS WHEN ARCHIPELAGO IS REFACTORED
 ---@param slotData table<string, any> The slot data
 function SlotDataHandler:ProcessSlotData(slotData)
     -- Extract player info

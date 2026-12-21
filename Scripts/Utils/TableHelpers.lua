@@ -82,13 +82,6 @@ function TableHelpers.Size(tbl)
     return count
 end
 
----Check if table is empty
----@param tbl table Table to check
----@return boolean empty True if table has no elements
-function TableHelpers.IsEmpty(tbl)
-    return next(tbl) == nil
-end
-
 ---Deep dump table to string for debugging
 ---@param o any Value to dump
 ---@param depth number|nil Current depth (for recursion)

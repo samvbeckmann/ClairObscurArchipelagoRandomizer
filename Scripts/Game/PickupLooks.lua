@@ -14,7 +14,6 @@ local LocationManager = require("Archipelago.Outbound.LocationManager")
 local PickupLooks = {}
 
 PickupLooks.CHEST_CLASS = "BP_Chest_Regular_C"
-PickupLooks.ROW_STRUCT_MATCH = "ChestFeedback"
 
 ---Feedback row name for each tier, picked in-game. nil keeps the green marker for that tier.
 ---Rows in DT_ChestFeedbackParameters: CharacterCustomization (red), Inventory, Key, Shard (all pink),
@@ -43,8 +42,6 @@ PickupLooks.flags = {}
 ---Location ids this session asked the server about, so their scout replies aren't treated as merchants
 PickupLooks.scouting = {}
 
-PickupLooks.feedbackTable = nil
-PickupLooks.cycleIndex = 0
 
 ---The tier of an item from its AP flags: progression beats useful beats trap; nil when unknown
 ---@param flags integer|nil
@@ -108,35 +105,6 @@ function PickupLooks:FinishScouts()
     if not self.pendingRefresh then return end
     self.pendingRefresh = false
     ExecuteInGameThread(function() self:RefreshAll() end)
-end
-
----The game's chest feedback DataTable, found once
----@return UDataTable|nil
-function PickupLooks:FindTable()
-    if self.feedbackTable ~= nil and self.feedbackTable:IsValid() then return self.feedbackTable end
-
-    for _, dt in ipairs(FindAllOf("DataTable") or {}) do
-        local ok, name = pcall(function() return dt:GetRowStruct():GetFName():ToString() end)
-        if ok and name and name:find(self.ROW_STRUCT_MATCH) then
-            self.feedbackTable = dt
-            Logger:info("Pickup looks: feedback table is " .. dt:GetFullName())
-            return dt
-        end
-    end
-    Logger:warn("Pickup looks: no chest feedback DataTable found")
-    return nil
-end
-
----@return string[]
-function PickupLooks:RowNames()
-    local dt = self:FindTable()
-    if dt == nil then return {} end
-    local names = {}
-    for _, name in ipairs(dt:GetRowNames() or {}) do
-        table.insert(names, type(name) == "string" and name or name:ToString())
-    end
-    table.sort(names)
-    return names
 end
 
 ---The location id a pickup sends when looted
@@ -230,60 +198,6 @@ function PickupLooks:RefreshAll()
     for _, chest in ipairs(FindAllOf(self.CHEST_CLASS) or {}) do
         self:Apply(chest)
     end
-end
-
----The pickup closest to the player
-function PickupLooks:Nearest()
-    local pos = Characters:GetPosition()
-    if pos == nil then return nil end
-    local best, bestDist = nil, math.huge
-    for _, chest in ipairs(FindAllOf(self.CHEST_CLASS) or {}) do
-        if chest:IsValid() then
-            local loc = chest:K2_GetActorLocation()
-            local d = (loc.X - pos.X) ^ 2 + (loc.Y - pos.Y) ^ 2 + (loc.Z - pos.Z) ^ 2
-            if d < bestDist then best, bestDist = chest, d end
-        end
-    end
-    return best
-end
-
-local function say(msg)
-    Logger:info(msg)
-    pcall(function() ClientBP:PushToLogger(msg) end)
-end
-
----Debug (Ctrl+F3): shows the next feedback row on the nearest pickup
-function PickupLooks:CycleNearest()
-    local names = {}
-    for name in pairs(self.ROW_COLORS) do table.insert(names, name) end
-    table.sort(names)
-    if #names == 0 then return say("Pickup looks: no feedback rows found") end
-    local chest = self:Nearest()
-    if chest == nil then return say("Pickup looks: no pickup nearby") end
-
-    self.cycleIndex = self.cycleIndex % #names + 1
-    local name = names[self.cycleIndex]
-    if self:ApplyRow(chest, name) then
-        say(string.format("Pickup look %d/%d: %s", self.cycleIndex, #names, name))
-    else
-        say("Pickup look " .. name .. " could not be applied (see log)")
-    end
-end
-
----Debug (Ctrl+F4): logs every feedback row
-function PickupLooks:DumpTable()
-    local dt = self:FindTable()
-    if dt == nil then return say("Pickup looks: no feedback table found") end
-    for _, name in ipairs(self:RowNames()) do
-        local row = dt:FindRow(name)
-        local ok, desc = pcall(function()
-            local c = row.FXColor_4_863F4CE04C76F3EE8B2605A019D97AF8
-            return string.format("type %d, fx color (%.2f, %.2f, %.2f)",
-                row.ItemType_20_FDE67EEA4C60DB45C413E8BF19C3F900, c.R, c.G, c.B)
-        end)
-        Logger:info(string.format("Pickup look row %s: %s", name, ok and desc or tostring(desc)))
-    end
-    say(string.format("Pickup looks: %d rows written to the log", #self:RowNames()))
 end
 
 return PickupLooks

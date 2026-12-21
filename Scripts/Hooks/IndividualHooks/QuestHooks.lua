@@ -48,7 +48,6 @@ function QuestHooks:Register(hookManager)
             end
 
             -- Auto-complete forced camps
-            --TODO: Seems to not work for Post SM
             if objectiveName == CONSTANTS.QUEST.FORCED_CAMPS.POST_SPRING_MEADOWS and statusValue == QUEST_STATUS.STARTED then
                 Quests:SetObjectiveStatus(CONSTANTS.QUEST.FORCED_CAMPS.QUEST_NAME,
                                           CONSTANTS.QUEST.FORCED_CAMPS.POST_SPRING_MEADOWS,

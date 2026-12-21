@@ -172,20 +172,6 @@ function Storage:UnlockCharacter(characterName)
     return self:Set("characters", characters)
 end
 
----Lock a character (set to false)
----@param characterName string Character name
----@return boolean success True if character was locked
-function Storage:LockCharacter(characterName)
-    local characters = self:Get("characters")
-    if characters[characterName] == nil then
-        Logger:error("Unknown character: " .. characterName)
-        return false
-    end
-
-    characters[characterName] = false
-    return self:Set("characters", characters)
-end
-
 ---Check if a character is unlocked
 ---@param characterName string Character name
 ---@return boolean unlocked True if character is unlocked
