@@ -1,23 +1,12 @@
+local Cached = require("Utils.Cached")
 ---@class Save
 local Save = {}
 
 local BluePrintName = "BP_SaveManager_C"
 
----comment
----@return nil | UBP_SaveManager_C
-function Save:GetManager()
-    local savemanager = FindAllOf(CONSTANTS.BLUEPRINT.SAVE_MANAGER)
-    if savemanager == nil or not savemanager:IsValid() then
-        Logger:error("Impossible to save: SaveManager nil")
-        return nil
-    end
-
-    return savemanager
-end
-
 function Save:SaveGame()
     ExecuteInGameThread(function()
-        local savemanager = FindFirstOf(CONSTANTS.BLUEPRINT.SAVE_MANAGER)
+        local savemanager = Cached.First(CONSTANTS.BLUEPRINT.SAVE_MANAGER)
         if savemanager == nil or not savemanager:IsValid() then
             Logger:error("Impossible to save: SaveManager nil")
             return
@@ -31,7 +20,7 @@ end
 ---@param boolean_value boolean
 function Save:WriteFlagByName(flag_name, boolean_value)
     ---@type UBP_jRPG_GI_Custom_C
-    local GI = FindFirstOf(CONSTANTS.BLUEPRINT.GI_CUSTOM) 
+    local GI = Cached.First(CONSTANTS.BLUEPRINT.GI_CUSTOM) 
     if GI == nil then return false end
 
     RuntimeState:QueueNamedIdWrite(flag_name, boolean_value)

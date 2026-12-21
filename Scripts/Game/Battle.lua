@@ -1,10 +1,11 @@
+local Cached = require("Utils.Cached")
 ---@class Battle
 local Battle = {}
 
 ---Return the Battle manager
 ---@return UAC_jRPG_BattleManager_C | nil
 function Battle:GetManager()
-    local manager = FindFirstOf(CONSTANTS.BLUEPRINT.BATTLE_MANAGER) ---@cast manager UAC_jRPG_BattleManager_C
+    local manager = Cached.First(CONSTANTS.BLUEPRINT.BATTLE_MANAGER) ---@cast manager UAC_jRPG_BattleManager_C
     
     if manager ~= nil and manager:IsValid() then
         return manager
@@ -134,7 +135,7 @@ end
 ---@return UAC_jRPG_CharacterBattleStats_C[]
 function Battle:PartyStats()
     local stats = {}
-    local bm = FindFirstOf(CONSTANTS.BLUEPRINT.BATTLE_MANAGER) ---@cast bm UAC_jRPG_BattleManager_C
+    local bm = Cached.First(CONSTANTS.BLUEPRINT.BATTLE_MANAGER) ---@cast bm UAC_jRPG_BattleManager_C
     if bm == nil or not bm:IsValid() then return stats end
 
     bm.PlayerCharacters:ForEach(function(_, element)

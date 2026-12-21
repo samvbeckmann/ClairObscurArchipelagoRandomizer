@@ -1,10 +1,11 @@
+local Cached = require("Utils.Cached")
 ---@class Capacities
 local Capacities = {}
 
 ---Return the Exploration Progression manager
 ---@return UBP_ExplorationProgressionSystem_C | nil
 function Capacities:GetManager()
-    local ExplorationProgression = FindFirstOf(CONSTANTS.BLUEPRINT.EXPLORATION_SYSTEM) ---@cast ExplorationProgression UBP_ExplorationProgressionSystem_C
+    local ExplorationProgression = Cached.First(CONSTANTS.BLUEPRINT.EXPLORATION_SYSTEM) ---@cast ExplorationProgression UBP_ExplorationProgressionSystem_C
     if ExplorationProgression ~= nil and ExplorationProgression:IsValid() then
         return ExplorationProgression
     else

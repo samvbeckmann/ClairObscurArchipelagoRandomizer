@@ -1,10 +1,11 @@
+local Cached = require("Utils.Cached")
 ---@class Characters
 local Characters = {}
 
 --- Return the Characters manager
 ---@return UAC_jRPG_CharactersManager_C | nil
 function Characters:GetManager()
-    local manager = FindFirstOf(CONSTANTS.BLUEPRINT.CHARACTERS_MANAGER) ---@cast manager UAC_jRPG_CharactersManager_C
+    local manager = Cached.First(CONSTANTS.BLUEPRINT.CHARACTERS_MANAGER) ---@cast manager UAC_jRPG_CharactersManager_C
 
     if manager ~= nil and manager:IsValid() then
         return manager
@@ -24,6 +25,8 @@ function Characters:AddCharacter(name)
     local fname = FName(name)
     AddingCharacterFromArchipelago = true
     ClientBP:CallHelper("AddCharacterToCollectionFromHardcodedName", fname, found, struct)
+    -- A new character brings its own character data: the next lookup must see it
+    Cached.all[CONSTANTS.BLUEPRINT.CHARACTERS_DATA] = nil
 end
 
 function Characters:AddEveryone()
@@ -36,7 +39,7 @@ function Characters:AddEveryone()
 
 
     Logger:info("Setting everyone to level 1...")
-    local char_data = FindAllOf(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
+    local char_data = Cached.All(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
     if char_data == nil then return end
     for _, char in ipairs(char_data) do
         Logger:callMethod(char, "SetLevel", 1)
@@ -48,7 +51,7 @@ end
 ---@param amount integer
 ---@return string[] raised ids of the characters that got the points
 function Characters:AddLuminaPoints(amount)
-    local char_data = FindAllOf(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
+    local char_data = Cached.All(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
     return self.AddLuminaPointsTo(char_data or {}, amount, CONSTANTS.CHARACTERS.BY_ID)
 end
 
@@ -79,7 +82,7 @@ function Characters:EnableCharacter(name)
     local level_char = maxlevel > 5 and maxlevel - 5 or maxlevel
     local helper = self:GetManager() ---@cast helper UAC_jRPG_CharactersManager_C
 
-    local char_data = FindAllOf(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
+    local char_data = Cached.All(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
     if char_data == nil then return end
 
     for _, char in ipairs(char_data) do
@@ -93,7 +96,7 @@ function Characters:EnableCharacter(name)
 end
 
 function Characters:ModifyCollectionIfNeeded()
-    local char_data = FindAllOf(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
+    local char_data = Cached.All(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
     if char_data == nil then return end
 
     for _, char in ipairs(char_data) do
@@ -108,7 +111,7 @@ function Characters:ModifyCollectionIfNeeded()
 end
 
 function Characters:SetExcludedCharacterByName(name, locked)
-    local char_data = FindAllOf(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
+    local char_data = Cached.All(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
     if char_data == nil then return end
 
     for _, char in ipairs(char_data) do
@@ -122,7 +125,7 @@ end
 local MAX_PARTY = 3
  
 function Characters:ModifyPartyIfNeeded()
-    local helper = FindFirstOf(CONSTANTS.BLUEPRINT.GI_CUSTOM) ---@cast helper UBP_jRPG_GI_Custom_C
+    local helper = Cached.First(CONSTANTS.BLUEPRINT.GI_CUSTOM) ---@cast helper UBP_jRPG_GI_Custom_C
     if not helper or not helper:IsValid() then return end
  
     local locked_in_party = {}
@@ -259,7 +262,7 @@ end
 --- Get the max level of all characters
 --- @return integer
 function Characters:GetMaxLevel()
-    local char_data = FindAllOf(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
+    local char_data = Cached.All(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
     if char_data == nil then return 1 end
 
     local max = 1;
@@ -287,7 +290,7 @@ local worldCharacter = nil
 function Characters:GetPosition()
     local manager = worldCharacter
     if manager == nil or not manager:IsValid() then
-        manager = FindFirstOf(CONSTANTS.BLUEPRINT.CHARACTER_WORLD) ---@type ABP_jRPG_Character_World_C
+        manager = Cached.First(CONSTANTS.BLUEPRINT.CHARACTER_WORLD) ---@type ABP_jRPG_Character_World_C
         worldCharacter = manager
     end
 
