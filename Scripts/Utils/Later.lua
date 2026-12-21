@@ -28,6 +28,7 @@ end
 ---Advances the clock one step and runs what is due; a callback that queues more waits for a later run
 function Later.Run()
     Later.now = Later.now + Later.STEP_MS
+    if Later.tasks[1] == nil then return end -- nothing queued: no tables built 20 times a second
     local due, kept = {}, {}
     for _, task in ipairs(Later.tasks) do
         if task.due <= Later.now then table.insert(due, task) else table.insert(kept, task) end
