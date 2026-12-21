@@ -49,7 +49,6 @@
     {
         "internal_name": "Chest_AncientSanctuary_6",
         "name": "Ancient Sanctuary: Entrance - Across bridge",
-        "legacy_name": "Ancient Sanctuary or Forgotten Battlefield: Entrance - Across bridge or Fort Ruins - In left ruins near dead end",
         "location": "Ancient Sanctuary",
         "original_item": "JumpRecovery",
         "condition": {},
@@ -769,7 +768,6 @@
     {
         "internal_name": "Chest_ForgottenBattlefield_3",
         "name": "Forgotten Battlefield: Fort Ruins - In left ruins near dead end",
-        "legacy_name": "Ancient Sanctuary or Forgotten Battlefield: Entrance - Across bridge or Fort Ruins - In left ruins near dead end",
         "location": "Forgotten Battlefield",
         "original_item": "ChromaPack_ExtraLarge",
         "condition": {
@@ -3672,7 +3670,6 @@
     {
         "internal_name": "Chest_SmallLevel_Visages_1",
         "name": "Isle of the Eyes: Behind the giant head statue",
-        "legacy_name": "Isle of the Eyes: Item 1",
         "location": "Isle of the Eyes",
         "original_item": "Consumable_LuminaPoint",
         "condition": {},
@@ -3682,7 +3679,6 @@
     {
         "internal_name": "Chest_SmallLevel_Reacher_1",
         "name": "The Crows: Item",
-        "legacy_name": "Isle of the Eyes - The Crows: Item 2 or Item",
         "location": "Small Level Reacher",
         "original_item": "Consumable_LuminaPoint",
         "condition": {},
@@ -5148,7 +5144,6 @@
     {
         "internal_name": "Chest_Generic_Chroma",
         "name": "Esquies Nest: Get Outta My Way! - Go right from Sunniso",
-        "legacy_name": "Esquie's Nest or Monolith: Get Outta My Way! - Go right from Sunniso or Tainted Lumiere - Left before Expedition Flag",
         "location": "Esquies Nest",
         "original_item": "ChromaPack_Large",
         "condition": {},
@@ -5167,7 +5162,6 @@
     {
         "internal_name": "Chest_Generic_Chroma",
         "name": "Monolith: Tainted Lumiere - Left before Expedition Flag",
-        "legacy_name": "Esquie's Nest or Monolith: Get Outta My Way! - Go right from Sunniso or Tainted Lumiere - Left before Expedition Flag",
         "location": "The Monolith",
         "original_item": "ChromaPack_Large",
         "condition": {},
@@ -7636,7 +7630,6 @@
     },
     {
         "name": "Manor: Journal - Unknown (Renoir's Atelier)",
-        "legacy_name": "The Canvas: Journal - Unknown (Sirene)",
         "internal_name": "Journal_RenoirReacher",
         "location": "Manor",
         "original_item": "Journal_RenoirReacher",
@@ -8079,7 +8072,6 @@
     {
         "internal_name": "Chest_Lumiere_45",
         "name": "Lumiere (Act 3): Entrance - In boxes 2",
-        "legacy_name": "Lumiere (Act 3): Entrance - In boxes",
         "location": "Lumiere",
         "original_item": "ChromaPack_Large",
         "condition": {},
