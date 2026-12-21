@@ -1,3 +1,4 @@
+local Dump = require("Utils.TableHelpers").Dump
 ---Item Receiver
 ---Handles reception and processing of items from Archipelago
 local CapacityHandler = require("Archipelago.Effects.CapacityHandler")

@@ -23,7 +23,6 @@ function Characters:AddCharacter(name)
     local found = {}
     local struct = {} 
     local fname = FName(name)
-    AddingCharacterFromArchipelago = true
     ClientBP:CallHelper("AddCharacterToCollectionFromHardcodedName", fname, found, struct)
     -- A new character brings its own character data: the next lookup must see it
     Cached.all[CONSTANTS.BLUEPRINT.CHARACTERS_DATA] = nil

@@ -12,8 +12,6 @@ local boundWithSeed = false -- logFile was named after the seed, not "no-seed"
 local queue = {}
 local writing = false
 
-CONCURRENT_LOG_HITS = 0
-local depth = 0
 
 
 local os_date, io_open, table_concat = os.date, io.open, table.concat
@@ -156,8 +154,6 @@ end
 local function writeLine(level, line)
     if level < Logger.level then return end
 
-    depth = depth + 1
-    if depth > 1 then CONCURRENT_LOG_HITS = CONCURRENT_LOG_HITS + 1 end
     queue[#queue + 1] = os_date("[%d-%m-%Y %H:%M:%S] ") .. line .. "\n"
     if logFile == nil then
         Debug.print("LOGGER: " .. line)
@@ -166,8 +162,6 @@ local function writeLine(level, line)
     else
         flush()
     end
-
-    depth = depth - 1
 end
 
 -- Public API

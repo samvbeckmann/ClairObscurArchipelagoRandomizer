@@ -1,3 +1,4 @@
+local TableHelpers = require("Utils.TableHelpers")
 --- Mutable runtime state, shared between the mod and its hooks
 ---@class RuntimeState
 local RuntimeState = {
@@ -24,7 +25,7 @@ local RuntimeState = {
 function RuntimeState:AsModCall(function_name, fn)
     table.insert(self.mods_calls, function_name)
     local ok, err = pcall(fn)
-    Remove(self.mods_calls, function_name)
+    TableHelpers.Remove(self.mods_calls, function_name)
 
     if not ok then
         Logger:error("Mod call failed [" .. function_name .. "]: " .. tostring(err))
@@ -35,7 +36,7 @@ end
 ---@param function_name string
 ---@return boolean
 function RuntimeState:IsModCall(function_name)
-    return Contains(self.mods_calls, function_name)
+    return TableHelpers.Contains(self.mods_calls, function_name)
 end
 
 ---Add the flag_name NID and it's value to the current list to write it into the NID states

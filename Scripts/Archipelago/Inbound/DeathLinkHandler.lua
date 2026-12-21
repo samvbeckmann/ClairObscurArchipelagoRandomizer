@@ -1,3 +1,4 @@
+local Dump = require("Utils.TableHelpers").Dump
 ---@class DeathLinkHandler
 local DeathLinkHandler = {}
 

@@ -44,10 +44,8 @@ test("the level name comes from the game instance's world, without a player cont
     local gi = object({ GetWorld = function() return world end })
     withObjects({ GI = gi }, function()
         UEHelpers = { GetWorld = function() error("searched every object") end }
-        local trim = Trim
-        Trim = Trim or function(text) return (text:gsub("^%s+", ""):gsub("%s+$", "")) end
         equal(ClientBP:GetLevelName(), "Level_WorldMap_Main_V2")
-        UEHelpers, Trim = nil, trim
+        UEHelpers = nil
         gi.valid = false
     end)
 end)
