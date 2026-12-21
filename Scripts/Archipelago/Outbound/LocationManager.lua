@@ -235,7 +235,7 @@ function LocationManager:HandleMultipleLocations(location_name, locations_data)
         Logger:warn(("Ambiguous location %q in %s: no match, falling back to %q")
             :format(location_name, level_name, locations_data[1].name))
     else
-        Logger:info(("Ambiguous location %q in %s -> %q"):format(location_name, level_name, res.name))
+        Logger:debug(("Ambiguous location %q in %s -> %q"):format(location_name, level_name, res.name))
     end
 
     return res or locations_data[1]

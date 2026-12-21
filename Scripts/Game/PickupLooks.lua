@@ -173,7 +173,7 @@ function PickupLooks:NoteGreen(rowName, id)
     local why = rowName == nil and "no row name"
         or id == nil and "not a location of this seed"
         or "not scouted (checked, or the server's reply hasn't come)"
-    Logger:info(("Pickup looks: %s stays green: %s"):format(key, why))
+    Logger:debug(("Pickup looks: %s stays green: %s"):format(key, why))
 end
 
 ---Gives a pickup a row's glow color

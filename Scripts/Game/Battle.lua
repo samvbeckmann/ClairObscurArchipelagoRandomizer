@@ -7,7 +7,6 @@ function Battle:GetManager()
     local manager = FindFirstOf(CONSTANTS.BLUEPRINT.BATTLE_MANAGER) ---@cast manager UAC_jRPG_BattleManager_C
     
     if manager ~= nil and manager:IsValid() then
-        Logger:info("Retrieving Battle manager succeeds")
         return manager
     else
         Logger:error("Retrieving Battle manager fails")

@@ -7,7 +7,6 @@ function Characters:GetManager()
     local manager = FindFirstOf(CONSTANTS.BLUEPRINT.CHARACTERS_MANAGER) ---@cast manager UAC_jRPG_CharactersManager_C
 
     if manager ~= nil and manager:IsValid() then
-        Logger:info("Retrieving Characters manager succeeds")
         return manager
     else
         Logger:error("Retrieving Characters manager fails")

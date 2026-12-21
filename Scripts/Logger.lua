@@ -1,7 +1,8 @@
 ---@class Logger
 local Logger = {}
 Logger.LEVELS = { DEBUG = 1, INFO = 2, WARN = 3, ERROR = 4 }
-Logger.level = Logger.LEVELS.DEBUG -- Unstable so we debug everything
+-- INFO keeps the log readable and cheap; set Logger.level = Logger.LEVELS.DEBUG (console: ap_debug) to diagnose
+Logger.level = Logger.LEVELS.INFO
 
 
 local log_dir = "../../Content/Paks/LogicMods/ClairObscurRandomizer_data/Logs"
@@ -185,7 +186,20 @@ function Logger:error(msg)
 end
 
 function Logger:debug(msg)
+    if Logger.LEVELS.DEBUG < Logger.level then return end
     writeLine(Logger.LEVELS.DEBUG, "[DEBUG] " .. tostring(msg))
+end
+
+---Keys already logged by warnOnce this session
+Logger.said = {}
+
+---A warning that would repeat every time its code runs: logged once per session and key
+---@param key string
+---@param msg any
+function Logger:warnOnce(key, msg)
+    if Logger.said[key] then return end
+    Logger.said[key] = true
+    self:warn(msg)
 end
 
 function Logger:startSession()
