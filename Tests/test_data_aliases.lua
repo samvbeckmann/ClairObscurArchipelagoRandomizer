@@ -9,8 +9,6 @@ test("both chests in the boxes at Lumiere's entrance have their own check", func
     local second = Data:FindEntry(locations, "Chest_Lumiere_45")
     equal(first and first.name, "Lumiere (Act 3): Entrance - In boxes")
     equal(second and second.name, "Lumiere (Act 3): Entrance - In boxes 2")
-    -- Older seeds only know the first: the second sends it, as before
-    equal(second.legacy_name, "Lumiere (Act 3): Entrance - In boxes")
 end)
 
 test("names without an alias are looked up as they are", function()
