@@ -1,3 +1,4 @@
+local Dump = require("Utils.TableHelpers").Dump
 local Cached = require("Utils.Cached")
 ---Outfits and hairstyles shuffled into the item pool (cosmetic_shuffle option)
 ---Only the cosmetics listed in the slot data are shuffled: the game must not give those on its own

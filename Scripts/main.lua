@@ -23,7 +23,7 @@ ClientBP     = require "Game.ClientBP"
 Battle       = require "Game.Battle"
 CONSTANTS    = require "Constants.index"
 Utils        = require "Utils.index"
-Commands     = require "Commands"
+local Commands = require "Commands"
 Regions      = require "Constants.RegionConstants"
 RuntimeState = require "RuntimeState"
 Options      = require "Archipelago.Options"
@@ -40,10 +40,6 @@ EscapeToContinent = require "Game.EscapeToContinent"
 
 UEHelpers    = require "UEHelpers"
 
-Dump = Utils.TableHelper.Dump
-Contains = Utils.TableHelper.Contains
-Trim = Utils.StringHelper.Trim
-Remove = Utils.TableHelper.Remove
 
 
 Archipelago          = require "Archipelago"
@@ -52,8 +48,6 @@ Archipelago.apSystem = ArchipelagoSystem
 
 Commands:RegisterKeybinds()
 
--- And maybe the party issues in act 3 ? there is one iirc
-AddingCharacterFromArchipelago = false
 
 RegisterCustomEvent("ConnectButtonPressed", function(Context, settings)
    local ap_settings = settings:get() ---@type FS_AP_Settings

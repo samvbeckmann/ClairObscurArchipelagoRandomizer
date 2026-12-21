@@ -1,3 +1,4 @@
+local Trim = require("Utils.StringHelpers").Trim
 ---@class ClientBP
 local ClientBP = {}
 

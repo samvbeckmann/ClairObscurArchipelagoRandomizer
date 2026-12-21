@@ -9,8 +9,3 @@ Debug = { print = noop }
 
 JSON = require("Utils.json")
 Utils = require("Utils.index")
-
-Dump = Utils.TableHelper.Dump
-Contains = Utils.TableHelper.Contains
-Trim = Utils.StringHelper.Trim
-Remove = Utils.TableHelper.Remove

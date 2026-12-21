@@ -1,3 +1,4 @@
+local Dump = require("Utils.TableHelpers").Dump
 ---Manages persistent game state with schema-based validation
 local StorageSchema = require("Storage.StorageSchema")
 local dirty = false

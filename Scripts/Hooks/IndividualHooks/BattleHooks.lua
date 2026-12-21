@@ -89,7 +89,6 @@ function BattleHooks:OnBattleVictory()
             if canUnlock and charName then
                 if not Storage:IsCharacterUnlocked(charName) then
                     Logger:info("Unlocking character: " .. charName)
-                    AddingCharacterFromArchipelago = true
                     Characters:EnableCharacter(charName)
                     Storage:UnlockCharacter(charName)
                     Storage:Update("BattleHooks:OnBattleEndVictory")
