@@ -49,7 +49,6 @@ function Inventory:SpendGold(amount)
     Logger:callMethod(playerInventory, "TrySpendGold", amount, "Archipelago", {})
 end
 
---- TODO: Modify lootcontext
 function Inventory:AddItem(itemName, amount, item_level)
     --- @class UAC_jRPG_InventoryManager_C
     local playerInventory = Inventory:GetInventoryManager()

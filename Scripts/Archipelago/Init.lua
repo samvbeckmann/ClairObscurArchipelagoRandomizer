@@ -81,7 +81,6 @@ function ArchipelagoSystem:Initialize()
     return self
 end
 
---TODO: return true when ap is disconnected 
 function ArchipelagoSystem:SetupPollingLoop()
     local pollTicks = 0
     local pollHandle
@@ -157,7 +156,7 @@ end
 function ArchipelagoSystem:SetConnectionConfig(host, port, slot, password, deathlink)
     self.config:SetConnection(host, port, slot, password, deathlink)
 
-    -- Update Archipelago legacy reference
+    -- Battle hooks read death link from Archipelago
     if Archipelago then
         Archipelago.death_link = deathlink
     end
