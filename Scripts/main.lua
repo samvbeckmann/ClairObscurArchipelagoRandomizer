@@ -2,6 +2,14 @@ Logger       = require "Logger"
 Profiler     = require "Utils.Profiler"
 Later        = require "Utils.Later"
 Later.Install()
+-- Game console (~): "ap_debug" turns detailed logging on or off for this session
+pcall(RegisterConsoleCommandHandler, "ap_debug", function(_, _, output)
+    local on = Logger.level ~= Logger.LEVELS.DEBUG
+    Logger.level = on and Logger.LEVELS.DEBUG or Logger.LEVELS.INFO
+    Logger:info("Detailed logging " .. (on and "on" or "off"))
+    if output then pcall(output.Log, output, "Archipelago detailed logging " .. (on and "on" or "off")) end
+    return true
+end)
 Hooks        = require "Hooks.index"
 Data         = require "Data"
 Debug        = require "Archipelago.Debug"

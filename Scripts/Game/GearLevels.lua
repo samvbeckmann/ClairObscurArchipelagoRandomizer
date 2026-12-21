@@ -122,7 +122,8 @@ function GearLevels:ApplyAll()
         if not ok then Logger:error("GearLevels:ApplyAll " .. tostring(err)) end
     end)
 
-    Logger:info(("Gear levels: weapons %d (%d upgrades), pictos %d (%d upgrades), %d changed")
+    local log = changed > 0 and Logger.info or Logger.debug
+    log(Logger, ("Gear levels: weapons %d (%d upgrades), pictos %d (%d upgrades), %d changed")
         :format(targets[self.WEAPON], self:Count(self.WEAPON), targets[self.PICTOS], self:Count(self.PICTOS), changed))
     return changed
 end

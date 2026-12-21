@@ -480,7 +480,7 @@ function APClient:GetCheckedLocations()
     end
 
     if self.client.get_checked_locations == nil then
-        self.logger:warn("get_checked_locations missing from apclientpp, server side check skipped")
+        self.logger:warnOnce("get_checked_locations", "get_checked_locations missing from apclientpp, server side check skipped")
         return nil
     end
 

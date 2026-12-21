@@ -43,3 +43,20 @@ test("the log is named once, but a no-seed log gets the seed's name when the see
     equal(Logger.ShouldBind(true, true, "456"), false)
     equal(Logger.ShouldBind(true, true, nil), false)
 end)
+
+test("a repeating warning is logged once per key", function()
+    local warned = {}
+    local saved = Logger.warn
+    Logger.warn = function(_, msg) table.insert(warned, msg) end
+    Logger.said = {}
+    Logger:warnOnce("a", "first")
+    Logger:warnOnce("a", "again")
+    Logger:warnOnce("b", "other")
+    Logger.warn = saved
+    Logger.said = {}
+    equal(table.concat(warned, ","), "first,other")
+end)
+
+test("the log defaults to INFO, leaving debug lines out", function()
+    equal(Logger.level, Logger.LEVELS.INFO)
+end)

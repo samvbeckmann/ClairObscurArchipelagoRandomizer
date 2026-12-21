@@ -185,7 +185,7 @@ function ShopHooks:ModifyDatatable(state)
             local datatable_location = "/Game/Gameplay/Inventory/Merchant/Merchants_Content_DT/" .. shop.datatable
             local datatable = StaticFindObject(datatable_location) ---@cast datatable UDataTable
             if datatable == nil or not datatable:IsValid() then 
-                Logger:warn("Datatable is nil or not valid: " .. datatable_location)
+                Logger:warnOnce(datatable_location, "Datatable is nil or not valid: " .. datatable_location)
                 goto next_shop_data
             end
 

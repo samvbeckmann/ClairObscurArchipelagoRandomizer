@@ -6,7 +6,6 @@ local Capacities = {}
 function Capacities:GetManager()
     local ExplorationProgression = FindFirstOf(CONSTANTS.BLUEPRINT.EXPLORATION_SYSTEM) ---@cast ExplorationProgression UBP_ExplorationProgressionSystem_C
     if ExplorationProgression ~= nil and ExplorationProgression:IsValid() then
-        Logger:info("Retrieving Exploration Progression manager succeeds")
         return ExplorationProgression
     else
         Logger:error("Retrieving Exploration Progression manager fails")
