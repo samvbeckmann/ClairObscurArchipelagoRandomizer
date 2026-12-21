@@ -136,10 +136,6 @@ function ClientBP:FeetTrap()
     self:CallHelper("FeetTrap")
 end
 
-function ClientBP:IsLevel(name)
-    return self:GetLevelName() == name
-end
-
 function ClientBP:GetLevelName()
     local now = os.clock()
     if now - cachedLevelNameAt < LEVEL_NAME_TTL then

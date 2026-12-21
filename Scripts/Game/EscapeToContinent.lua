@@ -320,24 +320,6 @@ local function close_menu(menu)
     end
 end
 
----Close the pause menu, then run `travel(library, context)` on the game thread
----@param menu UWBP_PauseMenu_C|nil
----@param travel fun(library: UObject, context: UObject)
-local function travel_after_menu(menu, travel)
-    local library = StaticFindObject(FUNCTION_LIBRARY)
-    if not valid(library) then
-        Logger:error("Escape to Continent: function library not found")
-        return
-    end
-
-    local context = menu or UEHelpers.GetPlayerController()
-    if valid(menu) then close_menu(menu) end
-
-    ExecuteWithDelay(250, function()
-        ExecuteInGameThread(function() travel(library, context) end)
-    end)
-end
-
 ---Close the pause menu and travel to the current area's spot on the world map
 ---@param menu UWBP_PauseMenu_C|nil
 function EscapeToContinent:Escape(menu)
