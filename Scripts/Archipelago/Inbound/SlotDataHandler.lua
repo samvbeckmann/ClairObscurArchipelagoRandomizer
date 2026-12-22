@@ -11,8 +11,6 @@ local SlotDataHandler = {}
 function SlotDataHandler:Handle(slotData)
     Logger:info("Processing slot data...")
 
-    -- Mark as connected
-    Archipelago.hasConnectedPrior = true
     Archipelago.trying_to_connect = false
     
     -- Process slot data
