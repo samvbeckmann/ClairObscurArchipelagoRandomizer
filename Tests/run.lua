@@ -36,5 +36,6 @@ require("test_feed_text")
 require("test_feed_fade")
 require("test_later")
 require("test_cached")
+require("test_reconnect")
 
 require("runner").report()
