@@ -8056,7 +8056,7 @@
         "name": "Spring Meadows: Jar - Give the Resin",
         "location": "Spring Meadows",
         "original_item": "HealingTint_Shard",
-        "condition": {"Resin": 1},
+        "condition": {"Resin": 1, "Free Aim": 1},
         "type": "Quest Reward",
         "id": 870
     },
