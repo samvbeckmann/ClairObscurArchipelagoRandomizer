@@ -1,13 +1,15 @@
 ---Flag Sync
 ---Sends unlocked expedition flags to the data storage key PopTracker watches ("<player>-coe33-flags").
----The save data only lists flags as of the last save, so flags unlocked since then are kept here
----and sent with it as soon as they are unlocked.
+---The unlocked flags are read from the game instance, not found by searching every object: a search during a
+---save can crash UE4SS. Flags unlocked since the last save are also kept here, in case its list lags behind.
 
 ---@class FlagSync
 local FlagSync = {}
 
 ---Flags unlocked since the last save, by level: { [level] = { "Entry", ... } }
 FlagSync.pending = {}
+---The flags last sent, in the same form
+FlagSync.sent = {}
 
 ---The part of a spawn point tag the tracker uses: "Level.SpawnPoint.SpringMeadows.Entry" -> "Entry"
 ---@param tagname string
@@ -65,10 +67,10 @@ function FlagSync.Prune(pending, saved)
     end
 end
 
----Reads the flags in the save data
----@param data UBP_SaveGameData_C|nil
+---Reads the unlocked flags
+---@param data UBP_jRPG_GI_Custom_C|nil
 ---@return table
-function FlagSync.FromSaveData(data)
+function FlagSync.FromGame(data)
     local flags = {}
     if data == nil or not data:IsValid() then return flags end
 
@@ -88,6 +90,7 @@ end
 ---@param flags table
 function FlagSync:Send(flags)
     if not Archipelago:IsConnected() then return end
+    self.sent = flags
 
     local playerInfo = Archipelago:GetClient():GetPlayerInfo()
     Archipelago:GetClient():SetDataStorage(
@@ -99,9 +102,9 @@ function FlagSync:Send(flags)
 end
 
 ---The game saved: send what the save has, plus anything it doesn't have yet
----@param data UBP_SaveGameData_C
+---@param data UBP_jRPG_GI_Custom_C|nil
 function FlagSync:OnSave(data)
-    local saved = self.FromSaveData(data)
+    local saved = self.FromGame(data)
     self.Prune(self.pending, saved)
     self:Send(self.Merge(saved, self.pending))
 end
@@ -113,8 +116,8 @@ function FlagSync:OnUnlock(level, tagname)
     local name = self.ShortName(tagname)
     if level == nil or level == "" or name == nil then return end
 
-    local saved = self.FromSaveData(FindFirstOf(CONSTANTS.BLUEPRINT.SAVE_GAME_DATA))
-    if self.Has(saved, level, name) or not self.Add(self.pending, level, name) then return end
+    if self.Has(self.sent, level, name) or not self.Add(self.pending, level, name) then return end
+    local saved = self.FromGame(ClientBP:GetGameInstance())
 
     Logger:info(string.format("Flag unlocked: %s => %s", level, name))
     self:Send(self.Merge(saved, self.pending))

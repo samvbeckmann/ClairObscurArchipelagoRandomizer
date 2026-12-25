@@ -58,12 +58,6 @@ function SaveHooks:SaveGame(hookManager)
             return
         end
 
-        local data = FindFirstOf(CONSTANTS.BLUEPRINT.SAVE_GAME_DATA) ---@type UBP_SaveGameData_C
-        if not data or not data:IsValid() then
-            Logger:error("Impossible to save: SaveGameData nil")
-            return
-        end
-        
         -- The save point menu may not be loaded yet (saving without resting at a flag): registering then throws,
         -- which used to abort the rest of this save (flags, party, storage), so it's tried again next save
         -- The world map has no save point menu: skip it there (it only filled the log with errors)
@@ -82,7 +76,7 @@ function SaveHooks:SaveGame(hookManager)
         end
 
         -- Send flags for PopTracker (not stored in Storage)
-        FlagSync:OnSave(data)
+        FlagSync:OnSave(ClientBP:GetGameInstance())
 
         -- Update party and characters
         -- Characters:EnableCharactersInCollectionOnlyUnlocked()

@@ -21,7 +21,6 @@ function CharacterHooks:Register(hookManager)
 
             if isPlayableChar then
                 ClientBP:CallHelper("AddCharacterToCollectionFromSaveState", data)
-                require("Utils.Cached").all[CONSTANTS.BLUEPRINT.CHARACTERS_DATA] = nil
             end
         end,
         "Character - Save from Death"

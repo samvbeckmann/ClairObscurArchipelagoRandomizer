@@ -29,8 +29,8 @@ end
 ---Runs fn with a connected client that records what was sent, and the given save data
 local function withGame(save, fn)
     local sent = {}
-    CONSTANTS = { BLUEPRINT = { SAVE_GAME_DATA = "BP_SaveGameData_C" } }
-    FindFirstOf = function() return save end
+    ClientBP = { GetGameInstance = function() return save end }
+    FindFirstOf = function() error("searched every object") end
     Archipelago = {
         IsConnected = function() return true end,
         GetClient = function() return {
@@ -40,10 +40,10 @@ local function withGame(save, fn)
             end,
         } end,
     }
-    FlagSync.pending = {}
+    FlagSync.pending, FlagSync.sent = {}, {}
     fn(sent)
-    FlagSync.pending = {}
-    Archipelago, FindFirstOf, CONSTANTS = nil, nil, nil
+    FlagSync.pending, FlagSync.sent = {}, {}
+    Archipelago, FindFirstOf, ClientBP = nil, nil, nil
 end
 
 local function sorted(list)
@@ -69,10 +69,20 @@ test("unlocking a flag sends it at once, with the saved flags", function()
     end)
 end)
 
-test("a flag the save already has is not sent again", function()
+test("a flag already sent is not sent again", function()
+    local save = saveData({ Level_Reacher_Main_V2 = { "Level.SpawnPoint.Reacher.Entry" } })
+    withGame(save, function(sent)
+        FlagSync:OnSave(save)
+        FlagSync:OnUnlock("Level_Reacher_Main_V2", "Level.SpawnPoint.Reacher.Entry")
+        equal(#sent, 1, "a sent flag was re-sent")
+    end)
+end)
+
+test("a new flag is sent even when the game already lists it", function()
     withGame(saveData({ Level_Reacher_Main_V2 = { "Level.SpawnPoint.Reacher.Entry" } }), function(sent)
         FlagSync:OnUnlock("Level_Reacher_Main_V2", "Level.SpawnPoint.Reacher.Entry")
-        equal(#sent, 0, "a saved flag was re-sent")
+        equal(#sent, 1, "the flag was not sent")
+        equal(sorted(sent[1].ops[1].value.Level_Reacher_Main_V2), "Entry")
     end)
 end)
 
