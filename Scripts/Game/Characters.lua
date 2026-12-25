@@ -15,6 +15,23 @@ function Characters:GetManager()
     end
 end
 
+--- The data of every character in the collection, excluded ones too.
+--- Read from the game instance: searching every object for it (FindAllOf) crashed UE4SS during an autosave.
+---@return UBP_CharacterData_C[]
+function Characters:GetAllData()
+    local list = {}
+    local GI = ClientBP:GetGameInstance()
+    if GI == nil then return list end
+    local ok, err = pcall(function()
+        GI.CharactersCollection:ForEach(function(_, value)
+            local data = value:get()
+            if data ~= nil and data:IsValid() then list[#list + 1] = data end
+        end)
+    end)
+    if not ok then Logger:error("Reading the character collection failed: " .. tostring(err)) end
+    return list
+end
+
 --- Add a character to the collection
 ---@param name any
 function Characters:AddCharacter(name)
@@ -24,8 +41,6 @@ function Characters:AddCharacter(name)
     local struct = {} 
     local fname = FName(name)
     ClientBP:CallHelper("AddCharacterToCollectionFromHardcodedName", fname, found, struct)
-    -- A new character brings its own character data: the next lookup must see it
-    Cached.all[CONSTANTS.BLUEPRINT.CHARACTERS_DATA] = nil
 end
 
 function Characters:AddEveryone()
@@ -38,8 +53,7 @@ function Characters:AddEveryone()
 
 
     Logger:info("Setting everyone to level 1...")
-    local char_data = Cached.All(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
-    if char_data == nil then return end
+    local char_data = self:GetAllData()
     for _, char in ipairs(char_data) do
         Logger:callMethod(char, "SetLevel", 1)
         char.IsExcluded = true
@@ -50,8 +64,8 @@ end
 ---@param amount integer
 ---@return string[] raised ids of the characters that got the points
 function Characters:AddLuminaPoints(amount)
-    local char_data = Cached.All(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
-    return self.AddLuminaPointsTo(char_data or {}, amount, CONSTANTS.CHARACTERS.BY_ID)
+    local char_data = self:GetAllData()
+    return self.AddLuminaPointsTo(char_data, amount, CONSTANTS.CHARACTERS.BY_ID)
 end
 
 --- Raise LuminaMaxPointsFromConsumables (what using a Colour of Lumina raises) on each known character
@@ -81,8 +95,7 @@ function Characters:EnableCharacter(name)
     local level_char = maxlevel > 5 and maxlevel - 5 or maxlevel
     local helper = self:GetManager() ---@cast helper UAC_jRPG_CharactersManager_C
 
-    local char_data = Cached.All(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
-    if char_data == nil then return end
+    local char_data = self:GetAllData()
 
     for _, char in ipairs(char_data) do
         if char.HardcodedNameID:ToString() == name and char.IsExcluded then
@@ -95,8 +108,7 @@ function Characters:EnableCharacter(name)
 end
 
 function Characters:ModifyCollectionIfNeeded()
-    local char_data = Cached.All(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
-    if char_data == nil then return end
+    local char_data = self:GetAllData()
 
     for _, char in ipairs(char_data) do
         local character_name = char.HardcodedNameID:ToString()
@@ -110,8 +122,7 @@ function Characters:ModifyCollectionIfNeeded()
 end
 
 function Characters:SetExcludedCharacterByName(name, locked)
-    local char_data = Cached.All(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
-    if char_data == nil then return end
+    local char_data = self:GetAllData()
 
     for _, char in ipairs(char_data) do
         if char.HardcodedNameID:ToString() == name then
@@ -261,8 +272,7 @@ end
 --- Get the max level of all characters
 --- @return integer
 function Characters:GetMaxLevel()
-    local char_data = Cached.All(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
-    if char_data == nil then return 1 end
+    local char_data = self:GetAllData()
 
     local max = 1;
     for _, char in ipairs(char_data) do

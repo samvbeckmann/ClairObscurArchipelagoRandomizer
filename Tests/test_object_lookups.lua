@@ -65,3 +65,23 @@ test("the exploration character is looked up again only once it is gone", functi
         check(true)
     end)
 end)
+
+test("character data is read from the game instance, without searching every object", function()
+    local frey, gone, maelle = object(), object(), object()
+    gone.valid = false
+    local gi = object({ CharactersCollection = { ForEach = function(_, fn)
+        for _, data in ipairs({ frey, gone, maelle }) do fn(nil, { get = function() return data end }) end
+    end } })
+    local saved = _G.ClientBP
+    _G.ClientBP = { GetGameInstance = function() return gi end }
+    FindAllOf = function() error("searched every object") end
+    local list = Characters:GetAllData()
+    _G.ClientBP = { GetGameInstance = function() return nil end }
+    local none = Characters:GetAllData()
+    _G.ClientBP, FindAllOf = saved, nil
+
+    equal(#list, 2, "kept a destroyed character")
+    equal(list[1], frey)
+    equal(list[2], maelle)
+    equal(#none, 0)
+end)

@@ -272,8 +272,8 @@ function Cosmetics:Dress(pieces_by_id)
     local missing = {}
     for id, pieces in pairs(pieces_by_id) do missing[id] = pieces end
 
-    local char_data = Cached.All(CONSTANTS.BLUEPRINT.CHARACTERS_DATA) ---@cast char_data UBP_CharacterData_C[]
-    for _, char in ipairs(char_data or {}) do
+    local char_data = Characters:GetAllData()
+    for _, char in ipairs(char_data) do
         local id = char.HardcodedNameID:ToString()
         for _, internal_name in ipairs(pieces_by_id[id] or {}) do
             Logger:callMethod(char, "ApplyCharacterCustomizationItem", FName(internal_name))
