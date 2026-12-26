@@ -3,6 +3,7 @@ local APClient = require "Archipelago.Core.APClient"
 local EventDispatcher = require "Archipelago.Core.EventDispatcher"
 local Inbound = require "Archipelago.Inbound.index"
 local PositionSync = require "Archipelago.Outbound.PositionSync"
+local AbilityPopups = require "Game.AbilityPopups"
 local CampCharacters = require "Game.CampCharacters"
 local Assets = require "Utils.Assets"
 
@@ -124,6 +125,7 @@ function ArchipelagoSystem:SetupPollingLoop()
             NewGameSetup:Run()
         end
 
+        AbilityPopups:Disable()
         CampCharacters:Tick()
     end)
 
