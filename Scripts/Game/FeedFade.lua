@@ -74,7 +74,7 @@ function FeedFade:Tick()
     self.lines = kept
 end
 
----Seconds the feed takes to slide down when a new line appears on top
+---Seconds the feed takes to slide up when a new line appears at the bottom
 FeedFade.SLIDE = 0.2
 ---Milliseconds between slide frames
 FeedFade.FRAME_MS = 16
@@ -91,7 +91,7 @@ function FeedFade.Ease(t)
     return 1 - (1 - t) ^ 3
 end
 
----Feed offset (px, negative is up) at progress t of a slide that started at `from`
+---Feed offset (px, positive is down) at progress t of a slide that started at `from`
 ---@param from number
 ---@param t number
 ---@return number
@@ -130,8 +130,9 @@ function FeedFade:SlideFrame()
     return false
 end
 
----Slides the feed down into place after a new line was added on top (call right after adding it).
----The feed is first moved up by the new line's height, then eases back to where it now belongs.
+---Slides the feed up into place after a new line was added at the bottom (call right after adding it).
+---The layout has already pushed the older lines up: the feed is first moved down by the new line's height, so they
+---start where they were, then eases back to where it now belongs.
 function FeedFade:SlideIn()
     local newest = self.lines[#self.lines]
     if newest == nil or newest.born ~= self.clock or #self.lines < 2 then return end
@@ -140,9 +141,9 @@ function FeedFade:SlideIn()
     local h = LineHeight(newest.widget)
     if h == nil then return end
     local current = self.slide and FeedFade.Offset(self.slide.from, self.slide.t) or 0
-    self.slide = { box = box, line = newest.widget, from = current - h, t = 0 }
+    self.slide = { box = box, line = newest.widget, from = current + h, t = 0 }
     pcall(function()
-        box:SetRenderTranslation({ X = 0.0, Y = current - h })
+        box:SetRenderTranslation({ X = 0.0, Y = current + h })
         newest.widget:SetRenderOpacity(0.0)
     end)
     self:StartSlideLoop()
