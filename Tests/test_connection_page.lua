@@ -17,6 +17,7 @@ local function widget(class, fields)
     self.GetClass = function() return { GetFName = function() return str(class) end } end
     self.SetIsEnabled = function(w, value) w.enabled = value end
     self.SetNavigationRuleExplicit = function(w, direction, to) w.nav[direction] = to end
+    self.SetNavigationRuleBase = function(w, direction, rule) w.nav[direction] = rule end
     self.SetFocus = function(w) w.focused = (w.focused or 0) + 1 end
     return self
 end
@@ -24,7 +25,15 @@ end
 ---Runs fn with a main menu holding the page, its delayed calls queued in `later`
 local function with_page(host, fn)
     local menu = widget("WBP_MM_MainMenu_C", { shown = {}, returned = 0 })
-    menu.TitleScreen = widget("WBP_MM_TitleScreen_C", { SettingsButton = widget("WBP_BaseButton_C") })
+    local function title_button(class, hides, opacity)
+        return widget(class, { HideBackgroundWhenNotFocused = hides, ContentNegativeRetainer = {},
+            Background = { opacity = opacity, GetRenderOpacity = function(b) return b.opacity end,
+                SetRenderOpacity = function(b, value) b.opacity = value end } })
+    end
+    local settings, ours = title_button("WBP_BaseButton_C", true, 0), title_button("WBP_MainMenuArchipelago_C", false, 1)
+    menu.ours = ours
+    menu.TitleScreen = widget("WBP_MM_TitleScreen_C", { SettingsButton = settings, ButtonsBox = {
+        GetChildrenCount = function() return 2 end, GetChildAt = function(_, i) return i == 0 and settings or ours end } })
     menu.SetActiveWidgetInSwitcher = function(m, w) m.active = w; table.insert(m.shown, w) end
     menu.BackToTitle = function(m) m.returned = m.returned + 1; m.active = m.TitleScreen end
     menu.active = menu.TitleScreen
@@ -42,7 +51,9 @@ local function with_page(host, fn)
             IsChecked = function(c) return c.on end, SetIsChecked = function(c, value) c.on = value end }),
     })
     for name, text in pairs({ EditableTB_Host = host, EditableTB_Slot = "Mal", EditableTB_password = "" }) do
-        page[name] = widget("EditableTextBox", { GetText = function() return str(text) end })
+        page[name] = widget("EditableTextBox", { GetText = function() return str(text) end,
+            SetIsReadOnly = function(f, value) f.locked = value end,
+            HasFocusedDescendants = function(f) return f.has_focus == true end })
     end
     page["BndEvt__WBP_AP_Settings_Button_360_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature"] =
         function(p) p.connects = (p.connects or 0) + 1 end
@@ -116,6 +127,8 @@ test("up and down go through what can be used, and around", function()
         equal(b.deathlink.nav[3], b.connect)
         equal(b.back.nav[3], page.EditableTB_Host)
         equal(page.EditableTB_Host.nav[2], b.back)
+        equal(page.EditableTB_Host.nav[0], 3, "left loses the focus")
+        equal(b.connect.nav[1], 3, "right loses the focus")
 
         Page:Apply(CONNECTED)
         equal(b.connect.label, "Disconnect")
@@ -152,5 +165,28 @@ test("leaving with Escape or B gives the title screen its focus back, once", fun
         tick()
         tick()
         equal(menu.returned, 1)
+    end)
+end)
+
+test("a field takes text only once the focus has settled in it", function()
+    with_page("host", function(page, _, _, click, tick)
+        equal(page.EditableTB_password.locked, true)
+        click(widget("WBP_MainMenuArchipelago_C"))
+        page.active, page.has_focus = true, true
+        page.EditableTB_password.has_focus = true -- W was pressed on Death Link: its letter comes now
+        equal(page.EditableTB_password.locked, true, "the W is typed into the password")
+        tick()
+        equal(page.EditableTB_password.locked, false)
+        equal(page.EditableTB_Slot.locked, true)
+        page.EditableTB_password.has_focus = false
+        tick()
+        equal(page.EditableTB_password.locked, true)
+    end)
+end)
+
+test("the title screen's Archipelago button is framed only while selected, as the others", function()
+    with_page("host", function(_, menu)
+        equal(menu.ours.HideBackgroundWhenNotFocused, true)
+        equal(menu.ours.Background.opacity, 0)
     end)
 end)

@@ -19,7 +19,8 @@ local ConnectionPage = {
 local FIELDS = { "EditableTB_Host", "EditableTB_Slot", "EditableTB_password" }
 local CONNECT_EVENT = "BndEvt__WBP_AP_Settings_Button_360_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature"
 local MENU_BUTTON = "WBP_MainMenuArchipelago_C"
-local UP, DOWN = 2, 3 -- EUINavigation
+local LEFT, RIGHT, UP, DOWN = 0, 1, 2, 3 -- EUINavigation
+local STOP = 3 -- EUINavigationRule
 local WATCH_MS = 100
 
 ---@param object UObject|nil
@@ -53,6 +54,21 @@ local function deathlink_label(enabled)
     return "Death Link: " .. (enabled and "On" or "Off")
 end
 
+---The Archipelago button of the title screen: spaced as the others, and framed only while selected
+---@param menu UWBP_MM_MainMenu_C
+---@param template UWBP_BaseButton_C
+local function match_title_button(menu, template)
+    local box = menu.TitleScreen.ButtonsBox
+    for i = 0, box:GetChildrenCount() - 1 do
+        local button = box:GetChildAt(i)
+        if button:GetClass():GetFName():ToString() == MENU_BUTTON then
+            button.HideBackgroundWhenNotFocused = template.HideBackgroundWhenNotFocused
+            button.Background:SetRenderOpacity(template.Background:GetRenderOpacity())
+            MenuButton.WriteSlot(button.ContentNegativeRetainer.Slot, MenuButton.ReadSlot(template.ContentNegativeRetainer.Slot))
+        end
+    end
+end
+
 ---Adds the buttons to a page that was just built
 ---@param page UWBP_AP_ConnectionSettings_C
 function ConnectionPage:Build(page)
@@ -75,7 +91,21 @@ function ConnectionPage:Build(page)
         MenuButton.WriteSlot(box:AddChild(button), MenuButton.ReadSlot(template.Slot))
         self.buttons[entry[1]] = button
     end
+    self:UnlockFocusedField()
     self:HookClicks()
+
+    local ok, err = pcall(match_title_button, menu, template)
+    if not ok then Logger:warn("Archipelago page: the title screen's button kept its look: " .. tostring(err)) end
+end
+
+---Only the field that has the focus takes text. The game's menus move with W and S: without this, the key that
+---moved into a field was typed there too, unseen in the password.
+---@private
+function ConnectionPage:UnlockFocusedField()
+    for _, name in ipairs(FIELDS) do
+        local field = self.page[name]
+        field:SetIsReadOnly(not field:HasFocusedDescendants())
+    end
 end
 
 ---The game's buttons all report their clicks here. Once per launch: the function is the engine's, always there.
@@ -143,6 +173,7 @@ function ConnectionPage:Watch()
         local first = self:FirstControl()
         if valid(first) then first:SetFocus() end
     end
+    self:UnlockFocusedField()
     ExecuteWithDelay(WATCH_MS, function() self:Watch() end)
 end
 
@@ -175,10 +206,12 @@ function ConnectionPage:Apply(look)
     table.insert(controls, buttons.connect)
     table.insert(controls, buttons.back)
 
-    -- Up and down, in the order on screen, past the controls that are off
+    -- Up and down, in the order on screen, past the controls that are off. Nothing is to the left or right
     for i, control in ipairs(controls) do
         control:SetNavigationRuleExplicit(UP, controls[(i - 2) % #controls + 1])
         control:SetNavigationRuleExplicit(DOWN, controls[i % #controls + 1])
+        control:SetNavigationRuleBase(LEFT, STOP)
+        control:SetNavigationRuleBase(RIGHT, STOP)
     end
 end
 
