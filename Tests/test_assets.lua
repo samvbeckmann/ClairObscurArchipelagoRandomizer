@@ -9,7 +9,7 @@ local function object(fields)
     return fields
 end
 
----Runs fn(searches) with a registry that knows `known`; searches counts StaticFindObject calls by path
+---Runs fn(searches) with a registry that has `known` in memory and freezes if told to load anything else; searches counts StaticFindObject calls by path
 local function with_registry(known, fn)
     local old = { StaticFindObject, FName, Logger.warnOnce, Assets.kept }
     local searches = {}
@@ -19,9 +19,12 @@ local function with_registry(known, fn)
     StaticFindObject = function(path)
         searches[path] = (searches[path] or 0) + 1
         if path == Assets.REGISTRY then
-            return object({ GetAsset = function(_, data)
-                return known[data.PackageName .. "." .. data.AssetName] or { IsValid = function() return false end }
-            end })
+            if known.broken then return object({ IsAssetLoaded = function() error("broken") end }) end
+            local function get(data) return known[data.PackageName .. "." .. data.AssetName] end
+            return object({
+                IsAssetLoaded = function(_, data) return get(data) ~= nil end,
+                GetAsset = function(_, data) return get(data) or error("loaded an asset: the game would freeze") end,
+            })
         end
         return object({ searched = true })
     end
@@ -42,8 +45,15 @@ test("assets come from the registry, with one object search for the whole sessio
     end)
 end)
 
-test("an asset the registry can't give is still found by a search", function()
+test("an asset that isn't in memory is neither loaded nor searched for", function()
     with_registry({}, function(searches)
+        equal(Assets.Find("/Game/A/DT_A.DT_A"), nil)
+        equal(searches["/Game/A/DT_A.DT_A"], nil, "searched for it")
+    end)
+end)
+
+test("assets are searched for only when the registry call itself fails", function()
+    with_registry({ broken = true }, function(searches)
         check(Assets.Find("/Game/A/DT_A.DT_A").searched, "not found")
         equal(searches["/Game/A/DT_A.DT_A"], 1)
     end)
