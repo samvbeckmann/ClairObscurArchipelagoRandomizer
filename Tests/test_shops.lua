@@ -48,7 +48,7 @@ end
 
 do
     local ShopHooks = require("Hooks.IndividualHooks.ShopHooks")
-    local GLOBALS = { "Data", "Regions", "ClientBP", "StaticFindObject", "Storage", "MerchantLocations", "Archipelago",
+    local GLOBALS = { "Data", "Regions", "ClientBP", "Storage", "MerchantLocations", "Archipelago",
                       "Options", "FName", "FText" }
 
     Runner.test("shop icons stay on their own items after buying some and coming back", function()
@@ -70,7 +70,9 @@ do
         Data = { shops = { shop } }
         Regions = { DATATABLES_BY_LEVEL_ASSET = { L = { shop.datatable } } }
         ClientBP = { GetLevelName = function() return "L" end, GetAPIcon = function(_, class) return class end }
-        StaticFindObject = function() return datatable end
+        local assets = require("Utils.Assets")
+        local find = assets.Find
+        assets.Find = function() return datatable end
         Storage = { Get = function() return scouted end }
         MerchantLocations = { ITEM = "Item", EXTRA = "Extra", Build = function(_, _, i) return "row " .. i end }
         _G.Archipelago = { GetShopSlotCount = function() return 5 end }
@@ -97,6 +99,7 @@ do
             talk()  -- a line of dialogue before the shop opens
             visit("after buying another")
         end)
+        assets.Find = find
         for _, key in ipairs(GLOBALS) do _G[key] = saved[key] end
         if not ok then error(err, 0) end
     end)
