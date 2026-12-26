@@ -1,3 +1,4 @@
+local AbilityPopups = require("Game.AbilityPopups")
 local Cached = require("Utils.Cached")
 ---@class Capacities
 local Capacities = {}
@@ -52,6 +53,7 @@ function Capacities:UnlockNextWorldMapAbility()
     Logger:info("Unlocking next world map ability...")
     local ExplorationProgression = self:GetManager() ---@cast ExplorationProgression UBP_ExplorationProgressionSystem_C
     if ExplorationProgression == nil then return end
+    AbilityPopups:Disable()
     local abilities = Capacities:GetWorldMapAbilities()
 
     local new = false
