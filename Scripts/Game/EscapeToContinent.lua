@@ -1,4 +1,5 @@
 local Assets = require("Utils.Assets")
+local MenuButton = require("Utils.MenuButton")
 ---Escape to Continent
 ---Adds a pause menu button that takes the party back to the world map, as the
 ---Expedition Flag menu's "Escape to Continent" does: to the current area's own spot on the world map, from that
@@ -99,113 +100,18 @@ local function valid(widget)
     return widget ~= nil and widget:IsValid()
 end
 
----The text widget inside a pause menu button (NamedSlot -> Overlay -> WrappingText)
----@param button UWBP_BaseButton_C
----@return UWBP_WrappingText_C|nil
-local function text_of(button)
-    local content = button.ButtonContent
-    if not valid(content) then return nil end
-    local inner = content:GetContent()
-    if not valid(inner) then return nil end
-    if inner:GetClass():GetFName():ToString() == "WBP_WrappingText_C" then return inner end
-    local first = inner:GetChildAt(0)
-    if valid(first) then return first end
-    return nil
-end
-
----Layout of a panel slot, as plain Lua values (whatever this kind of slot has)
----@param slot UPanelSlot|nil
----@return table
-local function read_slot(slot)
-    local layout = {}
-    if slot == nil or not slot:IsValid() then return layout end
-    local ok, padding = pcall(function() return slot.Padding end)
-    if ok and padding ~= nil and padding.Left ~= nil then
-        layout.padding = { Left = padding.Left, Top = padding.Top, Right = padding.Right, Bottom = padding.Bottom }
-    end
-    local ok_size, size = pcall(function() return slot.Size end)
-    if ok_size and size ~= nil and size.SizeRule ~= nil then
-        layout.size = { SizeRule = size.SizeRule, Value = size.Value }
-    end
-    for _, key in ipairs({ "HorizontalAlignment", "VerticalAlignment", "Row", "Column", "RowSpan", "ColumnSpan", "Layer" }) do
-        local ok_align, value = pcall(function() return slot[key] end)
-        if ok_align and type(value) == "number" then layout[key] = value end
-    end
-    return layout
-end
-
----Apply a layout read by read_slot; setters the slot lacks are skipped
----@param slot UPanelSlot|nil
----@param layout table
-local function write_slot(slot, layout)
-    if slot == nil or not slot:IsValid() then return end
-    local function try(setter, value)
-        if value ~= nil then pcall(function() slot[setter](slot, value) end) end
-    end
-    try("SetPadding", layout.padding)
-    try("SetSize", layout.size)
-    try("SetHorizontalAlignment", layout.HorizontalAlignment)
-    try("SetVerticalAlignment", layout.VerticalAlignment)
-    try("SetRow", layout.Row)
-    try("SetColumn", layout.Column)
-    try("SetRowSpan", layout.RowSpan)
-    try("SetColumnSpan", layout.ColumnSpan)
-    try("SetLayer", layout.Layer)
-end
-
 ---Build our button as a copy of `template` and put it in the row below it
 ---@param template UWBP_BaseButton_C
 ---@return UWBP_BaseButton_C|nil
 function EscapeToContinent:CreateButton(template)
     local parent = template:GetParent()
-    local widgets = Assets.Library(Assets.WIDGET_LIBRARY) ---@cast widgets UWidgetBlueprintLibrary
-    local template_text = text_of(template)
-    if not valid(parent) or not valid(widgets) or template_text == nil then
-        Logger:debug("Escape to Continent: skipping a pause menu button without the usual layout")
-        return nil
-    end
-
-    local player = template:GetOwningPlayer()
-    local button = widgets:Create(template, template:GetClass(), player) ---@cast button UWBP_BaseButton_C
-    local text = widgets:Create(template, template_text:GetClass(), player) ---@cast text UWBP_WrappingText_C
-    if not valid(button) or not valid(text) then
-        Logger:warn("Escape to Continent: could not create the button")
-        return nil
-    end
-
-    -- Look: copy what the pause menu sets on its own buttons
-    button.Style = template.Style
-    button.ContentPadding = template.ContentPadding
-    button.HasHoverStain = template.HasHoverStain
-    button.HoverStainTexture = template.HoverStainTexture
-    button.HideBackgroundWhenNotFocused = template.HideBackgroundWhenNotFocused
-    button.BackgroundMaterialInstance = template.BackgroundMaterialInstance
-    button.MinWidth = template.MinWidth
-    button.MinHeight = template.MinHeight
-
-    text.TextStyle = template_text.TextStyle
-    text.ContentText = FText(self.LABEL)
-    pcall(function() text:SetJustification(1) end) -- ETextJustify::Center
-
-    -- Same content shape as the template (NamedSlot -> Overlay -> text) so the text is aligned the same way
-    local template_overlay = template.ButtonContent:GetContent()
-    local overlay = nil
-    if valid(template_overlay) and template_overlay:GetClass():GetFName():ToString() ~= "WBP_WrappingText_C" then
-        local ok, created = pcall(StaticConstructObject, template_overlay:GetClass(), template_overlay:GetOuter())
-        if ok and valid(created) then overlay = created end
-    end
-    if overlay ~= nil then
-        button.ButtonContent:SetContent(overlay)
-        write_slot(overlay:AddChild(text), read_slot(template_text.Slot))
-    else
-        Logger:warn("Escape to Continent: no overlay for the label, it may not be centered")
-        button.ButtonContent:SetContent(text)
-    end
-    text:UpdateText()
+    if not valid(parent) then return nil end
+    local button = MenuButton.New(template, self.LABEL)
+    if button == nil then return nil end
 
     -- The pause menu buttons sit in a GridPanel: position is the slot's Row, not the child order.
     -- Make room by moving every row below the template down one, then put ours in the freed row.
-    local template_layout = read_slot(template.Slot)
+    local template_layout = MenuButton.ReadSlot(template.Slot)
     if template_layout.Row == nil then
         Logger:warn("Escape to Continent: pause menu is not a grid, no button")
         return nil
@@ -214,9 +120,9 @@ function EscapeToContinent:CreateButton(template)
     local moved = 0
     for i = 0, parent:GetChildrenCount() - 1 do
         local slot = parent:GetChildAt(i).Slot
-        local layout = read_slot(slot)
+        local layout = MenuButton.ReadSlot(slot)
         if layout.Row ~= nil and layout.Row > template_layout.Row then
-            write_slot(slot, { Row = layout.Row + 1 })
+            MenuButton.WriteSlot(slot, { Row = layout.Row + 1 })
             moved = moved + 1
         end
     end
@@ -224,10 +130,10 @@ function EscapeToContinent:CreateButton(template)
     local layout = {}
     for key, value in pairs(template_layout) do layout[key] = value end
     layout.Row = template_layout.Row + 1
-    write_slot(parent:AddChild(button), layout)
+    MenuButton.WriteSlot(parent:AddChild(button), layout)
 
     Logger:info(("Escape to Continent: button added in row %d (%d moved down)"):format(layout.Row, moved))
-    return button, text
+    return button
 end
 
 ---Called when the pause menu opens, with its hidden TeleportPlayerButton as the template
