@@ -217,3 +217,35 @@ test("auto-equip: dresses once, after a burst of cosmetics is over", function()
     Battle, CONSTANTS, Cosmetics.Dress = saved.Battle, saved.CONSTANTS, saved.Dress
     Cosmetics.pending, Cosmetics.retry_at, Cosmetics.last_queued = {}, nil, nil
 end)
+
+test("dressing a character also sets the look the game saves, one piece at a time", function()
+    local saved = { FName = FName, Characters = Characters, CONSTANTS = CONSTANTS, FindFirstOf = FindFirstOf,
+        callMethod = Logger.callMethod }
+    local function name(text) return { ToString = function() return text end } end
+    FName = name
+    FindFirstOf = function() return nil end
+    Logger.callMethod = function(_, object, method, ...) return object[method](object, ...) end
+    CONSTANTS = { BLUEPRINT = { CHARACTER_WORLD = "BP_jRPG_Character_World_C" } }
+    local SKIN, FACE = Cosmetics.SAVED_FIELDS.Skin, Cosmetics.SAVED_FIELDS.Face
+    local shown = {}
+    local lune = {
+        HardcodedNameID = name("Lune"),
+        CharacterCustomizationItemData = { [SKIN] = name("SkinLune_Default"), [FACE] = name("FaceLune_Flowers") },
+        ApplyCharacterCustomizationItem = function(_, item) table.insert(shown, item:ToString()) end,
+    }
+    Characters = { GetAllData = function() return { lune } end }
+
+    local missing = Cosmetics:Dress({ Lune = { "SkinLune_Sirene" }, Sciel = { "FaceSciel_Short" } })
+    local look = lune.CharacterCustomizationItemData
+    equal(table.concat(shown, ","), "SkinLune_Sirene", "look on screen")
+    equal(look[SKIN]:ToString(), "SkinLune_Sirene", "saved outfit")
+    equal(look[FACE]:ToString(), "FaceLune_Flowers", "saved hairstyle changed by an outfit")
+    equal(missing.Sciel[1], "FaceSciel_Short")
+
+    Cosmetics:Dress({ Lune = { "FaceLune_Clea" } })
+    equal(look[SKIN]:ToString(), "SkinLune_Sirene", "saved outfit changed by a hairstyle")
+    equal(look[FACE]:ToString(), "FaceLune_Clea", "saved hairstyle")
+
+    Logger.callMethod = saved.callMethod
+    FName, Characters, CONSTANTS, FindFirstOf = saved.FName, saved.Characters, saved.CONSTANTS, saved.FindFirstOf
+end)

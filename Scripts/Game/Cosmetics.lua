@@ -265,6 +265,32 @@ function Cosmetics:SetUpNewGame()
     self:Dress(pieces_by_id)
 end
 
+---Fields of CharacterCustomizationItemData, the outfit and hairstyle names the game writes in the save
+Cosmetics.SAVED_FIELDS = {
+    Skin = "CharacterSkin_4_D6F8B7E048CBA86E677340839167C4FA",
+    Face = "CharacterFace_6_069193A2473BA2E48EDF77841A8F3AFD",
+}
+
+---Set the look the game saves: ApplyCharacterCustomizationItem only changes the one on screen, so without this
+---the character is back in their previous look when the save is loaded
+---@param char UBP_CharacterData_C
+---@param internal_name string
+---@return boolean saved
+function Cosmetics:SetSavedLook(char, internal_name)
+    local field = self.SAVED_FIELDS[internal_name:sub(1, 4)]
+    if field == nil then
+        Logger:warn("Not an outfit or hairstyle: " .. internal_name)
+        return false
+    end
+    local ok, result = pcall(function()
+        char.CharacterCustomizationItemData[field] = FName(internal_name)
+        return char.CharacterCustomizationItemData[field]:ToString()
+    end)
+    if ok and result:lower() == internal_name:lower() then return true end  -- the game's names ignore case
+    Logger:error(("Saved look not set to %s: %s"):format(internal_name, tostring(result)))
+    return false
+end
+
 ---Put these pieces on their characters and refresh the one on screen
 ---@param pieces_by_id table<string, string[]> Internal names, by game character id
 ---@return table<string, string[]> missing The pieces of characters whose data wasn't found
@@ -277,6 +303,7 @@ function Cosmetics:Dress(pieces_by_id)
         local id = char.HardcodedNameID:ToString()
         for _, internal_name in ipairs(pieces_by_id[id] or {}) do
             Logger:callMethod(char, "ApplyCharacterCustomizationItem", FName(internal_name))
+            self:SetSavedLook(char, internal_name)
         end
         missing[id] = nil
     end
