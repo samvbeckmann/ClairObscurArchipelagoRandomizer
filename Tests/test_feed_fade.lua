@@ -31,10 +31,10 @@ test("Tick fades and removes lines by age, and drops dead widgets", function()
 end)
 
 test("the slide eases from the start offset to zero", function()
-    equal(FeedFade.Offset(-30, 0), -30, "starts at the new line's height")
-    equal(FeedFade.Offset(-30, 1), 0, "ends in place")
-    local mid = FeedFade.Offset(-30, 0.5)
-    check(mid > -15 and mid < 0, "ease-out covers most of the way by halfway")
+    equal(FeedFade.Offset(30, 0), 30, "starts at the new line's height")
+    equal(FeedFade.Offset(30, 1), 0, "ends in place")
+    local mid = FeedFade.Offset(30, 0.5)
+    check(mid < 15 and mid > 0, "ease-out covers most of the way by halfway")
 end)
 
 test("a slide frame moves the box and fades the new line in, then stops", function()
@@ -43,11 +43,40 @@ test("a slide frame moves the box and fades the new line in, then stops", functi
     local line = { op = nil }
     function line:IsValid() return true end
     function line:SetRenderOpacity(o) self.op = o end
-    FeedFade.slide = { box = box, line = line, from = -20, t = 0 }
+    FeedFade.slide = { box = box, line = line, from = 20, t = 0 }
     local done = FeedFade:SlideFrame()
-    check(not done and box.t < 0 and box.t > -20 and line.op > 0, "first frame")
+    check(not done and box.t > 0 and box.t < 20 and line.op > 0, "first frame")
     for _ = 1, 20 do done = FeedFade:SlideFrame() if done then break end end
     check(done and box.t == 0 and line.op == 1 and FeedFade.slide == nil, "slide didn't finish in place")
+end)
+
+test("a new line starts below its place and pushes the older ones up from where they were", function()
+    local box = { IsValid = function() return true end }
+    function box:SetRenderTranslation(v) self.t = v.Y end
+    local function line(height)
+        return {
+            IsValid = function() return true end,
+            GetParent = function() return { GetParent = function() return box end } end,
+            ForceLayoutPrepass = function() end,
+            GetDesiredSize = function() return { X = 100, Y = height } end,
+            SetRenderOpacity = function() end,
+        }
+    end
+    local savedLoop = LoopInGameThreadWithDelay
+    LoopInGameThreadWithDelay = function() return 7 end
+    FeedFade.clock, FeedFade.slide = 5, nil
+    FeedFade.lines = { { widget = line(18), born = 4 }, { widget = line(18), born = 5 } }
+    FeedFade:SlideIn()
+    equal(box.t, 18, "older lines jumped instead of starting where they were")
+    FeedFade:SlideFrame()
+    check(box.t > 0 and box.t < 18, "the feed isn't moving up")
+
+    local current = box.t
+    table.insert(FeedFade.lines, { widget = line(36), born = 5 })
+    FeedFade:SlideIn()
+    check(math.abs(box.t - (current + 36)) < 1e-9, "a line arriving mid-slide made the feed jump")
+    LoopInGameThreadWithDelay = savedLoop
+    FeedFade.lines, FeedFade.clock, FeedFade.slide, FeedFade.slideLoop = {}, 0, nil, nil
 end)
 
 test("the slide loop starts once and is never cancelled", function()
