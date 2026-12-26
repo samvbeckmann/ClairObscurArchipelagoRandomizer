@@ -6,8 +6,8 @@ local test, check, equal = Runner.test, Runner.check, Runner.equal
 
 ---Runs fn in a camp whose layer states are `states` (by layer name)
 local function in_camp(states, level, fn)
-    local old_find, old_library, old_client = Assets.Find, Assets.Library, ClientBP
-    CampCharacters.address = nil
+    local old_find, old_client = Assets.Find, ClientBP
+    CampCharacters.address, CampCharacters.missing = nil, nil
     local function object(fields)
         fields.IsValid = function() return true end
         return fields
@@ -21,14 +21,18 @@ local function in_camp(states, level, fn)
             return true
         end,
     })
-    Assets.Library = function() return object({ GetDataLayerManager = function() return manager end }) end
     Assets.Find = function(path) return object({ name = path:match("[^.]+$") }) end
     ClientBP = {
-        GetGameInstance = function() return object({}) end,
+        GetGameInstance = function()
+            -- As in the engine, only the world knows the manager
+            return object({ GetWorld = function()
+                return object({ GetDataLayerManager = function() return manager end })
+            end })
+        end,
         GetLevelName = function() return level end,
     }
     local ok, err = pcall(fn)
-    Assets.Find, Assets.Library, ClientBP = old_find, old_library, old_client
+    Assets.Find, ClientBP = old_find, old_client
     if not ok then error(err, 0) end
 end
 
@@ -83,6 +87,19 @@ test("the aftermath set wins over earlier sets, the last one over it", function(
     equal(states.DataLayer_Camp_Characters_3_Goblu, 0, "early set kept")
     equal(states.DataLayer_Camp_DS_Aftermath, 2, "aftermath hidden")
     equal(states.DataLayer_Camp_Curator, 2, "a layer that isn't a set was touched")
+end)
+
+test("layers that can't be found yet are looked for again", function()
+    local states = game_layers({ [2] = true, [12] = true })
+    in_camp(states, CampCharacters.LEVEL, function()
+        local find = Assets.Find
+        Assets.Find = function() return nil end
+        CampCharacters:Tick()
+        equal(#shown(states), 2, "layers changed without being found")
+        Assets.Find = find
+        CampCharacters:Tick()
+    end)
+    equal(#shown(states), 1, "an empty first lookup was kept")
 end)
 
 test("asset paths name the asset inside its package", function()
