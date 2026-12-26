@@ -17,17 +17,14 @@ local Hooks = {}
 
 local hookManager = nil
 
-function Hooks:Register()
-    if hookManager then
-        Logger:warn("Hooks already registered")
-        return
-    end
+-- A hook fails when the game hasn't loaded its class yet, which connecting right at launch could run into
+local RETRY_SECONDS = 2
+local MAX_TRIES = 15
+local retryAt = nil
+local tries = 0
 
-    Logger:info("Registering hooks...")
-
-    -- Create hook manager
-    hookManager = HookManager:New({ logger = Logger })
-
+---@private
+function Hooks:RegisterAll()
     ChestHook:Register(hookManager)
     BattleHooks:Register(hookManager)
     SaveHooks:Register(hookManager)
@@ -44,17 +41,50 @@ function Hooks:Register()
     elseif Options:IsEnabled("cosmetic_shuffle") then
         CosmeticHooks:Register(hookManager)
     end
+end
 
-    Logger:info("Hooks registered successfully")
+---Registers every hook, all or none: after a failure, Tick tries again
+---@private
+function Hooks:Try()
+    tries = tries + 1
+    retryAt = nil
+    Logger:info("Registering hooks...")
+    hookManager = HookManager:New({ logger = Logger })
+    local ok, err = pcall(self.RegisterAll, self)
+    if ok then
+        Logger:info("Hooks registered successfully")
+        return
+    end
+
+    hookManager:UnregisterAll()
+    hookManager = nil
+    if tries < MAX_TRIES then
+        Logger:warn("Registering the hooks failed, trying again: " .. tostring(err))
+        retryAt = os.clock() + RETRY_SECONDS
+    else
+        Logger:error("Registering the hooks failed: " .. tostring(err))
+    end
+end
+
+function Hooks:Register()
+    if hookManager then
+        Logger:warn("Hooks already registered")
+        return
+    end
+    tries = 0
+    self:Try()
+end
+
+---Tries again after a failure. Call regularly while connected.
+function Hooks:Tick()
+    if retryAt ~= nil and os.clock() >= retryAt then self:Try() end
 end
 
 
 ---Unregister all hooks
 function Hooks:Unregister()
-    if not hookManager then
-        Logger:warn("No hooks to unregister")
-        return
-    end
+    retryAt = nil
+    if not hookManager then return end
 
     hookManager:UnregisterAll()
     hookManager = nil

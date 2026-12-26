@@ -3,17 +3,12 @@
 ---@field config Config Configuration manager
 ---@field eventDispatcher EventDispatcher Event dispatcher for AP events
 
----@class APClientState
----@field DISCONNECTED integer Client is disconnected
----@field CONNECTING integer Client is trying to connect
----@field CONNECTED integer Client is connected to slot
-
 ---@class APClient
 ---@field logger Logger Logger instance
 ---@field config Config Configuration manager
 ---@field eventDispatcher EventDispatcher Event dispatcher
 ---@field client any The underlying lua-apclientpp client instance
----@field isConnecting boolean Whether connection is in progress
+---@field refusal string|nil Why the server refused the slot, until the connection is closed
 ---@field wantToConnect boolean Whether we want to maintain connection
 ---@field AP any The AP library (lua-apclientpp)
 local APClient = {}
@@ -31,7 +26,6 @@ function APClient:New(dependencies)
 
         -- State
         client = nil,
-        isConnecting = false,
         wantToConnect = false,
         
         pendingCalls = {},
@@ -81,8 +75,8 @@ function APClient:Connect()
         return false
     end
 
-    self.isConnecting = true
     self.wantToConnect = true
+    self.refusal = nil
 
     local host = self.config:Get("host")
     local gameName = self.config:Get("gameName")
@@ -98,7 +92,7 @@ function APClient:Connect()
     self.client = self.AP(uuid, gameName, host)
 
     -- Update UI
-    ClientBP:UpdateConnectionUI("TRYING_TO_CONNECT")
+    ConnectionUI:Show("TRYING_TO_CONNECT")
 
     -- Set up handlers
     self:SetupHandlers()
@@ -108,7 +102,8 @@ end
 
 ---Disconnect from the Archipelago server
 ---Closes connection and cleans up resources
-function APClient:Disconnect()
+---@param problem string|nil Why, when the player didn't ask for it
+function APClient:Disconnect(problem)
     if not self.client then
         self.logger:warn("Not connected")
         return
@@ -118,15 +113,12 @@ function APClient:Disconnect()
 
     self.client = nil
     self.wantToConnect = false
-    self.isConnecting = false
+    self.refusal = nil
 
     -- Update UI
-    ClientBP:UpdateConnectionUI("DISCONNECTED")
+    ConnectionUI:Show("DISCONNECTED", problem)
 
-    -- Unregister hooks
-    if Hooks then
-        Hooks:Unregister()
-    end
+    Hooks:Unregister()
 
     collectgarbage("collect")
 end
@@ -159,6 +151,7 @@ function APClient:SetupHandlers()
 
     -- Game events (delegated to event dispatcher)
     self.client:set_slot_connected_handler(function(slot_data)
+        ConnectionUI:Show("CONNECTED")
         self.eventDispatcher:OnSlotConnected(slot_data)
     end)
 
@@ -192,10 +185,9 @@ end
 function APClient:OnSocketConnected()
     Logger:info("Client mod version: " .. CONSTANTS.VERSION)
     self.logger:info("Socket connected successfully")
-    ClientBP:UpdateConnectionUI("CONNECTED")
 end
 
----Socket error callback
+---Socket error callback. The library keeps retrying for as long as the client exists.
 ---@private
 ---@param msg string Error message
 function APClient:OnSocketError(msg)
@@ -205,13 +197,8 @@ function APClient:OnSocketError(msg)
     else
         self.logger:bindSeed(self.config:Get("slot"), nil)
         self.logger:error("Socket error: " .. tostring(msg))
+        ConnectionUI:Show("TRYING_TO_CONNECT", ("%s isn't answering. Still trying..."):format(self.config:Get("host")))
     end
-
-    if not self.isConnecting then
-        self.wantToConnect = false
-    end
-
-    ClientBP:UpdateConnectionUI(self:RetryStatus())
 end
 
 ---With no scheme in the host, lua-apclientpp tries wss:// first and then ws:// on its own,
@@ -224,24 +211,11 @@ function APClient:IsSecureFallback(msg)
     return not host:find("://", 1, true) and tostring(msg):find("TLS", 1, true) ~= nil
 end
 
----The status to show after a socket error or disconnect: the library keeps
----retrying while we still want to connect, so the UI says so
----@private
----@return string status
-function APClient:RetryStatus()
-    return self.wantToConnect and "TRYING_TO_CONNECT" or "DISCONNECTED"
-end
-
 ---Socket disconnected callback
 ---@private
 function APClient:OnSocketDisconnected()
     self.logger:info("Socket disconnected")
-
-    if not self.isConnecting then
-        self.wantToConnect = false
-    end
-
-    ClientBP:UpdateConnectionUI(self:RetryStatus())
+    ConnectionUI:Show("TRYING_TO_CONNECT", "Connection lost. Reconnecting...")
 end
 
 ---Room info received - send connect request to slot
@@ -259,13 +233,32 @@ function APClient:OnRoomInfo()
     self.client:ConnectSlot(slot, password, itemsHandling, tags, version)
 end
 
----Slot connection refused callback
+---What to tell the player for the refusals the server knows
+local REFUSALS = {
+    InvalidSlot = "This server has no slot with that name",
+    InvalidGame = "That slot plays another game",
+    InvalidPassword = "Wrong password",
+    IncompatibleVersion = "The server doesn't accept this mod version",
+}
+
+---@param reasons string[]
+---@return string
+function APClient.RefusalText(reasons)
+    local texts = {}
+    for _, reason in ipairs(reasons) do
+        table.insert(texts, REFUSALS[reason] or ("Refused by the server: " .. tostring(reason)))
+    end
+    return #texts > 0 and table.concat(texts, ". ") or "Refused by the server"
+end
+
+---Slot connection refused callback. Trying again would only be refused again, so the connection is
+---closed: by Poll, as the client can't be dropped from inside its own callback.
 ---@private
 ---@param reasons string[] Array of refusal reasons
 function APClient:OnSlotRefused(reasons)
     self.logger:bindSeed(self.config:Get("slot"), nil)
     self.logger:error("Slot refused: " .. table.concat(reasons, ", "))
-    ClientBP:UpdateConnectionUI("DISCONNECTED")
+    self.refusal = APClient.RefusalText(reasons)
 end
 
 ---Poll the client to process network events
@@ -282,6 +275,8 @@ function APClient:Poll()
     if not ok then
         self.logger:error("Poll error: " .. tostring(err))
     end
+
+    if self.refusal then self:Disconnect(self.refusal) end
 end
 
 ---Check if currently connected to an AP slot

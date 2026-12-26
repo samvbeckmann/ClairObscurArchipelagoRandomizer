@@ -7,14 +7,16 @@ local AbilityPopups = require "Game.AbilityPopups"
 local CampCharacters = require "Game.CampCharacters"
 local Assets = require "Utils.Assets"
 
--- Connection states
-E_CLIENT_INFOS = {
-    DISCONNECTED = 0,
-    TRYING_TO_CONNECT = 1,
-    CONNECTED = 2
-}
+---Seconds between the main menu being ready and the automatic connection
+local AUTO_CONNECT_DELAY = 2
 
-local ArchipelagoSystem = {}
+local ArchipelagoSystem = {
+    ---When to connect to the last server (os.clock), nil when that isn't planned
+    ---@type number|nil
+    autoConnectAt = nil,
+    ---The main menu came up once: only the launch connects by itself, never a return to the main menu
+    menuSeen = false,
+}
 
 function ArchipelagoSystem:Initialize()
     -- Initialize config
@@ -92,6 +94,7 @@ function ArchipelagoSystem:SetupPollingLoop()
             self.pendingToggle = false
             self:ToggleConnection()
         end
+        self:AutoConnect()
 
         if self.apClient.wantToConnect then
             if self.apClient.client then
@@ -114,6 +117,7 @@ function ArchipelagoSystem:SetupPollingLoop()
     LoopInGameThreadWithDelay(500, function()
         if not self.apClient.wantToConnect then return end
         Storage:Flush()
+        Hooks:Tick()
 
         if Archipelago and Archipelago.pendingLocationsFlush and self:IsConnected() then
             Archipelago.pendingLocationsFlush = false
@@ -145,33 +149,62 @@ function ArchipelagoSystem:SetupPollingLoop()
     end)
 end
 
---- Set connection configuration
----@param host string
----@param port string
----@param slot string
----@param password string
----@param deathlink boolean
-function ArchipelagoSystem:SetConnectionConfig(host, port, slot, password, deathlink)
-    self.config:SetConnection(host, port, slot, password, deathlink)
-
+---The settings of the next connection
+---@param settings { address: string, slot: string, password: string, deathlink: boolean }
+function ArchipelagoSystem:Configure(settings)
+    self.config:SetConnection(settings.address, settings.slot, settings.password, settings.deathlink)
     -- Battle hooks read death link from Archipelago
-    if Archipelago then
-        Archipelago.death_link = deathlink
-    end
+    Archipelago.death_link = settings.deathlink
 end
 
---- Toggle connection
+---The main menu and its Archipelago page are up: at launch, plan the connection to the last server
+function ArchipelagoSystem:OnMenuReady()
+    if self.menuSeen then return end
+    self.menuSeen = true
+    self.autoConnectAt = os.clock() + AUTO_CONNECT_DELAY
+end
+
+---Connects to the last server once the planned time has come
+---@private
+function ArchipelagoSystem:AutoConnect()
+    if self.autoConnectAt == nil or os.clock() < self.autoConnectAt then return end
+    self.autoConnectAt = nil
+    if self.apClient.wantToConnect then return end
+
+    local ok, settings = pcall(ConnectionUI.Saved, ConnectionUI)
+    if not ok then
+        Logger:warn("Reading the last connection failed: " .. tostring(settings))
+        return
+    end
+    if settings == nil then return end
+
+    Logger:info("Connecting to the last server")
+    self:Configure(settings)
+    self:ToggleConnection()
+end
+
+---The page's button: connects, or stops the connection (or the attempt) there is
+---@param settings { address: string, slot: string, password: string, deathlink: boolean }
+function ArchipelagoSystem:OnConnectPressed(settings)
+    self.autoConnectAt = nil
+    if not self.apClient.wantToConnect then
+        local missing = ConnectionUI.Missing(settings)
+        if missing then
+            ConnectionUI:Show("DISCONNECTED", missing)
+            return
+        end
+        self:Configure(settings)
+    end
+    self.pendingToggle = true
+end
+
+---Connects, or disconnects
+---@private
 function ArchipelagoSystem:ToggleConnection()
     if self.apClient.wantToConnect then
-        Logger:info("Disconnecting...")
         Storage:Flush()
         self.apClient:Disconnect()
-
-        if Hooks then
-            ExecuteInGameThread(function() Hooks:Unregister() end)
-        end
     else
-        Logger:info("Connecting...")
         Logger:startSession()
         Assets.Warm()
         self.apClient:Connect()

@@ -97,28 +97,6 @@ function ClientBP:GetAPIcon(classification)
     return icon
 end
 
----@return any|nil texture nil when the helper actor is gone
-function ClientBP:GetSaveIconTexture()
-    local helper = self:GetHelper() ---@cast helper ABP_ArchipelagoHelper_C
-    if helper == nil then return nil end
-
-    local ok, texture = pcall(function() return helper.BaguetteTexture end)
-    if not ok then
-        return nil
-    end
-
-    return texture
-end
-
-function ClientBP:GetWBPConnectionSettings()
-    local helper = FindFirstOf(CONSTANTS.BLUEPRINT.WBP_AP_SETTINGS) ---@type UWBP_AP_ConnectionSettings_C
-    if helper ~= nil and helper:IsValid() then
-        return helper
-    end
-
-    return nil
-end
-
 ---Adds a line to the on-screen Archipelago feed; it fades out after FeedFade.LIFETIME seconds
 ---@param message string The styled string
 function ClientBP:PushToLogger(message)
@@ -167,64 +145,6 @@ function ClientBP:ToggleConsole()
     self:CallHelper("ToggleConsole")
 end
 
-local VISIBILITY = { COLLAPSED = 1, HIT_TEST_INVISIBLE = 3 }
-local CONNECTING_COLOR = { R = 0.81, G = 0.2, B = 0.0, A = 1.0 }
-
----How the top-left connection indicator looks for a status: hidden while
----connected, so it only shows up when there is something wrong
----@param status string A key of E_CLIENT_INFOS
----@return { visible: boolean, text: string|nil, color: table|nil }
-function ClientBP.ConnectionIndicator(status)
-    if status == "CONNECTED" then
-        return { visible = false }
-    end
-
-    if status == "TRYING_TO_CONNECT" then
-        return { visible = true, text = "Connecting to Archipelago...", color = CONNECTING_COLOR }
-    end
-
-    -- The helper's own red "Disconnected" text stays
-    return { visible = true }
-end
-
----Applies ConnectionIndicator to the widget the helper's SetConnection made
----@private
----@param status string
-function ClientBP:ApplyConnectionIndicator(status)
-    local helper = self:GetHelper() ---@cast helper ABP_ArchipelagoHelper_C
-    if helper == nil then return end
-
-    local look = ClientBP.ConnectionIndicator(status)
-    local ok, err = pcall(function()
-        local info = helper.ConnectionInformationRef
-        if info == nil or not info:IsValid() then return end
-
-        info:SetVisibility(look.visible and VISIBILITY.HIT_TEST_INVISIBLE or VISIBILITY.COLLAPSED)
-
-        if look.text ~= nil then
-            info.CommonTextBlock_33:SetText(FText(look.text))
-        end
-        if look.color ~= nil then
-            info.CommonTextBlock_33:SetColorAndOpacity({ SpecifiedColor = look.color, ColorUseRule = 0 })
-        end
-    end)
-
-    if not ok then
-        Logger:warn("Updating the connection indicator failed: " .. tostring(err))
-    end
-end
-
-function ClientBP:UpdateConnectionUI(status)
-    ExecuteInGameThread(function()
-        local statusEnum = E_CLIENT_INFOS[status]
-        if statusEnum == nil then return end
-
-        self:CallHelper("ChangeAPTextConnect", statusEnum)
-        self:CallHelper("SetConnection", status == "CONNECTED")
-        self:ApplyConnectionIndicator(status)
-    end)
-end
-
 RegisterCustomEvent("ModLoader_Initiation", function(ctx)
     if Archipelago:IsInitialized() then
         FeedFade:Watch()
@@ -235,15 +155,6 @@ RegisterCustomEvent("ModLoader_Initiation", function(ctx)
                 FeedFade.nextBorn = nil
             end
         end
-    end
-end)
-
-RegisterCustomEvent("RefreshUIFromLua", function (ctx)
-    ClientBP:UpdateConnectionUI(ArchipelagoSystem:IsConnected() and "CONNECTED" or "DISCONNECTED")
-
-    local wbp_settings = ClientBP:GetWBPConnectionSettings()
-    if wbp_settings ~= nil then
-        wbp_settings.TextVersion:SetText(FText(CONSTANTS.VERSION))
     end
 end)
 

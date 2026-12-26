@@ -15,7 +15,6 @@ local BLUEPRINT = {
     AP_HELPER          = "BP_ArchipelagoHelper_C",
 
     -- Widgets
-    WBP_AP_SETTINGS    = "WBP_AP_ConnectionSettings_C",
     WBP_BASE_BUTTON    = "WBP_BaseButton_C",
     
 }
