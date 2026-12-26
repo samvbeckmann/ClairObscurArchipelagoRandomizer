@@ -43,7 +43,7 @@ test("a slide frame moves the box and fades the new line in, then stops", functi
     local line = { op = nil }
     function line:IsValid() return true end
     function line:SetRenderOpacity(o) self.op = o end
-    FeedFade.slide = { box = box, line = line, from = 20, t = 0 }
+    FeedFade.slide = { box = box, lines = { { widget = line, t = 0 } }, from = 20, t = 0 }
     local done = FeedFade:SlideFrame()
     check(not done and box.t > 0 and box.t < 20 and line.op > 0, "first frame")
     for _ = 1, 20 do done = FeedFade:SlideFrame() if done then break end end
@@ -79,6 +79,37 @@ test("a new line starts below its place and pushes the older ones up from where 
     FeedFade.lines, FeedFade.clock, FeedFade.slide, FeedFade.slideLoop = {}, 0, nil, nil
 end)
 
+test("every line of a burst ends up visible", function()
+    local box = { IsValid = function() return true end }
+    function box:SetRenderTranslation(v) self.t = v.Y end
+    local savedLoop = LoopInGameThreadWithDelay
+    LoopInGameThreadWithDelay = function() return 7 end
+    FeedFade.clock, FeedFade.slide, FeedFade.lines = 5, nil, {}
+    local widgets = {}
+    local function arrive()
+        local w = { opacity = 1, valid = true }
+        function w:IsValid() return self.valid end
+        function w:GetParent() return { GetParent = function() return box end } end
+        function w:ForceLayoutPrepass() end
+        function w:GetDesiredSize() return { X = 100, Y = 18 } end
+        function w:SetRenderOpacity(o) self.opacity = o end
+        table.insert(widgets, w)
+        table.insert(FeedFade.lines, { widget = w, born = FeedFade.clock })
+        FeedFade:SlideIn()
+    end
+    for _ = 1, 4 do arrive() end                              -- all in one frame
+    for _ = 1, 4 do FeedFade:SlideFrame() arrive() end        -- then one per frame
+    widgets[3].valid = false                                  -- one goes away mid-slide
+    for _ = 1, 30 do FeedFade:SlideFrame() end
+    for i, w in ipairs(widgets) do
+        if w.valid then equal(w.opacity, 1, "line " .. i .. " stayed invisible") end
+    end
+    equal(box.t, 0, "the feed didn't settle")
+    check(FeedFade.slide == nil, "the slide never ended")
+    LoopInGameThreadWithDelay = savedLoop
+    FeedFade.lines, FeedFade.clock, FeedFade.slideLoop = {}, 0, nil
+end)
+
 test("the slide loop starts once and is never cancelled", function()
     local started, cancelled = 0, 0
     local savedLoop, savedCancel = LoopInGameThreadWithDelay, CancelDelayedAction
@@ -89,7 +120,7 @@ test("the slide loop starts once and is never cancelled", function()
     FeedFade:StartSlideLoop()
     FeedFade:StartSlideLoop()
     local box = { SetRenderTranslation = function() end }
-    FeedFade.slide = { box = box, line = nil, from = -20, t = 0 }
+    FeedFade.slide = { box = box, lines = {}, from = 20, t = 0 }
     for _ = 1, 30 do tick() end
     tick()
     check(started == 1 and cancelled == 0 and FeedFade.slide == nil, "loop restarted or cancelled")

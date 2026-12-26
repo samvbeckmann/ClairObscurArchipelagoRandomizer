@@ -78,7 +78,8 @@ end
 FeedFade.SLIDE = 0.2
 ---Milliseconds between slide frames
 FeedFade.FRAME_MS = 16
----{ box: UObject, line: UObject, from: number, t: number }|nil
+---lines are the ones still fading in, each with its own progress
+---{ box: UObject, lines: { widget: UObject, t: number }[], from: number, t: number }|nil
 FeedFade.slide = nil
 FeedFade.slideLoop = nil
 
@@ -117,12 +118,19 @@ end
 function FeedFade:SlideFrame()
     local slide = self.slide
     if slide == nil then return true end
-    slide.t = math.min(1, slide.t + self.FRAME_MS / 1000 / self.SLIDE)
+    local step = self.FRAME_MS / 1000 / self.SLIDE
+    slide.t = math.min(1, slide.t + step)
     local offset = FeedFade.Offset(slide.from, slide.t)
-    local ok = pcall(function()
-        slide.box:SetRenderTranslation({ X = 0.0, Y = offset })
-        if slide.line ~= nil and IsLive(slide.line) then slide.line:SetRenderOpacity(FeedFade.Ease(slide.t)) end
-    end)
+    local ok = pcall(function() slide.box:SetRenderTranslation({ X = 0.0, Y = offset }) end)
+    local fading = {}
+    for _, line in ipairs(slide.lines) do
+        line.t = ok and math.min(1, line.t + step) or 1
+        if IsLive(line.widget) then
+            pcall(function() line.widget:SetRenderOpacity(FeedFade.Ease(line.t)) end)
+            if line.t < 1 then table.insert(fading, line) end
+        end
+    end
+    slide.lines = fading
     if not ok or slide.t >= 1 then
         self.slide = nil
         return true
@@ -141,7 +149,10 @@ function FeedFade:SlideIn()
     local h = LineHeight(newest.widget)
     if h == nil then return end
     local current = self.slide and FeedFade.Offset(self.slide.from, self.slide.t) or 0
-    self.slide = { box = box, line = newest.widget, from = current + h, t = 0 }
+    -- Lines that arrived moments ago keep fading in: dropping them here left them invisible
+    local lines = self.slide and self.slide.lines or {}
+    table.insert(lines, { widget = newest.widget, t = 0 })
+    self.slide = { box = box, lines = lines, from = current + h, t = 0 }
     pcall(function()
         box:SetRenderTranslation({ X = 0.0, Y = current + h })
         newest.widget:SetRenderOpacity(0.0)
