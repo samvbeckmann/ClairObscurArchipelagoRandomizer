@@ -1,7 +1,8 @@
 ---What the player sees of the Archipelago connection: the main menu page, the indicator in the top-left
 ---corner, and the details saved from the last connection.
----The Blueprint side (WBP_AP_ConnectionSettings) only reports the button and saves the fields: every text
----and state of the page is set here.
+---The Blueprint side (WBP_AP_ConnectionSettings) only saves the fields: every text and state of the page is set
+---here, and Game/ConnectionPage has its buttons.
+local ConnectionPage = require("Game.ConnectionPage")
 local Trim = require("Utils.StringHelpers").Trim
 
 ---@alias ConnectionStatus "DISCONNECTED"|"TRYING_TO_CONNECT"|"CONNECTED"
@@ -16,9 +17,10 @@ local ConnectionUI = {
 }
 
 local VISIBILITY = { COLLAPSED = 1, HIT_TEST_INVISIBLE = 3 }
-local RED    = { R = 0.744792, G = 0.023275, B = 0.023275, A = 1.0 }
-local ORANGE = { R = 0.81, G = 0.2, B = 0.0, A = 1.0 }
-local GREEN  = { R = 0.071233, G = 0.8, B = 0.0, A = 1.0 }
+-- The menu's own palette: its gold when connected, greyed cream otherwise, and a muted red only for a problem
+local GOLD  = { R = 0.838799, G = 0.623961, B = 0.366253, A = 1.0 }
+local CREAM = { R = 0.45, G = 0.41, B = 0.34, A = 1.0 }
+local RUST  = { R = 0.5, G = 0.13, B = 0.09, A = 1.0 }
 
 ---@param object UObject|nil
 ---@return boolean
@@ -53,16 +55,16 @@ end
 function ConnectionUI.Look(status, problem)
     if status == "CONNECTED" then
         -- No indicator: it only shows up when something is wrong
-        return { button = "Disconnect", text = "Connected", color = GREEN, editable = false }
+        return { button = "Disconnect", text = "Connected", color = GOLD, editable = false }
     end
     if status == "TRYING_TO_CONNECT" then
         return {
-            button = "Cancel", text = problem or "Connecting...", color = ORANGE, editable = false,
+            button = "Cancel", text = problem or "Connecting...", color = CREAM, editable = false,
             indicator = "Connecting to Archipelago...",
         }
     end
     return {
-        button = "Connect", text = problem or "Not connected", color = RED, editable = true,
+        button = "Connect", text = problem or "Not connected", color = problem and RUST or CREAM, editable = true,
         indicator = problem and ("Archipelago: " .. problem) or "Disconnected from Archipelago",
     }
 end
@@ -126,13 +128,9 @@ local function ApplyToPage(look)
     local page = GetPage()
     if page == nil then return end
 
-    page.Text_connect:SetText(FText(look.button))
-    page.Button_Connect:SetIsEnabled(true)
     page.Text_isConnected:SetText(FText(look.text))
     page.Text_isConnected:SetColorAndOpacity(SlateColor(look.color))
-    for _, name in ipairs({ "EditableTB_Host", "EditableTB_Slot", "EditableTB_password", "CB_DeathLink" }) do
-        page[name]:SetIsEnabled(look.editable)
-    end
+    ConnectionPage:Apply(look)
 end
 
 ---Shows the current status. Call on the game thread.
@@ -164,6 +162,7 @@ function ConnectionUI:OnPageReady()
         page.EditableTB_Host:SetText(FText(ConnectionUI.Address(
             page.EditableTB_Host:GetText():ToString(), page.EditableTB_Port:GetText():ToString())))
         page.EditableTB_Port:SetText(FText(""))
+        ConnectionPage:Build(page)
     end
     self:Apply()
 end

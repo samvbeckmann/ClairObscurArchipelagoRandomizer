@@ -6,6 +6,7 @@ local saved_register = RegisterCustomEvent
 RegisterCustomEvent = function(name, fn) events[name] = fn end
 package.loaded["Game.ConnectionUI"] = nil
 local UI = require("Game.ConnectionUI")
+local Page = require("Game.ConnectionPage")
 RegisterCustomEvent = saved_register or function() end
 
 local function str(value) return { ToString = function() return value end } end
@@ -31,8 +32,9 @@ end
 ---Runs fn with a game that has the page and the given saved connection
 local function with_menu(data, fn)
     local saved = { ClientBP, FText, ExecuteInGameThread, ArchipelagoSystem, CONSTANTS, UI.status, UI.problem }
+    local build, apply = Page.Build, Page.Apply
     local page = object({})
-    for _, name in ipairs({ "Text_connect", "Button_Connect", "Text_isConnected", "TextVersion", "EditableTB_Slot",
+    for _, name in ipairs({ "Text_isConnected", "TextVersion", "EditableTB_Slot",
         "EditableTB_password", "CB_DeathLink" }) do page[name] = widget("") end
     page.EditableTB_Host, page.EditableTB_Port = widget(data.last_host), widget(data.last_port)
     local info = widget("")
@@ -48,7 +50,10 @@ local function with_menu(data, fn)
     FText = function(value) return value end
     ExecuteInGameThread = function(f) f() end
     CONSTANTS = { VERSION = "1.2.3" }
+    Page.Build = function(_, built) page.built = built == page end
+    Page.Apply = function(_, look) page.look = look end
     local ok, err = pcall(fn, page, info)
+    Page.Build, Page.Apply = build, apply
     ClientBP, FText, ExecuteInGameThread, ArchipelagoSystem, CONSTANTS, UI.status, UI.problem = table.unpack(saved, 1, 7)
     if not ok then error(err, 0) end
 end
@@ -79,19 +84,18 @@ end)
 test("the page can be edited only while disconnected, and an attempt can be cancelled", function()
     with_menu(LAST, function(page, info)
         UI:Show("TRYING_TO_CONNECT")
-        equal(page.Text_connect.text, "Cancel")
-        equal(page.Button_Connect.enabled, true, "the attempt can't be cancelled")
-        equal(page.EditableTB_Host.enabled, false)
+        equal(page.look.button, "Cancel")
+        equal(page.look.editable, false)
         equal(info.CommonTextBlock_33.text, "Connecting to Archipelago...")
 
         UI:Show("CONNECTED")
-        equal(page.Text_connect.text, "Disconnect")
+        equal(page.look.button, "Disconnect")
         equal(info.visibility, 1, "the indicator stayed while connected")
 
         UI:Show("DISCONNECTED", "Wrong password")
-        equal(page.Text_connect.text, "Connect")
+        equal(page.look.button, "Connect")
         equal(page.Text_isConnected.text, "Wrong password")
-        equal(page.EditableTB_Host.enabled, true)
+        equal(page.look.editable, true)
         equal(info.visibility, 3)
         equal(info.CommonTextBlock_33.text, "Archipelago: Wrong password")
     end)
@@ -106,7 +110,8 @@ test("the page opens with one address, the version and the current status", func
         equal(page.EditableTB_Host.text, "archipelago.gg:52340")
         equal(page.EditableTB_Port.text, "")
         equal(page.TextVersion.text, "1.2.3")
-        equal(page.Text_connect.text, "Disconnect")
+        equal(page.look.button, "Disconnect")
+        check(page.built, "the page got no buttons")
         equal(ready, 1)
     end)
 end)
@@ -128,4 +133,10 @@ test("the button hands over the page's fields", function()
         equal(got.deathlink, false)
         check(UI.Missing(got) == nil)
     end)
+end)
+
+test("red is kept for problems", function()
+    local red = UI.Look("DISCONNECTED", "Wrong password").color
+    check(UI.Look("DISCONNECTED").color ~= red and UI.Look("TRYING_TO_CONNECT").color ~= red
+        and UI.Look("CONNECTED").color ~= red, "shown without a problem")
 end)
