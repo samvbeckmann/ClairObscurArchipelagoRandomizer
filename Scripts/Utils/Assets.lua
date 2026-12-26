@@ -1,7 +1,9 @@
 ---Finds game assets by path without searching every object.
 ---UE4SS's StaticFindObject checks every object of the game, like FindFirstOf: slow, and it can crash UE4SS while
 ---the world map streams areas in and out. The engine's asset registry looks an asset up by name instead, which is
----how UE4SS's own BPModLoaderMod loads this mod's Blueprints. Assets that aren't in memory get loaded.
+---how UE4SS's own BPModLoaderMod finds this mod's Blueprints.
+---Only assets already in memory are returned: GetAsset loads a missing one and waits for it, and doing that from a
+---dialogue hook froze the game for good.
 ---@class Assets
 local Assets = {}
 
@@ -37,7 +39,7 @@ function Assets.Warm()
     end
 end
 
----An asset by path ("/Game/Folder/Name.Name")
+---An asset by path ("/Game/Folder/Name.Name"), or nil when it isn't loaded
 ---@param path string
 ---@return UObject|nil
 function Assets.Find(path)
@@ -45,10 +47,12 @@ function Assets.Find(path)
     local registry = Assets.Library(Assets.REGISTRY) ---@cast registry UAssetRegistryHelpers
     if package and registry then
         local ok, asset = pcall(function()
-            return registry:GetAsset({ PackageName = FName(package), AssetName = FName(name) })
+            local data = { PackageName = FName(package), AssetName = FName(name) }
+            if not registry:IsAssetLoaded(data) then return nil end
+            return registry:GetAsset(data)
         end)
-        if ok and valid(asset) then return asset end
-        Logger:warnOnce("asset " .. path, ("Asset registry has no %s%s"):format(path, ok and "" or ": " .. tostring(asset)))
+        if ok then return valid(asset) and asset or nil end
+        Logger:warnOnce("asset registry", "Asset registry lookup failed, searching instead: " .. tostring(asset))
     end
     local asset = StaticFindObject(path)
     return valid(asset) and asset or nil
