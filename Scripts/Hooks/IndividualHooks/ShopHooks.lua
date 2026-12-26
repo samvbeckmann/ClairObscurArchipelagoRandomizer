@@ -1,3 +1,4 @@
+local Assets = require("Utils.Assets")
 ---Battle-related hooks
 ---@class ShopHooks
 local ShopHooks = {}
@@ -182,7 +183,7 @@ function ShopHooks:ModifyDatatable(state)
             end
 
             local datatable_location = "/Game/Gameplay/Inventory/Merchant/Merchants_Content_DT/" .. shop.datatable
-            local datatable = StaticFindObject(datatable_location) ---@cast datatable UDataTable
+            local datatable = Assets.Find(datatable_location) ---@cast datatable UDataTable
             if datatable == nil or not datatable:IsValid() then 
                 Logger:warnOnce(datatable_location, "Datatable is nil or not valid: " .. datatable_location)
                 goto next_shop_data

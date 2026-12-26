@@ -4,6 +4,7 @@ local EventDispatcher = require "Archipelago.Core.EventDispatcher"
 local Inbound = require "Archipelago.Inbound.index"
 local PositionSync = require "Archipelago.Outbound.PositionSync"
 local CampCharacters = require "Game.CampCharacters"
+local Assets = require "Utils.Assets"
 
 -- Connection states
 E_CLIENT_INFOS = {
@@ -170,6 +171,7 @@ function ArchipelagoSystem:ToggleConnection()
     else
         Logger:info("Connecting...")
         Logger:startSession()
+        Assets.Warm()
         self.apClient:Connect()
     end
 end

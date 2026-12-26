@@ -1,3 +1,4 @@
+local Assets = require("Utils.Assets")
 ---Cosmetic shuffle hooks: merchants stop selling the outfits and hairstyles that come from Archipelago
 ---(With shopsanity, ShopHooks already replaces every merchant table, so this is only registered without it)
 ---@class CosmeticHooks
@@ -24,7 +25,7 @@ function CosmeticHooks:RemoveShuffledCosmeticsFromMerchants()
 
         local level_asset_name = ClientBP:GetLevelName()
         for _, datatable_path in ipairs(Regions.DATATABLES_BY_LEVEL_ASSET[level_asset_name] or {}) do
-            local datatable = StaticFindObject(MERCHANT_DT_ROOT .. datatable_path) ---@cast datatable UDataTable
+            local datatable = Assets.Find(MERCHANT_DT_ROOT .. datatable_path) ---@cast datatable UDataTable
             if datatable == nil or not datatable:IsValid() then
                 goto next_datatable
             end

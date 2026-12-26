@@ -1,16 +1,19 @@
 local Runner = require("runner")
 local CampCharacters = require("Game.CampCharacters")
+local Assets = require("Utils.Assets")
 
 local test, check, equal = Runner.test, Runner.check, Runner.equal
 
 ---Runs fn in a camp whose layer states are `states` (by layer name)
 local function in_camp(states, level, fn)
-    local old_find, old_client = StaticFindObject, ClientBP
+    local old_find, old_library, old_client = Assets.Find, Assets.Library, ClientBP
+    CampCharacters.address = nil
     local function object(fields)
         fields.IsValid = function() return true end
         return fields
     end
     local manager = object({
+        GetAddress = function() return 1 end,
         GetDataLayerInstanceFromAsset = function(_, asset) return object({ name = asset.name }) end,
         GetDataLayerInstanceRuntimeState = function(_, instance) return states[instance.name] or 0 end,
         SetDataLayerInstanceRuntimeState = function(_, instance, state)
@@ -18,18 +21,14 @@ local function in_camp(states, level, fn)
             return true
         end,
     })
-    StaticFindObject = function(path)
-        if path:find("WorldPartitionBlueprintLibrary") then
-            return object({ GetDataLayerManager = function() return manager end })
-        end
-        return object({ name = path:match("[^.]+$") })
-    end
+    Assets.Library = function() return object({ GetDataLayerManager = function() return manager end }) end
+    Assets.Find = function(path) return object({ name = path:match("[^.]+$") }) end
     ClientBP = {
         GetGameInstance = function() return object({}) end,
         GetLevelName = function() return level end,
     }
     local ok, err = pcall(fn)
-    StaticFindObject, ClientBP = old_find, old_client
+    Assets.Find, Assets.Library, ClientBP = old_find, old_library, old_client
     if not ok then error(err, 0) end
 end
 

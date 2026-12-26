@@ -38,5 +38,6 @@ require("test_later")
 require("test_cached")
 require("test_reconnect")
 require("test_camp_characters")
+require("test_assets")
 
 require("runner").report()

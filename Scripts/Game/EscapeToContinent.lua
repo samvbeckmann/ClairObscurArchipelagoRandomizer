@@ -1,3 +1,4 @@
+local Assets = require("Utils.Assets")
 ---Escape to Continent
 ---Adds a pause menu button that takes the party back to the world map, as the
 ---Expedition Flag menu's "Escape to Continent" does: to the current area's own spot on the world map, from that
@@ -9,7 +10,6 @@
 local EscapeToContinent = {}
 
 local FUNCTION_LIBRARY = "/Game/jRPGTemplate/Blueprints/Basics/FL_jRPG_CustomFunctionLibrary.Default__FL_jRPG_CustomFunctionLibrary_C"
-local WIDGET_LIBRARY   = "/Script/UMG.Default__WidgetBlueprintLibrary"
 
 EscapeToContinent.LABEL = "Escape to Continent"
 EscapeToContinent.WORLD_MAP = "Level_WorldMap_Main_V2"
@@ -158,14 +158,14 @@ end
 ---@return UWBP_BaseButton_C|nil
 function EscapeToContinent:CreateButton(template)
     local parent = template:GetParent()
-    local widgets = StaticFindObject(WIDGET_LIBRARY) ---@cast widgets UWidgetBlueprintLibrary
+    local widgets = Assets.Library(Assets.WIDGET_LIBRARY) ---@cast widgets UWidgetBlueprintLibrary
     local template_text = text_of(template)
     if not valid(parent) or not valid(widgets) or template_text == nil then
         Logger:debug("Escape to Continent: skipping a pause menu button without the usual layout")
         return nil
     end
 
-    local player = UEHelpers.GetPlayerController()
+    local player = template:GetOwningPlayer()
     local button = widgets:Create(template, template:GetClass(), player) ---@cast button UWBP_BaseButton_C
     local text = widgets:Create(template, template_text:GetClass(), player) ---@cast text UWBP_WrappingText_C
     if not valid(button) or not valid(text) then
@@ -326,7 +326,7 @@ function EscapeToContinent:Escape(menu)
     local level = ClientBP:GetLevelName()
     if not self.Visible(self:State(level)) then return end
 
-    local library = StaticFindObject(FUNCTION_LIBRARY)
+    local library = Assets.Library(FUNCTION_LIBRARY)
     if not valid(library) then
         Logger:error("Escape to Continent: function library not found")
         return

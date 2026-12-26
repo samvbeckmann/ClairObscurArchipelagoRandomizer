@@ -1,3 +1,4 @@
+local Assets = require("Utils.Assets")
 ---Keeps one set of characters in camp.
 ---The camp has a separate set of characters (a data layer) for each main story step. The level's
 ---BP_ConditionalDataLayersManager shows the set of step N+1 when step N is completed and hides the set of step N,
@@ -9,7 +10,6 @@ local CampCharacters = {}
 CampCharacters.LEVEL = "Level_Camp_Main"
 
 local LAYERS = "/Game/Levels/WorldMap/Camps/DataLayers/"
-local WORLD_PARTITION_LIBRARY = "/Script/Engine.Default__WorldPartitionBlueprintLibrary"
 
 ---EDataLayerRuntimeState
 local UNLOADED, ACTIVATED = 0, 2
@@ -53,22 +53,36 @@ function CampCharacters.AssetPath(set)
     return LAYERS .. set .. "." .. set:match("[^/]+$")
 end
 
+---The layer of each set in the loaded camp, looked up once per camp visit
+---@param manager UDataLayerManager
+---@return table<integer, UDataLayerInstance> by index in SETS
+function CampCharacters:Instances(manager)
+    local address = manager:GetAddress()
+    if self.address == address then return self.instances end
+    local instances = {}
+    for i, set in ipairs(self.SETS) do
+        local asset = Assets.Find(self.AssetPath(set))
+        local instance = asset and manager:GetDataLayerInstanceFromAsset(asset) or nil
+        if valid(instance) then instances[i] = instance end
+    end
+    self.address, self.instances = address, instances
+    return instances
+end
+
 ---Hides the surplus sets of the loaded camp
 ---@return integer hidden
 function CampCharacters:Apply()
-    local library = StaticFindObject(WORLD_PARTITION_LIBRARY) ---@cast library UWorldPartitionBlueprintLibrary
+    local library = Assets.Library(Assets.WORLD_PARTITION_LIBRARY) ---@cast library UWorldPartitionBlueprintLibrary
     local GI = ClientBP:GetGameInstance()
     if not valid(library) or not valid(GI) then return 0 end
     local manager = library:GetDataLayerManager(GI)
     if not valid(manager) then return 0 end
 
-    local active, instances = {}, {}
-    for i, set in ipairs(self.SETS) do
-        local asset = StaticFindObject(self.AssetPath(set))
-        local instance = valid(asset) and manager:GetDataLayerInstanceFromAsset(asset) or nil
+    local active, instances = {}, self:Instances(manager)
+    for i = 1, #self.SETS do
+        local instance = instances[i]
         if valid(instance) and manager:GetDataLayerInstanceRuntimeState(instance) == ACTIVATED then
             table.insert(active, i)
-            instances[i] = instance
         end
     end
 
@@ -83,7 +97,10 @@ end
 
 ---Called twice a second: the game shows sets when the camp loads and again when a story step completes there
 function CampCharacters:Tick()
-    if ClientBP:GetLevelName() ~= self.LEVEL then return end
+    if ClientBP:GetLevelName() ~= self.LEVEL then
+        self.address, self.instances = nil, nil
+        return
+    end
     local ok, err = pcall(self.Apply, self)
     if not ok and not self.warned then
         self.warned = true -- tried again next time, but reported once
