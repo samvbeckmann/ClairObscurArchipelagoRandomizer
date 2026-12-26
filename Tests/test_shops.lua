@@ -45,3 +45,59 @@ do
         Runner.check(not ShopHooks.ShouldHint(true, false, true, true), "hinted twice")
     end)
 end
+
+do
+    local ShopHooks = require("Hooks.IndividualHooks.ShopHooks")
+    local GLOBALS = { "Data", "Regions", "ClientBP", "StaticFindObject", "Storage", "MerchantLocations", "Archipelago",
+                      "Options", "FName", "FText" }
+
+    Runner.test("shop icons stay on their own items after buying some and coming back", function()
+        local saved = {}
+        for _, key in ipairs(GLOBALS) do saved[key] = _G[key] end
+        local ICON = "Item_Icon_95_4D742A7E46F761161F9173969C69F468"
+        local function param(value) return { get = function() return value end } end
+        local function name(text) return { ToString = function() return text end } end
+
+        local shop = { name = "Klaudiso", region = "R", datatable = "DT_K.DT_K" }
+        local scouted, rows = {}, {}
+        for i = 1, 5 do scouted["row " .. i] = { classification = "icon " .. i, found = false } end
+        local datatable = {
+            IsValid = function() return true end,
+            GetFName = function() return name("DT_K") end,
+            EmptyTable = function() rows = {} end,
+            AddRow = function(_, row) table.insert(rows, row) end,
+        }
+        Data = { shops = { shop } }
+        Regions = { DATATABLES_BY_LEVEL_ASSET = { L = { shop.datatable } } }
+        ClientBP = { GetLevelName = function() return "L" end, GetAPIcon = function(_, class) return class end }
+        StaticFindObject = function() return datatable end
+        Storage = { Get = function() return scouted end }
+        MerchantLocations = { ITEM = "Item", EXTRA = "Extra", Build = function(_, _, i) return "row " .. i end }
+        _G.Archipelago = { GetShopSlotCount = function() return 5 end }
+        Options = { IsEnabled = function() return true end }
+        FName, FText = name, function(text) return text end
+
+        local state = { rows_by_datatable = {} }
+        local talk, fill_row = ShopHooks:ModifyDatatable(state), ShopHooks:ChangeShopRowData(state)
+        local merchant = param({ Items = datatable })
+        local ok, err = pcall(function()
+            local function visit(when)
+                talk()
+                for _, row in ipairs(rows) do
+                    local item = {}
+                    fill_row(merchant, param(name("Consumable_LuminaPoint")), param(item))
+                    Runner.equal(item[ICON], scouted[row].classification, when .. ", " .. row)
+                end
+            end
+            visit("first visit")
+            scouted["row 1"].found, scouted["row 2"].found = true, true
+            visit("after buying two")
+            Runner.equal(#rows, 3)
+            scouted["row 4"].found = true
+            talk()  -- a line of dialogue before the shop opens
+            visit("after buying another")
+        end)
+        for _, key in ipairs(GLOBALS) do _G[key] = saved[key] end
+        if not ok then error(err, 0) end
+    end)
+end

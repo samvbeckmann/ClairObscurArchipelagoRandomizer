@@ -75,7 +75,6 @@ function ShopHooks:Register(hookManager)
     ---@class ShopHookState
     local state = {
         rows_by_datatable = {},
-        last_shop_visited = nil
     }
 
     -- Removing "Owned: x" in the row
@@ -189,17 +188,9 @@ function ShopHooks:ModifyDatatable(state)
                 goto next_shop_data
             end
 
-            if state.last_shop_visited ~= shop.name then
-                state.last_shop_visited = shop.name
-                local _, _, dt_name  = string.find(shop.datatable, ".*%.(.*)", 1, false)
-                if dt_name == nil then 
-                    Logger:warn("Can't change data table, dt_name is nil: " .. shop.datatable)
-                    goto next_shop_data
-                end
-
-                state.rows_by_datatable[dt_name] = {}
-            end
-
+            -- ChangeShopRowData hands these out in order, one per row: start over with the table, or the icons of
+            -- items bought since the last visit end up on the rows that moved into their place
+            state.rows_by_datatable[datatable:GetFName():ToString()] = {}
             datatable:EmptyTable()
             AddItemRowsInDataTable(datatable, shop, false, state.rows_by_datatable)
 
