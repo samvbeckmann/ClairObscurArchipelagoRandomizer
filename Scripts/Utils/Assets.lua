@@ -13,7 +13,6 @@ Assets.kept = {}
 
 Assets.REGISTRY = "/Script/AssetRegistry.Default__AssetRegistryHelpers"
 Assets.WIDGET_LIBRARY = "/Script/UMG.Default__WidgetBlueprintLibrary"
-Assets.WORLD_PARTITION_LIBRARY = "/Script/Engine.Default__WorldPartitionBlueprintLibrary"
 
 ---@param object UObject|nil
 local function valid(object)
@@ -34,7 +33,7 @@ end
 
 ---Does the searches of Library up front, at the main menu where nothing streams
 function Assets.Warm()
-    for _, path in ipairs({ Assets.REGISTRY, Assets.WIDGET_LIBRARY, Assets.WORLD_PARTITION_LIBRARY }) do
+    for _, path in ipairs({ Assets.REGISTRY, Assets.WIDGET_LIBRARY }) do
         if Assets.Library(path) == nil then Logger:warn("Not found: " .. path) end
     end
 end

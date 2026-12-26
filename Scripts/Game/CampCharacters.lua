@@ -65,20 +65,36 @@ function CampCharacters:Instances(manager)
         local instance = asset and manager:GetDataLayerInstanceFromAsset(asset) or nil
         if valid(instance) then instances[i] = instance end
     end
-    self.address, self.instances = address, instances
+    -- Not kept while the camp is still loading and has none
+    if next(instances) then self.address, self.instances = address, instances end
     return instances
 end
+
+---The layer manager of the loaded level. It has to be asked of the world: the engine finds it through the level an
+---object is in, and gives nothing for the game instance, which is in none.
+---@return UDataLayerManager|nil
+local function layer_manager()
+    local GI = ClientBP:GetGameInstance()
+    local world = valid(GI) and GI:GetWorld() or nil
+    local manager = valid(world) and world:GetDataLayerManager() or nil
+    return valid(manager) and manager or nil
+end
+
+---Ticks without any layer found before it is reported (5 seconds)
+local MISSING_TICKS = 10
 
 ---Hides the surplus sets of the loaded camp
 ---@return integer hidden
 function CampCharacters:Apply()
-    local library = Assets.Library(Assets.WORLD_PARTITION_LIBRARY) ---@cast library UWorldPartitionBlueprintLibrary
-    local GI = ClientBP:GetGameInstance()
-    if not valid(library) or not valid(GI) then return 0 end
-    local manager = library:GetDataLayerManager(GI)
-    if not valid(manager) then return 0 end
-
-    local active, instances = {}, self:Instances(manager)
+    local manager = layer_manager()
+    local active, instances = {}, manager and self:Instances(manager) or {}
+    if next(instances) == nil then
+        self.missing = (self.missing or 0) + 1
+        if self.missing == MISSING_TICKS then
+            Logger:warn("Camp: found no character layers" .. (manager and "" or " (no layer manager)"))
+        end
+        return 0
+    end
     for i = 1, #self.SETS do
         local instance = instances[i]
         if valid(instance) and manager:GetDataLayerInstanceRuntimeState(instance) == ACTIVATED then
@@ -98,7 +114,7 @@ end
 ---Called twice a second: the game shows sets when the camp loads and again when a story step completes there
 function CampCharacters:Tick()
     if ClientBP:GetLevelName() ~= self.LEVEL then
-        self.address, self.instances = nil, nil
+        self.address, self.instances, self.missing = nil, nil, nil
         return
     end
     local ok, err = pcall(self.Apply, self)
