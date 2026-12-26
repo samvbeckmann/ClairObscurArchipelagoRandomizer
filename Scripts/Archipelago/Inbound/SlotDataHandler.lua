@@ -11,8 +11,6 @@ local SlotDataHandler = {}
 function SlotDataHandler:Handle(slotData)
     Logger:info("Processing slot data...")
 
-    Archipelago.trying_to_connect = false
-    
     -- Process slot data
     self:ProcessSlotData(slotData)
 
@@ -55,11 +53,6 @@ function SlotDataHandler:ProcessSlotData(slotData)
 
     Archipelago.seed = playerInfo.seed
     Archipelago.slot = playerInfo.slot
-
-    -- Death link
-    if slotData.death_link ~= nil and Archipelago then
-        Archipelago.death_link = slotData.death_link
-    end
 
     -- Options and data
     Options:Load(slotData.options)

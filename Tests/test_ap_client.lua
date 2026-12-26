@@ -16,10 +16,9 @@ local function newClient(host)
             if key == "host" then return host end
             if key == "slot" then return "Slot" end
         end },
-        isConnecting = true,
         wantToConnect = true,
     }, { __index = APClient })
-    ClientBP = { UpdateConnectionUI = function(_, status) client.status = status end }
+    ConnectionUI = { Show = function(_, status, problem) client.status, client.problem = status, problem end }
     return client, logged
 end
 
@@ -30,7 +29,7 @@ test("a TLS failure on a host without a scheme is the ws:// fallback, not an err
 
     equal(#logged.error, 0, "the fallback was logged as an error")
     equal(#logged.info, 1, "the fallback was not logged")
-    equal(client.status, "TRYING_TO_CONNECT", "the UI gave up while the library retries")
+    equal(client.status, nil, "the UI changed for a step of the connection")
     check(client.wantToConnect, "the connection was abandoned")
 end)
 
@@ -51,14 +50,37 @@ test("a refused connection is an error but the UI keeps trying", function()
     equal(client.status, "TRYING_TO_CONNECT", "the UI gave up while the library retries")
 end)
 
-test("errors show disconnected once we no longer want to connect", function()
+test("a server that doesn't answer is named", function()
     local client = newClient("localhost:38281")
-    client.isConnecting = false
+    client:OnSocketError("Connection timed out")
+    equal(client.problem, "localhost:38281 isn't answering. Still trying...")
+end)
 
-    client:OnSocketError("TLS handshake failed")
+test("a refused slot closes the connection, after the poll that brought the refusal", function()
+    local client = newClient("localhost:38281")
+    local saved, unhooked = Hooks, 0
+    Hooks = { Unregister = function() unhooked = unhooked + 1 end }
+    local during
+    client.client = { poll = function()
+        client:OnSlotRefused({ "InvalidSlot" })
+        during = client.client
+    end }
 
-    check(not client.wantToConnect, "still wants to connect")
-    equal(client.status, "DISCONNECTED", "the UI still says it is trying")
+    client:Poll()
+
+    Hooks = saved
+    check(during ~= nil, "the client was dropped from inside its own callback")
+    equal(client.client, nil, "the refused connection was kept")
+    equal(client.wantToConnect, false, "the next press of Connect would disconnect")
+    equal(client.status, "DISCONNECTED")
+    equal(client.problem, "This server has no slot with that name")
+    equal(unhooked, 1)
+end)
+
+test("refusals the mod doesn't know are shown as the server gave them", function()
+    equal(APClient.RefusalText({ "InvalidPassword" }), "Wrong password")
+    equal(APClient.RefusalText({ "Banned" }), "Refused by the server: Banned")
+    equal(APClient.RefusalText({}), "Refused by the server")
 end)
 
 test("a dropped socket shows trying while the library reconnects", function()

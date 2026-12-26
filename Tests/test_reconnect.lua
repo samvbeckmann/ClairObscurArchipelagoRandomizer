@@ -23,8 +23,9 @@ local function load_system()
 end
 
 test("a new save is set up, and autosaves go on, after disconnecting and reconnecting", function()
-    local saved = { Storage, Archipelago, RuntimeState, NewGameSetup, Save, ClientBP }
+    local saved = { Storage, Archipelago, RuntimeState, NewGameSetup, Save, ClientBP, Hooks }
     local setups, saves = 0, 0
+    Hooks = { Tick = function() end }
     Storage = { Flush = function() end }
     Archipelago = { IsInitialized = function() return true end }
     RuntimeState = { needs_new_game_setup = false }
@@ -46,5 +47,5 @@ test("a new save is set up, and autosaves go on, after disconnecting and reconne
     equal(setups, 1, "the new save was not set up exactly once")
     equal(saves, 2, "autosaves stopped after the reconnect")
 
-    Storage, Archipelago, RuntimeState, NewGameSetup, Save, ClientBP = table.unpack(saved, 1, 6)
+    Storage, Archipelago, RuntimeState, NewGameSetup, Save, ClientBP, Hooks = table.unpack(saved, 1, 7)
 end)

@@ -12,7 +12,6 @@ local Archipelago = {}
 Archipelago.seed = nil
 Archipelago.slot = nil
 Archipelago.apSystem = nil
-Archipelago.trying_to_connect = false
 Archipelago.waitingForSync = false
 Archipelago.pendingLocationsFlush = false
 Archipelago.consumables = {}

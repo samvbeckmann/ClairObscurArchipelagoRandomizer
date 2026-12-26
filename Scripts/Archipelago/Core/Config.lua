@@ -1,6 +1,5 @@
 ---@class ConfigDefaults
----@field host string Server host and port
----@field port string Server port (deprecated, use host)
+---@field host string Server address, with its port
 ---@field slot string Player slot name
 ---@field password string Slot password
 ---@field gameName string Game name for AP
@@ -21,8 +20,7 @@ local Config = {}
 Config.defaults = {
     -- Connection
     host     = "",
-    port     = "",
-    slot     = "bebou",
+    slot     = "",
     password = "",
 
     -- AP configuration
@@ -92,13 +90,12 @@ function Config:Set(key, value)
 end
 
 ---Set connection parameters all at once
----@param host string Server host (without port)
----@param port string Server port
+---@param address string Server address, with its port
 ---@param slot string Player slot name
 ---@param password string Slot password
 ---@param deathlink boolean Whether to enable DeathLink
-function Config:SetConnection(host, port, slot, password, deathlink)
-    self.current.host = host .. ":" .. port
+function Config:SetConnection(address, slot, password, deathlink)
+    self.current.host = address
     self.current.slot = slot
     self.current.password = password
     self.current.deathlink = deathlink

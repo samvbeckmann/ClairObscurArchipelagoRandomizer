@@ -19,12 +19,6 @@ function SaveHooks:Register(hookManager)
     )
 
     hookManager:Register(
-        "/Game/UI/Widgets/FullScreenNotificationSystem/WBP_FullScreenNotificationContainer.WBP_FullScreenNotificationContainer_C:OnSaveGameSlotStarted",
-        self:SaveNotificationUI(),
-        "Save - Save Notification UI"
-    )
-
-    hookManager:Register(
         "/Game/jRPGTemplate/Blueprints/Basics/BP_jRPG_GI_Custom.BP_jRPG_GI_Custom_C:GetAllNamedIDs",
         self:AddNamedID(),
         "Save - Get All Named ID"
@@ -97,21 +91,6 @@ function SaveHooks:UnlockFlag()
         if not Archipelago:IsInitialized() then return end
         local tag = SpawnPointTag:get() ---@type FGameplayTag
         FlagSync:OnUnlock(ClientBP:GetLevelName(), tag.TagName:ToString())
-    end
-end
-
-function SaveHooks:SaveNotificationUI()
-    return function(ctx)
-        if not RuntimeState.change_save_icon then return end
-        local a = ctx:get() ---@cast a UWBP_FullScreenNotificationContainer_C
-
-        local random_string = Utils.TableHelper.GetRandomElement(CONSTANTS.GAME.SAVE_NOTIFICATION)
-        a.WBP_SaveGameNotification.TextBlock_SaveInProgress:SetText(FText(random_string))
-
-        local texture = ClientBP:GetSaveIconTexture()
-        if texture ~= nil then
-            a.WBP_SaveGameNotification.Image_CircleDot:SetBrushFromTexture(texture, false)
-        end
     end
 end
 

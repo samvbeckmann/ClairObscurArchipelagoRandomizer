@@ -11,9 +11,6 @@ local RuntimeState = {
     ---@type table<string, boolean>
     named_ids_to_write = {},
 
-    ---@type boolean
-    change_save_icon = false,
-
     ---True between "a new save was created" and "the setup has run"
     ---@type boolean
     needs_new_game_setup = false,
