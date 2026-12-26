@@ -3,6 +3,7 @@ local APClient = require "Archipelago.Core.APClient"
 local EventDispatcher = require "Archipelago.Core.EventDispatcher"
 local Inbound = require "Archipelago.Inbound.index"
 local PositionSync = require "Archipelago.Outbound.PositionSync"
+local CampCharacters = require "Game.CampCharacters"
 
 -- Connection states
 E_CLIENT_INFOS = {
@@ -121,6 +122,8 @@ function ArchipelagoSystem:SetupPollingLoop()
             RuntimeState.needs_new_game_setup = false
             NewGameSetup:Run()
         end
+
+        CampCharacters:Tick()
     end)
 
     local itemLoop

@@ -23,12 +23,13 @@ local function load_system()
 end
 
 test("a new save is set up, and autosaves go on, after disconnecting and reconnecting", function()
-    local saved = { Storage, Archipelago, RuntimeState, NewGameSetup, Save }
+    local saved = { Storage, Archipelago, RuntimeState, NewGameSetup, Save, ClientBP }
     local setups, saves = 0, 0
     Storage = { Flush = function() end }
     Archipelago = { IsInitialized = function() return true end }
     RuntimeState = { needs_new_game_setup = false }
     NewGameSetup = { Run = function() setups = setups + 1 end }
+    ClientBP = { GetLevelName = function() return "Level_WorldMap_Main_V2" end }
     Save = { SaveGame = function() saves = saves + 1 end }
 
     local system, loops = load_system()
@@ -45,5 +46,5 @@ test("a new save is set up, and autosaves go on, after disconnecting and reconne
     equal(setups, 1, "the new save was not set up exactly once")
     equal(saves, 2, "autosaves stopped after the reconnect")
 
-    Storage, Archipelago, RuntimeState, NewGameSetup, Save = table.unpack(saved, 1, 5)
+    Storage, Archipelago, RuntimeState, NewGameSetup, Save, ClientBP = table.unpack(saved, 1, 6)
 end)
