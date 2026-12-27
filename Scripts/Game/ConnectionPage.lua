@@ -124,12 +124,17 @@ end
 ---moved into a field was typed there too, unseen in the password.
 ---@private
 function ConnectionPage:UnlockFocusedField()
+    local before = self.settled
     self.settled = nil
     for _, name in ipairs(FIELDS) do
         local field = self.page[name]
         local focused = field:HasFocusedDescendants()
         field:SetIsReadOnly(not focused)
-        if focused then self.settled = name end
+        if focused then
+            self.settled = name
+            -- A field that was locked when it got the focus shows no text cursor: give it the focus anew
+            if name ~= before then field:SetFocus() end
+        end
     end
 end
 
