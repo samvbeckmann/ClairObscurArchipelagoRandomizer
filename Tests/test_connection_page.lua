@@ -1,6 +1,7 @@
 local Runner = require("runner")
 local test, check, equal = Runner.test, Runner.check, Runner.equal
 local Page = require("Game.ConnectionPage")
+local Assets = require("Utils.Assets")
 local MenuButton = require("Utils.MenuButton")
 
 local function str(value) return { ToString = function() return value end } end
@@ -58,24 +59,39 @@ local function with_page(host, fn)
     page["BndEvt__WBP_AP_Settings_Button_360_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature"] =
         function(p) p.connects = (p.connects or 0) + 1 end
 
-    local saved = { ExecuteWithDelay, RegisterHook, MenuButton.New, MenuButton.SetLabel, MenuButton.ReadSlot }
+    local saved = { ExecuteWithDelay, RegisterHook, MenuButton.New, MenuButton.SetLabel, MenuButton.ReadSlot,
+        Assets.Library, RegisterKeyBind, Key, ExecuteInGameThread, os.clock }
     local later, click = {}, nil
+    -- The keyboard, and which input the game says is used
+    local keys, input = {}, { type = 0, now = 100 }
+    Key = { UP_ARROW = "up", DOWN_ARROW = "down", TAB = "tab" }
+    RegisterKeyBind = function(key, f) keys[key] = f end
+    os.clock = function() return input.now end
+    ExecuteInGameThread = function(f) f() end
+    local subsystem = widget("CommonInputSubsystem", { GetCurrentInputType = function() return input.type end })
+    Assets.Library = function()
+        return { GetLocalPlayerSubSystemFromPlayerController = function() return subsystem end }
+    end
+    page.GetOwningPlayer = function() return {} end
     ExecuteWithDelay = function(_, f) table.insert(later, f) end
     RegisterHook = function(_, f) click = function(w) f({ get = function() return w end }) end end
     MenuButton.New = function(_, label) return widget("WBP_BaseButton_C", { label = label }) end
     MenuButton.SetLabel = function(w, label) w.label = label end
     MenuButton.ReadSlot = function() return {} end
-    Page.page, Page.buttons, Page.watching, Page.hooked = nil, {}, false, false
+    Page.page, Page.buttons, Page.watching, Page.hooked, Page.gamepad, Page.controls, Page.settled, Page.leftAt =
+        nil, {}, false, false, false, {}, nil, 0
     local ok, err = pcall(function()
         Page:Build(page)
         fn(page, menu, box, function(w) click(w) end, function()
             local due = later; later = {}
             for _, f in ipairs(due) do f() end
             return #due
-        end)
+        end, keys, input)
     end)
-    ExecuteWithDelay, RegisterHook, MenuButton.New, MenuButton.SetLabel, MenuButton.ReadSlot = table.unpack(saved, 1, 5)
-    Page.page, Page.buttons, Page.watching, Page.hooked = nil, {}, false, false
+    ExecuteWithDelay, RegisterHook, MenuButton.New, MenuButton.SetLabel, MenuButton.ReadSlot,
+        Assets.Library, RegisterKeyBind, Key, ExecuteInGameThread, os.clock = table.unpack(saved, 1, 10)
+    Page.page, Page.buttons, Page.watching, Page.hooked, Page.gamepad, Page.controls, Page.settled, Page.leftAt =
+        nil, {}, false, false, false, {}, nil, 0
     if not ok then error(err, 0) end
 end
 
@@ -120,6 +136,7 @@ end)
 
 test("up and down go through what can be used, and around", function()
     with_page("host", function(page)
+        Page.gamepad = true
         Page:Apply(EDITABLE)
         local b = Page.buttons
         equal(page.EditableTB_Host.nav[3], page.EditableTB_Slot)
@@ -188,5 +205,42 @@ test("the title screen's Archipelago button is framed only while selected, as th
     with_page("host", function(_, menu)
         equal(menu.ours.HideBackgroundWhenNotFocused, true)
         equal(menu.ours.Background.opacity, 0)
+    end)
+end)
+
+test("the keyboard types in a field: only the arrows, Tab and a controller move out of it", function()
+    with_page("host", function(page, _, _, click, tick, keys, input)
+        Page:Apply(EDITABLE)
+        click(widget("WBP_MainMenuArchipelago_C"))
+        page.active, page.has_focus = true, true
+        tick()
+        equal(page.EditableTB_Slot.nav[2], 3, "W moves instead of typing")
+        equal(page.EditableTB_Slot.nav[3], 3, "S moves instead of typing")
+        equal(Page.buttons.deathlink.nav[2], page.EditableTB_password, "the fields can't be reached")
+
+        page.EditableTB_password.has_focus = true
+        keys.up()
+        equal(page.EditableTB_Slot.focused, nil, "moved twice: the game's own move from Death Link came first")
+        tick()
+        keys.down()
+        equal(Page.buttons.deathlink.focused, 1)
+        tick()
+        keys.down()
+        equal(Page.buttons.deathlink.focused, 1, "one press moved twice")
+        input.now = 101
+        keys.up()
+        equal(page.EditableTB_Slot.focused, 1)
+        page.EditableTB_password.has_focus = false
+        tick()
+        input.now = 102
+        keys.tab()
+        equal(Page.buttons.deathlink.focused, 1, "moved from a button, which the game does itself")
+
+        input.type = 1
+        tick()
+        equal(page.EditableTB_Slot.nav[3], page.EditableTB_password, "a controller is stuck in the field")
+        input.type = 0
+        tick()
+        equal(page.EditableTB_Slot.nav[3], 3)
     end)
 end)
