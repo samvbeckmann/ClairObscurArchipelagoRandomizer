@@ -1,19 +1,12 @@
-local Cached = require("Utils.Cached")
+local World = require("Utils.World")
 ---@class Inventory
 local Inventory = {}
 
-local cachedManager = nil
-
 ---@return UAC_jRPG_InventoryManager_C | nil
 function Inventory:GetInventoryManager()
-    if cachedManager ~= nil and cachedManager:IsValid() then
-        return cachedManager
-    end
-    
-    local playerInventory = FindFirstOf(CONSTANTS.BLUEPRINT.INVENTORY_MANAGER) ---@cast playerInventory UAC_jRPG_InventoryManager_C
+    local playerInventory = World.Manager("AC_jRPG_InventoryManager") ---@cast playerInventory UAC_jRPG_InventoryManager_C
 
     if playerInventory ~= nil and playerInventory:IsValid() then
-        cachedManager = playerInventory
         return playerInventory
     else
         Logger:error("Retrieving Inventory manager fails")
@@ -33,7 +26,7 @@ end
 ---Current Chroma
 ---@return integer | nil
 function Inventory:GetGold()
-    local GI = Cached.First(CONSTANTS.BLUEPRINT.GI_CUSTOM) ---@cast GI UBP_jRPG_GI_Custom_C
+    local GI = ClientBP:GetGameInstance() ---@cast GI UBP_jRPG_GI_Custom_C
     if GI == nil or not GI:IsValid() then
         Logger:error("Retrieving the game instance for gold fails")
         return nil

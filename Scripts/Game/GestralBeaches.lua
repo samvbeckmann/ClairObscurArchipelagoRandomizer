@@ -1,4 +1,4 @@
-local Cached = require("Utils.Cached")
+local World = require("Utils.World")
 ---Gestral beaches
 ---The five beach minigames are tracked by the game as quest objectives. With the gestral_beach_rewards option on,
 ---completing one of those objectives sends its location check.
@@ -58,7 +58,7 @@ end
 ---@return integer|nil
 function GestralBeaches.ReadStatus(quest, objective)
     local ok, status = pcall(function()
-        local system = Cached.First(CONSTANTS.BLUEPRINT.QUEST_SYSTEM)
+        local system = World.System("QuestSystem")
         if system == nil or not system:IsValid() then return nil end
         local data = system.QuestStatuses:Find(FName(quest))
         if data == nil then return nil end

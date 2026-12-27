@@ -1,4 +1,4 @@
-local Cached = require("Utils.Cached")
+local World = require("Utils.World")
 ---@class Quests
 local Quests = {}
 
@@ -32,7 +32,7 @@ local QUESTS_NAME = {
 }
 
 function Quests:GetManager()
-    local quest_system = Cached.First(CONSTANTS.BLUEPRINT.QUEST_SYSTEM) ---@cast quest_system UBP_QuestSystem_C
+    local quest_system = World.System("QuestSystem") ---@cast quest_system UBP_QuestSystem_C
     if quest_system ~= nil and quest_system:IsValid() then
         return quest_system
     else

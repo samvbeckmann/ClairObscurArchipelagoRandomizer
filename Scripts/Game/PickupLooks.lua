@@ -9,11 +9,12 @@
 ---Ctrl+F3 cycles the nearest pickup through every look and Ctrl+F4 logs the table.
 
 local LocationManager = require("Archipelago.Outbound.LocationManager")
+local World = require("Utils.World")
 
 ---@class PickupLooks
 local PickupLooks = {}
 
-PickupLooks.CHEST_CLASS = "BP_Chest_Regular_C"
+PickupLooks.CHEST_CLASS = "/Game/Gameplay/GPE/Chests/BP_Chest_Regular.BP_Chest_Regular_C"
 
 ---Feedback row name for each tier, picked in-game. nil keeps the green marker for that tier.
 ---Rows in DT_ChestFeedbackParameters: CharacterCustomization (red), Inventory, Key, Shard (all pink),
@@ -195,7 +196,7 @@ end
 
 function PickupLooks:RefreshAll()
     if not Archipelago:IsConnected() then return end
-    for _, chest in ipairs(FindAllOf(self.CHEST_CLASS) or {}) do
+    for _, chest in ipairs(World.Actors(self.CHEST_CLASS)) do
         self:Apply(chest)
     end
 end

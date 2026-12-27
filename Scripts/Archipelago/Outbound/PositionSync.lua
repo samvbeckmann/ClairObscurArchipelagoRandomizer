@@ -1,3 +1,4 @@
+local World = require("Utils.World")
 ---Position Sync
 ---Sends the player's position to the data storage key "<player>-coe33-position" so trackers can show
 ---"you are here" on their maps (Universal Tracker's location_setting_key protocol).
@@ -13,7 +14,7 @@ PositionSync.INTERVAL_MS = 1000
 ---Smallest move, in world units (cm), worth sending
 PositionSync.MIN_MOVE = 150
 PositionSync.SPAWN_POINTS_FILE = "../../Content/Paks/LogicMods/ClairObscurRandomizer_data/spawn_points.json"
-PositionSync.SPAWN_POINT_CLASS = "BP_jRPG_MapSpawnPoint_C"
+PositionSync.SPAWN_POINT_CLASS = "/Game/LevelTools/BP_jRPG_MapSpawnPoint.BP_jRPG_MapSpawnPoint_C"
 PositionSync.CHECK_POSITIONS_FILE = "../../Content/Paks/LogicMods/ClairObscurRandomizer_data/check_positions.json"
 
 PositionSync.last = nil
@@ -90,17 +91,12 @@ end
 function PositionSync:RecordSpawnPoints(level)
     if self.recordedLevels[level] then return end
 
-    local actors = FindAllOf(self.SPAWN_POINT_CLASS)
-    if actors == nil then return end
-
     local points = {}
-    for _, actor in ipairs(actors) do
-        if actor:IsValid() then
-            local tag = actor.SpawnPointTag.TagName:ToString()
-            local loc = actor:K2_GetActorLocation()
-            if tag ~= "" and tag ~= "None" then
-                points[tag] = { x = round(loc.X), y = round(loc.Y), z = round(loc.Z) }
-            end
+    for _, actor in ipairs(World.Actors(self.SPAWN_POINT_CLASS)) do
+        local tag = actor.SpawnPointTag.TagName:ToString()
+        local loc = actor:K2_GetActorLocation()
+        if tag ~= "" and tag ~= "None" then
+            points[tag] = { x = round(loc.X), y = round(loc.Y), z = round(loc.Z) }
         end
     end
     if next(points) == nil then return end

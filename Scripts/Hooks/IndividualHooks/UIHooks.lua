@@ -1,3 +1,4 @@
+local World = require("Utils.World")
 ---UI related hooks 
 ---@class UIHooks
 local UIHooks = {}
@@ -11,15 +12,13 @@ function UIHooks:Register(hookManager)
         function (_)
             if not Archipelago:IsInitialized() then return end
 
-            local buttons = FindAllOf(CONSTANTS.BLUEPRINT.WBP_BASE_BUTTON) ---@cast buttons UWBP_BaseButton_C[]
-            if buttons == nil then return end
-
-            for _, value in ipairs(buttons) do
-                local name = value:GetFName():ToString()
-                if name == "TeleportPlayerButton" then
-                    -- The game's hidden teleport button: Escape to Continent is built from it
-                    EscapeToContinent:OnPauseMenu(value)
-                end
+            local menu = World.Manager("PauseMenuWidget") ---@cast menu UWBP_PauseMenu_C|nil
+            -- The game's hidden teleport button: Escape to Continent is built from it
+            local template = menu and menu.TeleportPlayerButton
+            if template and template:IsValid() then
+                EscapeToContinent:OnPauseMenu(template)
+            else
+                Logger:warn("Escape to Continent: the pause menu wasn't found")
             end
         end,
         "UI - Escape to Continent in the pause menu"

@@ -14,6 +14,14 @@ Assets.kept = {}
 Assets.REGISTRY = "/Script/AssetRegistry.Default__AssetRegistryHelpers"
 Assets.WIDGET_LIBRARY = "/Script/UMG.Default__WidgetBlueprintLibrary"
 
+---Everything Library is asked for in play
+Assets.LIBRARIES = {
+    Assets.REGISTRY,
+    Assets.WIDGET_LIBRARY,
+    "/Script/Engine.Default__GameplayStatics",
+    "/Game/jRPGTemplate/Blueprints/Basics/FL_jRPG_CustomFunctionLibrary.Default__FL_jRPG_CustomFunctionLibrary_C",
+}
+
 ---@param object UObject|nil
 local function valid(object)
     return object ~= nil and object:IsValid()
@@ -33,7 +41,7 @@ end
 
 ---Does the searches of Library up front, at the main menu where nothing streams
 function Assets.Warm()
-    for _, path in ipairs({ Assets.REGISTRY, Assets.WIDGET_LIBRARY }) do
+    for _, path in ipairs(Assets.LIBRARIES) do
         if Assets.Library(path) == nil then Logger:warn("Not found: " .. path) end
     end
 end

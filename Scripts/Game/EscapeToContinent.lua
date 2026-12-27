@@ -1,5 +1,6 @@
 local Assets = require("Utils.Assets")
 local MenuButton = require("Utils.MenuButton")
+local World = require("Utils.World")
 ---Escape to Continent
 ---Adds a pause menu button that takes the party back to the world map, as the
 ---Expedition Flag menu's "Escape to Continent" does: to the current area's own spot on the world map, from that
@@ -237,7 +238,7 @@ function EscapeToContinent:Escape(menu)
         Logger:error("Escape to Continent: function library not found")
         return
     end
-    local context = menu or UEHelpers.GetPlayerController()
+    local context = menu or World.Controller()
 
     local rows = level_rows(library, context)
     local target = self.TargetLevel(level, Storage:Get("escape_last_level"))

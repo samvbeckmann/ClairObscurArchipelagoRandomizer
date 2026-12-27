@@ -39,10 +39,6 @@ Journals     = require "Game.Journals"
 QuestRewards = require "Game.QuestRewards"
 EscapeToContinent = require "Game.EscapeToContinent"
 
-UEHelpers    = require "UEHelpers"
-
-
-
 Archipelago          = require "Archipelago"
 ArchipelagoSystem    = require "Archipelago.Init"
 Archipelago.apSystem = ArchipelagoSystem
