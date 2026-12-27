@@ -1,6 +1,7 @@
 ---Runs the Archipelago page (WBP_AP_ConnectionSettings) as a screen of the main menu, like the game's own.
 ---The Blueprint has the text fields and the events. Lua adds the buttons, copies of the title screen's, and opens
 ---and closes the page the way the game does, which is what gives it the controller focus.
+local Assets = require("Utils.Assets")
 local MenuButton = require("Utils.MenuButton")
 
 ---@class ConnectionPage
@@ -12,6 +13,15 @@ local ConnectionPage = {
     buttons = {},
     ---Set by ConnectionUI: may the fields be changed now?
     editable = true,
+    ---What can be used now, in the order on screen
+    ---@type UWidget[]
+    controls = {},
+    ---Is the player on a controller? Decides whether the fields take part in the menu's movement
+    gamepad = false,
+    ---The text field that had the focus at the last look
+    ---@type string|nil
+    settled = nil,
+    leftAt = 0,
     watching = false,
     hooked = false,
 }
@@ -19,9 +29,11 @@ local ConnectionPage = {
 local FIELDS = { "EditableTB_Host", "EditableTB_Slot", "EditableTB_password" }
 local CONNECT_EVENT = "BndEvt__WBP_AP_Settings_Button_360_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature"
 local MENU_BUTTON = "WBP_MainMenuArchipelago_C"
-local LEFT, RIGHT, UP, DOWN = 0, 1, 2, 3 -- EUINavigation
+local LEFT, RIGHT, UP, DOWN, NEXT, PREVIOUS = 0, 1, 2, 3, 4, 5 -- EUINavigation
 local STOP = 3 -- EUINavigationRule
+local GAMEPAD = 1 -- ECommonInputType
 local WATCH_MS = 100
+local LEAVE_INTERVAL = 0.15 -- seconds
 
 ---@param object UObject|nil
 ---@return boolean
@@ -69,6 +81,16 @@ local function match_title_button(menu, template)
     end
 end
 
+---@param page UWidget
+---@return boolean
+local function on_gamepad(page)
+    local library = Assets.Library("/Script/Engine.Default__SubsystemBlueprintLibrary")
+    local class = Assets.Library("/Script/CommonInput.CommonInputSubsystem")
+    if library == nil or class == nil then return false end
+    local input = library:GetLocalPlayerSubSystemFromPlayerController(page:GetOwningPlayer(), class)
+    return valid(input) and input:GetCurrentInputType() == GAMEPAD
+end
+
 ---Adds the buttons to a page that was just built
 ---@param page UWBP_AP_ConnectionSettings_C
 function ConnectionPage:Build(page)
@@ -92,7 +114,7 @@ function ConnectionPage:Build(page)
         self.buttons[entry[1]] = button
     end
     self:UnlockFocusedField()
-    self:HookClicks()
+    self:HookInput()
 
     local ok, err = pcall(match_title_button, menu, template)
     if not ok then Logger:warn("Archipelago page: the title screen's button kept its look: " .. tostring(err)) end
@@ -102,21 +124,50 @@ end
 ---moved into a field was typed there too, unseen in the password.
 ---@private
 function ConnectionPage:UnlockFocusedField()
+    self.settled = nil
     for _, name in ipairs(FIELDS) do
         local field = self.page[name]
-        field:SetIsReadOnly(not field:HasFocusedDescendants())
+        local focused = field:HasFocusedDescendants()
+        field:SetIsReadOnly(not focused)
+        if focused then self.settled = name end
     end
 end
 
----The game's buttons all report their clicks here. Once per launch: the function is the engine's, always there.
+---Once per launch: the clicks, which all of the game's buttons report to one engine function, and the keys that
+---move between the text fields
 ---@private
-function ConnectionPage:HookClicks()
+function ConnectionPage:HookInput()
     if self.hooked then return end
     self.hooked = true
     RegisterHook("/Script/CommonUI.CommonButtonBase:HandleButtonClicked", function(clicked)
         local ok, err = pcall(self.OnClicked, self, clicked:get())
         if not ok then Logger:error("Archipelago page: a button failed: " .. tostring(err)) end
     end)
+    local function bind(key, step)
+        RegisterKeyBind(key, function()
+            if not self.watching then return end
+            ExecuteInGameThread(function() self:LeaveField(step) end)
+        end)
+    end
+    bind(Key.UP_ARROW, -1)
+    bind(Key.DOWN_ARROW, 1)
+    bind(Key.TAB, 1)
+end
+
+---Moves from the text field being typed in to the control before or after it. One press may be reported twice, or
+---have moved into the field just now by the game's own doing: a field is only left once the focus had settled in it.
+---@param step integer
+function ConnectionPage:LeaveField(step)
+    local settled = self.settled
+    if settled == nil or not self.watching or self.gamepad or not self.editable or not valid(self.page) then return end
+    if os.clock() - self.leftAt < LEAVE_INTERVAL then return end
+    for i, name in ipairs(FIELDS) do -- the fields are the first controls
+        if name == settled and self.controls[i]:HasFocusedDescendants() then
+            self.settled, self.leftAt = nil, os.clock()
+            self.controls[(i - 1 + step) % #self.controls + 1]:SetFocus()
+            return
+        end
+    end
 end
 
 ---@param clicked UCommonButtonBase
@@ -174,6 +225,15 @@ function ConnectionPage:Watch()
         if valid(first) then first:SetFocus() end
     end
     self:UnlockFocusedField()
+    local ok, gamepad = pcall(on_gamepad, self.page)
+    if not ok then
+        Logger:warnOnce("page input type", "Archipelago page: can't tell a controller from a keyboard: " .. tostring(gamepad))
+        gamepad = false
+    end
+    if gamepad ~= self.gamepad then
+        self.gamepad = gamepad
+        self:Link()
+    end
     ExecuteWithDelay(WATCH_MS, function() self:Watch() end)
 end
 
@@ -206,12 +266,25 @@ function ConnectionPage:Apply(look)
     table.insert(controls, buttons.connect)
     table.insert(controls, buttons.back)
 
-    -- Up and down, in the order on screen, past the controls that are off. Nothing is to the left or right
+    self.controls = controls
+    self:Link()
+end
+
+---Up and down, in the order on screen, past the controls that are off. Nothing is to the left or right.
+---The game's menus also move with W, A, S and D. Someone typing in a field means the letters, so there the movement
+---is stopped, except on a controller; HookInput has the keys that leave a field.
+---@private
+function ConnectionPage:Link()
+    local controls = self.controls
     for i, control in ipairs(controls) do
-        control:SetNavigationRuleExplicit(UP, controls[(i - 2) % #controls + 1])
-        control:SetNavigationRuleExplicit(DOWN, controls[i % #controls + 1])
         control:SetNavigationRuleBase(LEFT, STOP)
         control:SetNavigationRuleBase(RIGHT, STOP)
+        if self.editable and i <= #FIELDS and not self.gamepad then
+            for _, direction in ipairs({ UP, DOWN, NEXT, PREVIOUS }) do control:SetNavigationRuleBase(direction, STOP) end
+        else
+            control:SetNavigationRuleExplicit(UP, controls[(i - 2) % #controls + 1])
+            control:SetNavigationRuleExplicit(DOWN, controls[i % #controls + 1])
+        end
     end
 end
 
