@@ -20,14 +20,16 @@ SharedChests.CHECKS = {
         ForgottenBattlefield = "Forgotten Battlefield: Fort Ruins - In left ruins near dead end",
         Level_Main_ForgottenBattlefield_V2 = "Forgotten Battlefield: Fort Ruins - In left ruins near dead end",
     },
-    -- Its other chest, on Isle of the Eyes, has no check
     ["ObjectID_F1CCF57E4E046E698A420D92F7802628"] = {
         SmallLevel_Reacher = "The Crows: Item",
         SmallLevel_RZ_Zone_01 = "The Crows: Item",
+        SmallLevel_Visages = "Isle of the Eyes: On top of the central plateau",
+        SmallLevel_MF_Zone_01 = "Isle of the Eyes: On top of the central plateau",
     },
 }
 
 ---Set the flags of the chests in an area about to load
+---(a seed made before a check existed doesn't have it: its chest is left alone)
 ---@param level string the area's name or its level's, as the game's ChangeMap functions take them
 function SharedChests:Sync(level)
     if not Archipelago:IsInitialized() then return end
