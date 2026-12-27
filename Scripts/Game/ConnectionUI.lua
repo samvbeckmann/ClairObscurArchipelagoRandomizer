@@ -148,8 +148,12 @@ end
 ---@param status ConnectionStatus
 ---@param problem string|nil What went wrong, if something did
 function ConnectionUI:Show(status, problem)
+    local connected = status == "CONNECTED" and self.status ~= "CONNECTED"
     self.status, self.problem = status, problem
-    ExecuteInGameThread(function() self:Apply() end)
+    ExecuteInGameThread(function()
+        self:Apply()
+        if connected then ConnectionPage:OnConnected() end
+    end)
 end
 
 ---The page was just built (its fields filled in from the last connection)
