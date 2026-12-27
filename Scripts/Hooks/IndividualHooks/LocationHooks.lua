@@ -1,3 +1,4 @@
+local SharedChests = require("Game.SharedChests")
 ---Location/level-related hooks
 ---@class LocationHooks
 local LocationHooks = {}
@@ -46,6 +47,7 @@ function LocationHooks:Register(hookManager)
     hookManager:Register("/Game/jRPGTemplate/Blueprints/Basics/FL_jRPG_CustomFunctionLibrary.FL_jRPG_CustomFunctionLibrary_C:ChangeMapByName",
          function (ctx, level_destination, spawn_point_tag, world_context)
             local level = level_destination:get():ToString()
+            SharedChests:Sync(level)
 
             if level ~= "None" then
                 register_sastro(level)
@@ -67,6 +69,7 @@ function LocationHooks:Register(hookManager)
     hookManager:Register("/Game/jRPGTemplate/Blueprints/Basics/FL_jRPG_CustomFunctionLibrary.FL_jRPG_CustomFunctionLibrary_C:ChangeMapByAssetName",
          function (ctx, level_destination, spawn_point_tag, world_context)
             local level_asset = level_destination:get():ToString()
+            SharedChests:Sync(level_asset)
 
             local region = Regions.BY_LEVEL_ASSET[level_asset]
             if region == nil or region.name == nil then return end

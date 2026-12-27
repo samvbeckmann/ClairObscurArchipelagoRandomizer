@@ -43,5 +43,6 @@ require("test_reconnect")
 require("test_ability_popups")
 require("test_camp_characters")
 require("test_assets")
+require("test_shared_chests")
 
 require("runner").report()
