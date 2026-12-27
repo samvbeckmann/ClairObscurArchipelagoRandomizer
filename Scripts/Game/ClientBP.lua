@@ -10,6 +10,7 @@ local cachedLevelName = ""
 local cachedLevelNameAt = -1
 
 local Tracked = require("Utils.Tracked")
+local World = require("Utils.World")
 local FeedFade = require("Game.FeedFade")
 
 ---The AP helper: rebuilt on each level, followed rather than searched for (see Utils.Tracked)
@@ -17,13 +18,12 @@ function ClientBP:GetHelper()
     return Tracked.Get(CONSTANTS.BLUEPRINT.AP_HELPER) ---@type ABP_ArchipelagoHelper_C
 end
 
----Whether a cutscene is playing. The cinematic system belongs to the player controller, so it is
----looked up again only after a level change makes the kept one invalid (call on the game thread).
+---Whether a cutscene is playing (call on the game thread)
 ---@return boolean
 function ClientBP:IsPlayingCinematic()
-    local cachedCinematicSystem = Tracked.Get(CONSTANTS.BLUEPRINT.CINEMATIC_SYSTEM)
-    if cachedCinematicSystem == nil then return false end
-    local ok, playing = pcall(function() return cachedCinematicSystem.IsPlayingCinematic end)
+    local system = World.Manager("BP_CinematicSystem")
+    if system == nil then return false end
+    local ok, playing = pcall(function() return system.IsPlayingCinematic end)
     return ok and playing == true
 end
 

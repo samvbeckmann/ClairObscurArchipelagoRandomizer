@@ -1,11 +1,11 @@
-local Cached = require("Utils.Cached")
+local World = require("Utils.World")
 ---@class Characters
 local Characters = {}
 
 --- Return the Characters manager
 ---@return UAC_jRPG_CharactersManager_C | nil
 function Characters:GetManager()
-    local manager = Cached.First(CONSTANTS.BLUEPRINT.CHARACTERS_MANAGER) ---@cast manager UAC_jRPG_CharactersManager_C
+    local manager = World.Manager("AC_jRPG_CharactersManager") ---@cast manager UAC_jRPG_CharactersManager_C
 
     if manager ~= nil and manager:IsValid() then
         return manager
@@ -135,7 +135,7 @@ end
 local MAX_PARTY = 3
  
 function Characters:ModifyPartyIfNeeded()
-    local helper = Cached.First(CONSTANTS.BLUEPRINT.GI_CUSTOM) ---@cast helper UBP_jRPG_GI_Custom_C
+    local helper = ClientBP:GetGameInstance() ---@cast helper UBP_jRPG_GI_Custom_C
     if not helper or not helper:IsValid() then return end
  
     local locked_in_party = {}
@@ -289,26 +289,13 @@ function Characters:GetMaxLevel()
     return max
 end
 
----The exploration character, kept between calls: the position is read every second, and finding the
----character walks every object of the game, which can crash UE4SS while a level streams in or out
----@type ABP_jRPG_Character_World_C|nil
-local worldCharacter = nil
-
 --- Return the current character location in exploration
 ---@return nil | table<Position>
 function Characters:GetPosition()
-    local manager = worldCharacter
-    if manager == nil or not manager:IsValid() then
-        manager = Cached.First(CONSTANTS.BLUEPRINT.CHARACTER_WORLD) ---@type ABP_jRPG_Character_World_C
-        worldCharacter = manager
-    end
+    local character = World.Character()
+    if character == nil then return nil end
 
-    if manager == nil or not manager:IsValid() then
-        worldCharacter = nil
-        return nil
-    end
-
-    local location = manager:K2_GetActorLocation()
+    local location = character:K2_GetActorLocation()
     return { X = location.X, Y = location.Y, Z = location.Z }
 end
 

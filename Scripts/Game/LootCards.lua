@@ -1,3 +1,4 @@
+local World = require("Utils.World")
 ---Loot cards: the cards the HUD queues at the bottom of the screen for every item added.
 ---When the mod takes an item back (a vanilla minigame prize, a Chroma Catalyst...), the HUD still queues its
 ---card, sometimes long after the item was added (the beach minigames hold it until their results are done).
@@ -9,7 +10,6 @@
 ---@class LootCards
 local LootCards = {}
 
-LootCards.CLASS = "WBP_HUD_LootQueue_C"
 LootCards.QUEUE_PATH = "/Game/UI/Widgets/HUD_Exploration/Loot/WBP_HUD_LootQueue.WBP_HUD_LootQueue_C"
 LootCards.FUNCTION = "OnItemAdded"
 LootCards.CARD_FUNCTION = "SetItemData"
@@ -109,24 +109,12 @@ function LootCards:HasPending()
     return next(self.pending) ~= nil
 end
 
----Live HUD loot queues
----@return UWBP_HUD_LootQueue_C[]
-local function LootQueues()
-    local queues = {}
-    for _, widget in ipairs(FindAllOf(LootCards.CLASS) or {}) do
-        if widget:IsValid() and not widget:GetFullName():find("Default__", 1, true) then
-            table.insert(queues, widget)
-        end
-    end
-    return queues
-end
-
 ---Removes a card from whichever queue holds it
 ---@param card UCommonActivatableWidget
 ---@return boolean removed
 local function RemoveFromQueues(card)
     local name = card:GetFullName()
-    for _, queue in ipairs(LootQueues()) do
+    for _, queue in ipairs({ World.LootQueue() }) do
         local found = nil
         pcall(function()
             queue.LootQueue.WidgetList:ForEach(function(_, element)

@@ -1,5 +1,5 @@
 local Dump = require("Utils.TableHelpers").Dump
-local Cached = require("Utils.Cached")
+local World = require("Utils.World")
 ---Outfits and hairstyles shuffled into the item pool (cosmetic_shuffle option)
 ---Only the cosmetics listed in the slot data are shuffled: the game must not give those on its own
 ---@class Cosmetics
@@ -170,18 +170,6 @@ function Cosmetics:IsStartingPiece(internal_name)
     return false
 end
 
----Live HUD loot queues (the cards at the bottom of the screen for every item added)
----@return UWBP_HUD_LootQueue_C[]
-local function LootQueues()
-    local queues = {}
-    for _, widget in ipairs(FindAllOf("WBP_HUD_LootQueue_C") or {}) do
-        if widget:IsValid() and not widget:GetFullName():find("Default__", 1, true) then
-            table.insert(queues, widget)
-        end
-    end
-    return queues
-end
-
 ---Cards waiting in a loot queue, by full name
 ---@param queue UWBP_HUD_LootQueue_C
 ---@return table<string, UCommonActivatableWidget>
@@ -198,7 +186,7 @@ end
 ---@return table<string, boolean>
 function Cosmetics:SnapshotPopups()
     local snapshot = {}
-    for _, queue in ipairs(LootQueues()) do
+    for _, queue in ipairs({ World.LootQueue() }) do
         local ok, cards = pcall(QueuedCards, queue)
         for name in pairs(ok and cards or {}) do snapshot[name] = true end
     end
@@ -212,7 +200,7 @@ end
 ---@return integer hidden
 function Cosmetics:HideNewPopups(snapshot, limit)
     local hidden = 0
-    for _, queue in ipairs(LootQueues()) do
+    for _, queue in ipairs({ World.LootQueue() }) do
         local ok, cards = pcall(QueuedCards, queue)
         for name, card in pairs(ok and cards or {}) do
             if limit ~= nil and hidden >= limit then return hidden end
@@ -309,7 +297,7 @@ function Cosmetics:Dress(pieces_by_id)
     end
 
     -- The character data changed, but the character on screen keeps its old look until refreshed
-    local world_character = Cached.First(CONSTANTS.BLUEPRINT.CHARACTER_WORLD) ---@cast world_character ABP_jRPG_Character_World_C
+    local world_character = World.Character() ---@cast world_character ABP_jRPG_Character_World_C
     if world_character ~= nil and world_character:IsValid() then
         Logger:callMethod(world_character, "ForceRefreshCharacterAndCompanions")
     else

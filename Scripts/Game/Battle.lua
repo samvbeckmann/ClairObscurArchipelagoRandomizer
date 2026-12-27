@@ -1,11 +1,11 @@
-local Cached = require("Utils.Cached")
+local World = require("Utils.World")
 ---@class Battle
 local Battle = {}
 
 ---Return the Battle manager
 ---@return UAC_jRPG_BattleManager_C | nil
 function Battle:GetManager()
-    local manager = Cached.First(CONSTANTS.BLUEPRINT.BATTLE_MANAGER) ---@cast manager UAC_jRPG_BattleManager_C
+    local manager = World.Manager("AC_jRPG_BattleManager") ---@cast manager UAC_jRPG_BattleManager_C
     
     if manager ~= nil and manager:IsValid() then
         return manager
@@ -101,16 +101,10 @@ function Battle.PhaseOf(state)
     return "loading"
 end
 
----The battle manager, followed rather than searched for so polling never walks every object (see Utils.Tracked)
----@return UAC_jRPG_BattleManager_C|nil
-function Battle:CachedManager()
-    return require("Utils.Tracked").Get(CONSTANTS.BLUEPRINT.BATTLE_MANAGER)
-end
-
 ---The current battle's phase (see PhaseOf). Doesn't log, so it can be polled.
 ---@return "none"|"loading"|"ready"|"ending"
 function Battle:Phase()
-    local bm = self:CachedManager() ---@cast bm UAC_jRPG_BattleManager_C
+    local bm = World.Manager("AC_jRPG_BattleManager") ---@cast bm UAC_jRPG_BattleManager_C
     if bm == nil or not bm:IsValid() then return "none" end
 
     local ok, phase = pcall(function()
@@ -135,7 +129,7 @@ end
 ---@return UAC_jRPG_CharacterBattleStats_C[]
 function Battle:PartyStats()
     local stats = {}
-    local bm = Cached.First(CONSTANTS.BLUEPRINT.BATTLE_MANAGER) ---@cast bm UAC_jRPG_BattleManager_C
+    local bm = World.Manager("AC_jRPG_BattleManager") ---@cast bm UAC_jRPG_BattleManager_C
     if bm == nil or not bm:IsValid() then return stats end
 
     bm.PlayerCharacters:ForEach(function(_, element)
