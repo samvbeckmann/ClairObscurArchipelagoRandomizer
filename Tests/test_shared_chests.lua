@@ -68,6 +68,16 @@ test("shared chest: other areas, and playing without Archipelago, change nothing
     end)
 end)
 
+test("shared chest: a chest whose check the seed doesn't have is left alone", function()
+    in_game(function(flags)
+        local CROWS = "ObjectID_F1CCF57E4E046E698A420D92F7802628"
+        flags[CROWS] = true
+        Archipelago.GetClient = function() return { GetLocationId = function() return -1 end } end
+        SharedChests:Sync("SmallLevel_MF_Zone_01")
+        equal(flags[CROWS], true)
+    end)
+end)
+
 test("shared chest: every check named is in the data", function()
     local known = {}
     for _, location in ipairs(JSON.read_file("data/locations.json")) do known[location.name] = true end
