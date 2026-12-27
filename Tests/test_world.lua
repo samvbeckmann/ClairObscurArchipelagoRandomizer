@@ -68,6 +68,29 @@ test("the character is the one the player controls, or was last", function()
     end)
 end)
 
+test("the character is busy while climbing, or while the game locks the controls", function()
+    local moving, looking = false, false
+    local movement = object({ MovementMode = 1 })
+    local controller = object({
+        BP_InputLockComponent = object({
+            IsMovementInputLocked = function() return moving end,
+            IsCameraInputLocked = function() return looking end,
+        }),
+        LastControlledCharacterReference = object({ CharacterMovement = movement }),
+        GetPlayerCharacter = function() end,
+    })
+    in_game(controller, function()
+        equal(World.CharacterBusy(), false, "walking")
+        moving = true
+        equal(World.CharacterBusy(), true, "starting to climb")
+        moving, looking = false, true
+        equal(World.CharacterBusy(), true, "camera locked")
+        looking, movement.MovementMode = false, World.MOVE_CUSTOM
+        equal(World.CharacterBusy(), true, "climbing")
+    end)
+    in_game(nil, function() equal(World.CharacterBusy(), false, "no player") end)
+end)
+
 test("a loot card is removed from the HUD's own queue", function()
     local queue = object()
     in_game(object({ ExplorationHUDWidget = object({ WBP_HUD_LootQueue = queue }) }), function()

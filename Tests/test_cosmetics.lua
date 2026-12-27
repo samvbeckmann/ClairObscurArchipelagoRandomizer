@@ -198,6 +198,28 @@ test("auto-equip: waits out battles, retries characters with no data", function(
     Cosmetics.pending, Cosmetics.retry_at, Cosmetics.last_queued = {}, nil, nil
 end)
 
+test("auto-equip: waits until the character can be rebuilt", function()
+    local World = require("Utils.World")
+    local saved = { Battle = Battle, CONSTANTS = CONSTANTS, Dress = Cosmetics.Dress, Busy = World.CharacterBusy }
+    CONSTANTS = { CHARACTERS = { ALL = require("Constants.CharacterConstants").ALL } }
+    Battle = { InBattle = function() return false end }
+    local busy, calls = true, 0
+    World.CharacterBusy = function() return busy end
+    Cosmetics.Dress = function() calls = calls + 1; return {} end
+    Cosmetics.pending, Cosmetics.retry_at = {}, nil
+
+    Cosmetics:QueueEquip("SkinLune_A", 0)
+    Cosmetics:Tick(Cosmetics.QUIET_S)
+    equal(calls, 0, "dressed while climbing")
+    equal(#Cosmetics.pending, 1, "piece lost")
+    busy = false
+    Cosmetics:Tick(Cosmetics.QUIET_S + 0.1)
+    equal(calls, 1, "not dressed right after the climb")
+
+    Battle, CONSTANTS, Cosmetics.Dress, World.CharacterBusy = saved.Battle, saved.CONSTANTS, saved.Dress, saved.Busy
+    Cosmetics.pending, Cosmetics.retry_at, Cosmetics.last_queued = {}, nil, nil
+end)
+
 test("auto-equip: dresses once, after a burst of cosmetics is over", function()
     local saved = { Battle = Battle, CONSTANTS = CONSTANTS, Dress = Cosmetics.Dress }
     CONSTANTS = { CHARACTERS = { ALL = require("Constants.CharacterConstants").ALL } }

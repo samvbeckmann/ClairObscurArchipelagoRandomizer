@@ -351,14 +351,14 @@ function Cosmetics:GroupPending(pending, characters)
     return by_id
 end
 
----Dress the queued cosmetics once out of battle (called from the item loop)
+---Dress the queued cosmetics once out of battle and free to move (called from the item loop)
 ---@param now number|nil os.clock(), for tests
 function Cosmetics:Tick(now)
     if #self.pending == 0 then return end
     now = now or os.clock()
     if self.retry_at ~= nil and now < self.retry_at then return end
     if self.last_queued ~= nil and now - self.last_queued < self.QUIET_S then return end
-    if Battle:InBattle() then return end
+    if Battle:InBattle() or World.CharacterBusy() then return end
 
     local by_id = self:GroupPending(self.pending, CONSTANTS.CHARACTERS.ALL)
     self.pending = {}
