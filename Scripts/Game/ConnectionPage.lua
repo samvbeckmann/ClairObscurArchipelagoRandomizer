@@ -210,6 +210,13 @@ function ConnectionPage:Close()
     if menu ~= nil then menu:BackToTitle() end
 end
 
+---A connection was made: nothing is left to do on the page
+function ConnectionPage:OnConnected()
+    if not self.watching or not valid(self.page) then return end
+    local ok, err = pcall(self.Close, self)
+    if not ok then Logger:warn("Archipelago page: going back to the main menu failed: " .. tostring(err)) end
+end
+
 ---Runs while the page is open: keeps the focus inside it, and notices when the Blueprint's back key (Escape, or B)
 ---left it, which only swaps the screens and would leave the title screen without focus
 ---@private

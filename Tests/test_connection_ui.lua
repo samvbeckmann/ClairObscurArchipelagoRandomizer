@@ -32,7 +32,7 @@ end
 ---Runs fn with a game that has the page and the given saved connection
 local function with_menu(data, fn)
     local saved = { ClientBP, FText, ExecuteInGameThread, ArchipelagoSystem, CONSTANTS, UI.status, UI.problem }
-    local build, apply = Page.Build, Page.Apply
+    local build, apply, connected = Page.Build, Page.Apply, Page.OnConnected
     local page = object({})
     for _, name in ipairs({ "Text_isConnected", "TextVersion", "EditableTB_Slot",
         "EditableTB_password", "CB_DeathLink" }) do page[name] = widget("") end
@@ -52,8 +52,9 @@ local function with_menu(data, fn)
     CONSTANTS = { VERSION = "1.2.3" }
     Page.Build = function(_, built) page.built = built == page end
     Page.Apply = function(_, look) page.look = look end
+    Page.OnConnected = function() page.returns = (page.returns or 0) + 1 end
     local ok, err = pcall(fn, page, info)
-    Page.Build, Page.Apply = build, apply
+    Page.Build, Page.Apply, Page.OnConnected = build, apply, connected
     ClientBP, FText, ExecuteInGameThread, ArchipelagoSystem, CONSTANTS, UI.status, UI.problem = table.unpack(saved, 1, 7)
     if not ok then error(err, 0) end
 end
@@ -139,4 +140,16 @@ test("red is kept for problems", function()
     local red = UI.Look("DISCONNECTED", "Wrong password").color
     check(UI.Look("DISCONNECTED").color ~= red and UI.Look("TRYING_TO_CONNECT").color ~= red
         and UI.Look("CONNECTED").color ~= red, "shown without a problem")
+end)
+
+test("only a new connection leaves the page", function()
+    with_menu(LAST, function(page)
+        UI.status = "DISCONNECTED"
+        UI:Show("TRYING_TO_CONNECT")
+        UI:Show("DISCONNECTED", "Wrong password")
+        equal(page.returns, nil, "left without a connection")
+        UI:Show("CONNECTED")
+        UI:Show("CONNECTED")
+        equal(page.returns, 1)
+    end)
 end)
