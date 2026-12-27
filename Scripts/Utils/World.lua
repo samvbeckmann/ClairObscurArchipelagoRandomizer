@@ -62,6 +62,23 @@ function World.Character()
     return ok and character or read(controller, "LastControlledCharacterReference")
 end
 
+---EMovementMode::MOVE_Custom: climbing and grappling
+World.MOVE_CUSTOM = 6
+
+---Is the exploration character in the middle of something that rebuilding it would interrupt? Climbing locks the
+---controls until its first animation ends: rebuilding the character then left them locked for good.
+---@return boolean
+function World.CharacterBusy()
+    local locks = World.Manager("BP_InputLockComponent")
+    local movement = read(World.Character(), "CharacterMovement")
+    local ok, busy = pcall(function()
+        return (locks ~= nil and (locks:IsMovementInputLocked() or locks:IsCameraInputLocked()))
+            or (movement ~= nil and movement.MovementMode == World.MOVE_CUSTOM)
+    end)
+    if not ok then Logger:warn("Can't tell if the character is busy: " .. tostring(busy)) end
+    return ok and busy == true
+end
+
 ---The queue of loot cards at the bottom of the screen
 ---@return UWBP_HUD_LootQueue_C|nil
 function World.LootQueue()
