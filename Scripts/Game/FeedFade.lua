@@ -118,6 +118,11 @@ end
 function FeedFade:SlideFrame()
     local slide = self.slide
     if slide == nil then return true end
+    -- A level change destroys the feed, even mid-slide. pcall doesn't catch a call on a destroyed object: it crashes
+    if not IsLive(slide.box) then
+        self.slide = nil
+        return true
+    end
     local step = self.FRAME_MS / 1000 / self.SLIDE
     slide.t = math.min(1, slide.t + step)
     local offset = FeedFade.Offset(slide.from, slide.t)
@@ -144,10 +149,12 @@ end
 function FeedFade:SlideIn()
     local newest = self.lines[#self.lines]
     if newest == nil or newest.born ~= self.clock or #self.lines < 2 then return end
+    if not IsLive(newest.widget) then return end
     local ok, box = pcall(function() return newest.widget:GetParent():GetParent() end)
     if not ok or box == nil or not IsLive(box) then return end
     local h = LineHeight(newest.widget)
     if h == nil then return end
+    if self.slide and not IsLive(self.slide.box) then self.slide = nil end -- the previous level's feed
     local current = self.slide and FeedFade.Offset(self.slide.from, self.slide.t) or 0
     -- Lines that arrived moments ago keep fading in: dropping them here left them invisible
     local lines = self.slide and self.slide.lines or {}

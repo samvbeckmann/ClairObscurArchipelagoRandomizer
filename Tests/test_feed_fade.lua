@@ -38,7 +38,7 @@ test("the slide eases from the start offset to zero", function()
 end)
 
 test("a slide frame moves the box and fades the new line in, then stops", function()
-    local box = { t = nil }
+    local box = { t = nil, IsValid = function() return true end }
     function box:SetRenderTranslation(v) self.t = v.Y end
     local line = { op = nil }
     function line:IsValid() return true end
@@ -119,11 +119,23 @@ test("the slide loop starts once and is never cancelled", function()
     FeedFade.slideLoop, FeedFade.slide = nil, nil
     FeedFade:StartSlideLoop()
     FeedFade:StartSlideLoop()
-    local box = { SetRenderTranslation = function() end }
+    local box = { SetRenderTranslation = function() end, IsValid = function() return true end }
     FeedFade.slide = { box = box, lines = {}, from = 20, t = 0 }
     for _ = 1, 30 do tick() end
     tick()
     check(started == 1 and cancelled == 0 and FeedFade.slide == nil, "loop restarted or cancelled")
     LoopInGameThreadWithDelay, CancelDelayedAction = savedLoop, savedCancel
     FeedFade.slideLoop = nil
+end)
+
+test("a slide stops without touching the feed once a level change destroyed it", function()
+    local touched = 0
+    local function dead()
+        local function touch() touched = touched + 1 end
+        return { IsValid = function() return false end, SetRenderTranslation = touch, SetRenderOpacity = touch }
+    end
+    FeedFade.slide = { box = dead(), lines = { { widget = dead(), t = 0.5 } }, from = 19, t = 0.56 }
+    check(FeedFade:SlideFrame(), "the slide went on")
+    equal(touched, 0, "calls on destroyed widgets")
+    check(FeedFade.slide == nil, "the slide was kept")
 end)
