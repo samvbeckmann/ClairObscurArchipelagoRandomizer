@@ -238,9 +238,8 @@ function EscapeToContinent:Escape(menu)
         Logger:error("Escape to Continent: function library not found")
         return
     end
-    local context = menu or World.Controller()
 
-    local rows = level_rows(library, context)
+    local rows = level_rows(library, menu or World.Controller())
     local target = self.TargetLevel(level, Storage:Get("escape_last_level"))
     local spawn = target and self.SpawnFor(rows, target)
     if spawn == nil and level == self.WORLD_MAP then spawn = self.FALLBACK_SPAWN end
@@ -254,6 +253,12 @@ function EscapeToContinent:Escape(menu)
     if valid(menu) then close_menu(menu) end
     ExecuteWithDelay(250, function()
         ExecuteInGameThread(function()
+            -- Looked up now: the closed menu may be gone, and passing a destroyed object crashes the game
+            local context = World.Controller()
+            if context == nil then
+                Logger:error("Escape to Continent: no player controller")
+                return
+            end
             library:ChangeMapByAssetName(FName(self.WORLD_MAP), { TagName = FName(spawn) }, context)
         end)
     end)
