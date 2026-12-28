@@ -7145,7 +7145,9 @@
         "name": "Verso's Drafts: Candy land - In jar near carnival exit",
         "internal_name": "Chest_SideLevel_VersosDraft_20",
         "location": "Verso's Drafts",
-        "condition": {},
+        "condition": {
+            "Paint Break": 1
+        },
         "original_item": "",
         "type": "Chest",
         "id": 769
@@ -7226,7 +7228,9 @@
         "name": "Verso's Drafts: Candy land - In a jar by the Open Playground entrance",
         "internal_name": "Chest_SideLevel_VersosDraft_29",
         "location": "Verso's Drafts",
-        "condition": {},
+        "condition": {
+            "Paint Break": 1
+        },
         "original_item": "",
         "type": "Chest",
         "id": 778
@@ -7235,7 +7239,9 @@
         "name": "Verso's Drafts: Candy land - In a jar by the blue tunnel",
         "internal_name": "Chest_SideLevel_VersosDraft_30",
         "location": "Verso's Drafts",
-        "condition": {},
+        "condition": {
+            "Paint Break": 1
+        },
         "original_item": "",
         "type": "Chest",
         "id": 779
