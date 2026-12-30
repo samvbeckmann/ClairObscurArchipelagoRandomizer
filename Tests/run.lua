@@ -44,5 +44,6 @@ require("test_ability_popups")
 require("test_camp_characters")
 require("test_assets")
 require("test_shared_chests")
+require("test_enemy_shuffle")
 
 require("runner").report()
