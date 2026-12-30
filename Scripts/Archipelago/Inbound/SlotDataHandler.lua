@@ -1,5 +1,6 @@
 local GestralBeaches = require("Game.GestralBeaches")
 local PickupLooks = require("Game.PickupLooks")
+local EnemyShuffle = require("Game.EnemyShuffle")
 local TrapHandler = require("Archipelago.Effects.TrapHandler")
 
 ---@class SlotDataHandler
@@ -65,6 +66,7 @@ function SlotDataHandler:ProcessSlotData(slotData)
     Archipelago.shuffled_cosmetics = slotData.shuffled_cosmetics or {}
     Archipelago.starting_looks = slotData.starting_looks or {}
     GearLevels:Load(slotData.upgrade_levels)
+    EnemyShuffle:Load(Archipelago.seed, Archipelago.slot)
 
     -- Log received data
     self:LogSessionHeader()

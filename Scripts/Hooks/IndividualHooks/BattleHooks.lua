@@ -1,3 +1,4 @@
+local EnemyShuffle = require("Game.EnemyShuffle")
 ---Battle-related hooks
 ---@class BattleHooks
 local BattleHooks = {}
@@ -8,6 +9,16 @@ BattleHooks.PARTY_WIPE_CAUSE = "can't parry even a single attack"
 ---@param hookManager HookManager
 function BattleHooks:Register(hookManager)
     require("Game.GradientBar"):Register(hookManager)
+
+    -- Enemy shuffle: the first function fills the battle's list of enemies, the second spawns them from it.
+    -- Whether UE4SS runs a hook before or after the function, one of the two comes at the right moment.
+    for _, name in ipairs({ "LoadEncounterSettings", "SpawnEnemies" }) do
+        hookManager:Register(
+            "/Game/jRPGTemplate/Blueprints/Components/AC_jRPG_BattleManager.AC_jRPG_BattleManager_C:" .. name,
+            function(ctx) EnemyShuffle:Apply(ctx:get()) end,
+            "Battle - Enemy shuffle on " .. name
+        )
+    end
 
     -- Battle victory
     hookManager:Register(
