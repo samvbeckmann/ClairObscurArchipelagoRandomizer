@@ -16,6 +16,13 @@ Options.GOAL_REQUIREMENT = {
     ANY = 1,
 }
 
+---Which enemies trade places
+Options.ENEMY_SHUFFLE = {
+    OFF      = 0,
+    SEPARATE = 1,  -- bosses with bosses, other enemies with other enemies
+    FULL     = 2,  -- all together
+}
+
 ---@class OptionSpec
 ---@field default number|boolean|table value used when the slot data omits the option
 ---@field toggle boolean|nil true when the option is on/off and should be read as a boolean
@@ -37,6 +44,8 @@ Options.SPEC = {
     exclude_endgame_locations = { default = 0, values = Options.EXCLUSION },
     exclude_endless_tower     = { default = 0, values = Options.EXCLUSION },
     gestral_beach_rewards     = { default = 0, values = Options.EXCLUSION },
+
+    shuffle_enemies           = { default = 0, values = Options.ENEMY_SHUFFLE },
 
     -- On/off
     char_shuffle              = { default = 0, toggle = true },
